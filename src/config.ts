@@ -40,7 +40,16 @@ export const siteConfig: SiteConfig = {
 };
 
 export const navBarConfig: NavBarConfig = {
-	links: [LinkPreset.Home, LinkPreset.Archive, LinkPreset.About],
+	links: [
+		LinkPreset.Home,
+		LinkPreset.Archive,
+		LinkPreset.About,
+		{
+			name: "国模价格速查",
+			url: "https://sodacodesave.github.io/llm-price-radar/#/pricing",
+			external: true,
+		},
+	],
 };
 
 export const profileConfig: ProfileConfig = {

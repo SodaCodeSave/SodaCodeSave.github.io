@@ -10,7 +10,8 @@ function getAltFromChildren(children) {
 	return children
 		.map((child) => {
 			if (child.type === "text") return child.value;
-			if (Array.isArray(child.children)) return getAltFromChildren(child.children);
+			if (Array.isArray(child.children))
+				return getAltFromChildren(child.children);
 			return "";
 		})
 		.join("");
@@ -29,9 +30,14 @@ export function IconComponent(properties, children) {
 		);
 	}
 
-	const alt = typeof properties?.alt === "string" ? properties.alt : getAltFromChildren(children);
-	const size = typeof properties?.size === "string" ? properties.size.trim() : "";
-	const title = typeof properties?.title === "string" ? properties.title : undefined;
+	const alt =
+		typeof properties?.alt === "string"
+			? properties.alt
+			: getAltFromChildren(children);
+	const size =
+		typeof properties?.size === "string" ? properties.size.trim() : "";
+	const title =
+		typeof properties?.title === "string" ? properties.title : undefined;
 	const classValue = properties?.class ?? properties?.className;
 	const extraClasses = Array.isArray(classValue)
 		? classValue
