@@ -135,6 +135,11 @@ const bannerOffset =
 					}
 			}
 
+			// Migrate the previous default once; preserve every other visitor-selected hue.
+			if (localStorage.getItem('hue-default-version') !== 'avatar-rose-v1') {
+				if (localStorage.getItem('hue') === '300') localStorage.removeItem('hue');
+				localStorage.setItem('hue-default-version', 'avatar-rose-v1');
+			}
 			// Load the hue from local storage
 			const hue = localStorage.getItem('hue') || configHue;
 			document.documentElement.style.setProperty('--hue', hue);
