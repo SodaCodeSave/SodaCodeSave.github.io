@@ -48,7 +48,7 @@ export const navBarConfig: NavBarConfig = {
 		LinkPreset.About,
 		{
 			name: "国模价格速查",
-			url: "https://sodacodesave.github.io/llm-price-radar/#/pricing",
+			url: "https://sodacodesave.github.io/llm-price-radar/",
 			external: true,
 		},
 	],
