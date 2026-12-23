@@ -19,3 +19,5 @@ Before submitting code, please run the appropriate commands to check for errors 
 pnpm check
 pnpm format
 ```
+
+Biome checks and formats source code. Markdown content is deliberately not auto-formatted: keep the original Astro frontmatter, custom directives, and paragraph spacing intact when updating the formatter.
