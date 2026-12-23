@@ -17,6 +17,7 @@ import Layout from "./Layout.astro";
 
 interface Props {
 	title?: string;
+	seoTitle?: string;
 	banner?: string;
 	description?: string;
 	lang?: string;
@@ -26,6 +27,7 @@ interface Props {
 
 const {
 	title,
+	seoTitle,
 	banner,
 	description,
 	lang,
@@ -41,7 +43,7 @@ const mainPanelTop = siteConfig.banner.enable
 	: "5.5rem";
 ---
 
-<Layout title={title} banner={banner} description={description} lang={lang} setOGTypeArticle={setOGTypeArticle}>
+<Layout title={title} seoTitle={seoTitle} banner={banner} description={description} lang={lang} setOGTypeArticle={setOGTypeArticle}>
 
 <!-- Navbar -->
 <slot slot="head" name="head"></slot>

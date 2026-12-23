@@ -1,7 +1,7 @@
 ---
 title: 使用官方WorkBuddy客户端接入T3 Code以及支持ACP格式的客户端（非反代）
 published: 2026-12-05
-description: '通过 CodeBuddy CLI 的 ACP 协议，把 WorkBuddy 接入 T3Code 及其他支持 ACP 的客户端'
+description: '详细记录不使用反向代理，通过 CodeBuddy CLI 的 ACP 协议把官方 WorkBuddy 客户端接入 T3Code 及其他支持 ACP 的客户端的完整安装与配置步骤。'
 tags: ['WorkBuddy', 'T3Code', 'ACP', 'AI']
 image: './WorkBuddy-T3Code/cover.png'
 category: 'AI'

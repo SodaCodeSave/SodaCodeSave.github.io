@@ -1,7 +1,7 @@
 ---
-title: 将你的必应伪装成谷歌
+title: 将你的必应伪装成谷歌：用 Tampermonkey 脚本美化 Bing 并接入 AI 概览
 published: 2026-11-25
-description: ''
+description: '介绍如何通过 Tampermonkey 安装 Bingoo 脚本，把必应界面美化成谷歌风格并配置大模型 API Key 使用 AI 概览，适合国内用户打造更顺手的搜索体验。'
 image: './Make-Bing-look-like-Google.png'
 tags: ['Tampermonkey', 'Bing', 'Google']
 category: '美化'

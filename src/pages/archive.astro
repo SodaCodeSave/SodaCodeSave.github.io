@@ -1,14 +1,15 @@
 ---
 import ArchivePanel from "@components/ArchivePanel.svelte";
-import I18nKey from "@i18n/i18nKey";
-import { i18n } from "@i18n/translation";
 import MainGridLayout from "@layouts/MainGridLayout.astro";
 import { getSortedPostsList } from "../utils/content-utils";
 
 const sortedPostsList = await getSortedPostsList();
 ---
 
-<MainGridLayout title={i18n(I18nKey.archive)}>
+<MainGridLayout
+    seoTitle="文章归档 - 苏打苏打水｜按时间浏览全部博客文章"
+    description="按发布时间浏览苏打苏打水博客的全部文章归档，涵盖免费国产大模型与 AI 工具汇总、WorkBuddy 接入 T3Code 教程、CodeBuddy CLI 配置以及 Tampermonkey 浏览器美化脚本等实用内容。"
+>
     <ArchivePanel sortedPosts={sortedPostsList} client:only="svelte"></ArchivePanel>
 </MainGridLayout>
 

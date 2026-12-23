@@ -1,7 +1,7 @@
 ---
 title: 各种免费的 DeepSeek v4.1 Flash、GLM 5.3 Flash等国模汇总
 published: 2026-11-26
-description: '各种国内可用的免费大模型、Agent，千问、GLM、DeepSeek、KiMi等'
+description: '汇总国内可用的免费大模型与 AI Agent 工具，包含 DeepSeek、GLM、千问、KiMi 等模型的免费额度、积分规则和 TRAE 等 AI IDE 的实用羊毛信息。'
 tags: ['DeepSeek', 'AI']
 image: './Various-Free-AIs.png'
 category: 'AI'
