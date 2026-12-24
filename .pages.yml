@@ -1,0 +1,80 @@
+# Pages CMS edits the existing Fuwari Markdown collection; Astro renders it.
+settings:
+  content:
+    merge: true
+
+media:
+  - name: uploads
+    label: 文章图片
+    input: public/uploads
+    output: /uploads
+    categories: [image]
+    rename: safe
+
+content:
+  - name: posts
+    label: 博客文章
+    type: collection
+    path: src/content/posts
+    subfolders: true
+    format: yaml-frontmatter
+    filename:
+      template: "{year}-{month}-{day}-{primary}.md"
+      field: create
+    view:
+      primary: title
+      fields: [title, category, published, updated, draft]
+      sort: [published, updated, title]
+      default:
+        sort: published
+        order: desc
+    create:
+      label: 新建文章
+    fields:
+      - name: title
+        label: 标题
+        type: string
+        required: true
+      - name: published
+        label: 发布日期
+        type: date
+        required: true
+        options:
+          format: yyyy-MM-dd
+      - name: updated
+        label: 更新日期
+        description: 首次发布时与发布日期一致；编辑旧文章时可调整。
+        type: date
+        required: true
+        options:
+          format: yyyy-MM-dd
+      - name: description
+        label: 摘要
+        type: text
+      - name: image
+        label: 封面
+        description: 可上传新封面；保留现有文章的相对图片路径。
+        type: image
+        options:
+          media: uploads
+      - name: tags
+        label: 标签
+        type: string
+        list: true
+      - name: category
+        label: 分类
+        type: string
+      - name: draft
+        label: 草稿（不显示在博客）
+        type: boolean
+        default: true
+      - name: lang
+        label: 文章语言
+        type: string
+        default: zh_CN
+      - name: body
+        label: 正文（Markdown 源码）
+        description: '保留 Fuwari 原有扩展语法，例如 `:lobe{icon="DeepSeek-color"}`、`::github{repo="owner/repo"}`、提示框和代码块。在文章图片库上传后，将 `/uploads/文件名` 插入 Markdown。'
+        type: code
+        options:
+          format: markdown
