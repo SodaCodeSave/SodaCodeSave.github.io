@@ -1,7 +1,9 @@
 ---
 import type { MarkdownHeading } from "astro";
+import { Icon } from "astro-icon/components";
 import Categories from "./Categories.astro";
 import Profile from "./Profile.astro";
+import SiteToolbox from "./SiteToolbox.astro";
 import Tag from "./Tags.astro";
 
 interface Props {
@@ -14,9 +16,65 @@ const className = Astro.props.class;
 <div id="sidebar" class:list={[className, "w-full"]}>
     <div class="flex flex-col w-full gap-4 mb-4">
         <Profile></Profile>
+        <div class="hidden lg:block">
+            <SiteToolbox variant="desktop" />
+        </div>
+        <details class="mobile-site-toolbox card-base lg:hidden" data-mobile-site-toolbox>
+            <summary class="mobile-toolbox-summary">
+                <span class="mobile-toolbox-icon"><Icon name="material-symbols:dashboard-outline-rounded" class="text-lg" /></span>
+                <span class="mobile-toolbox-label">站点信息与推荐</span>
+                <Icon name="material-symbols:expand-more-rounded" class="mobile-toolbox-chevron" />
+            </summary>
+            <div class="mobile-toolbox-content">
+                <SiteToolbox variant="mobile" />
+            </div>
+        </details>
     </div>
-    <div id="sidebar-sticky" class="transition-all duration-700 flex flex-col w-full gap-4 top-4 sticky top-4">
+    <div id="sidebar-sticky" class="transition-all duration-700 flex flex-col w-full gap-4 sticky top-4">
         <Categories class="onload-animation" style="animation-delay: 150ms"></Categories>
         <Tag class="onload-animation" style="animation-delay: 200ms"></Tag>
     </div>
 </div>
+
+<style>
+    .mobile-toolbox-summary {
+        list-style: none;
+        display: flex;
+        cursor: pointer;
+        align-items: center;
+        gap: .6rem;
+        padding: .85rem 1rem;
+        min-height: 3.25rem;
+    }
+    .mobile-toolbox-summary::-webkit-details-marker { display: none; }
+    .mobile-toolbox-icon {
+        display: grid;
+        place-items: center;
+        flex: 0 0 2rem;
+        width: 2rem;
+        height: 2rem;
+        color: var(--btn-content);
+        background: var(--btn-regular-bg);
+        border-radius: .55rem;
+    }
+    .mobile-toolbox-label {
+        color: var(--btn-content);
+        font-size: .95rem;
+        font-weight: 700;
+    }
+    .mobile-toolbox-chevron {
+        margin-left: auto;
+        width: 1.2rem;
+        height: 1.2rem;
+        flex: 0 0 1.2rem;
+        color: var(--btn-content);
+        transition: transform .18s ease;
+    }
+    .mobile-site-toolbox[open] .mobile-toolbox-chevron { transform: rotate(180deg); }
+    .mobile-toolbox-content {
+        padding: 1rem;
+        background: var(--page-bg);
+        border-top: 1px solid var(--line-divider);
+    }
+    @media (prefers-reduced-motion: reduce) { .mobile-toolbox-chevron { transition: none; } }
+</style>

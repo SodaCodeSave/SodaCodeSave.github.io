@@ -1,0 +1,63 @@
+---
+import { Icon } from "astro-icon/components";
+---
+
+<github-contributions class="contribution-card card-base block mb-4 px-6 py-5 md:px-9">
+    <section aria-labelledby="contribution-title" data-pagefind-ignore>
+        <div class="flex items-center justify-between gap-3 mb-1">
+            <h2 id="contribution-title" class="text-base text-90 font-bold flex items-center gap-2">
+                <Icon name="fa6-brands:github" class="text-[var(--primary)] text-xl" aria-hidden="true" />
+                GitHub 贡献热力图
+            </h2>
+            <a href="https://github.com/SodaCodeSave#contribution-graph" target="_blank" rel="noopener noreferrer" class="text-sm font-medium text-[var(--btn-content)] hover:text-[var(--primary)] shrink-0 inline-flex items-center gap-1">
+                GitHub <Icon name="fa6-solid:arrow-up-right-from-square" class="text-xs" aria-hidden="true" />
+            </a>
+        </div>
+        <p class="text-xs text-50 mb-3" data-heat-status role="status">正在读取 GitHub 公开贡献数据…</p>
+        <div data-heat-result hidden>
+            <div class="heat-summary flex flex-wrap items-baseline gap-x-4 gap-y-1 mb-3">
+                <p class="text-90 font-semibold"><span data-heat-total class="text-2xl tabular-nums"></span> <span class="text-sm font-normal">次贡献</span></p>
+                <p class="text-sm text-75"><span data-heat-active class="font-medium tabular-nums"></span> 个活跃日</p>
+            </div>
+            <div class="heat-scroll" data-heat-scroll>
+                <div class="heat-calendar" data-heat-calendar aria-label="按日期显示的近一年 GitHub 贡献">
+                    <div aria-hidden="true"></div>
+                    <div data-heat-months class="heat-months" aria-hidden="true"></div>
+                    <div class="heat-weekdays" aria-hidden="true"><span></span><span>一</span><span></span><span>三</span><span></span><span>五</span><span></span></div>
+                    <div data-heat-grid class="heat-grid" role="group" aria-label="贡献日期，使用方向键浏览"></div>
+                </div>
+            </div>
+            <div class="heat-bottom flex flex-wrap items-center justify-between gap-2 mt-3 text-xs text-50">
+                <span data-heat-detail aria-live="polite">选择日期查看贡献次数</span>
+                <span class="heat-legend" aria-label="由少到多的贡献等级">少 <span class="heat-box level-0"></span><span class="heat-box level-1"></span><span class="heat-box level-2"></span><span class="heat-box level-3"></span><span class="heat-box level-4"></span> 多</span>
+            </div>
+        </div>
+        <div data-heat-fallback hidden class="text-sm text-75 py-3">暂时无法读取公开贡献数据，<a href="https://github.com/SodaCodeSave#contribution-graph" target="_blank" rel="noopener noreferrer" class="text-[var(--btn-content)] underline">查看 GitHub 原始贡献图</a>。</div>
+        <noscript><p class="text-sm text-75">启用 JavaScript 后即可查看实时贡献。也可以 <a href="https://github.com/SodaCodeSave#contribution-graph">在 GitHub 查看</a>。</p></noscript>
+        <p class="text-[0.6875rem] leading-relaxed text-50 mt-3">来自 <a href="https://github.com/grubersjoe/github-contributions-api" target="_blank" rel="noopener noreferrer" class="hover:underline">GitHub Contributions API</a> 的公开贡献日历，打开页面自动读取，上游数据约每小时更新。</p>
+    </section>
+</github-contributions>
+
+<style is:global>
+.contribution-card [hidden] { display:none !important; }
+.contribution-card { --heat-cell: 11px; --heat-gap: 3px; --heat-base: var(--page-bg); --heat-pink: var(--primary); }
+.contribution-card .heat-scroll { max-width:100%; overflow-x:auto; padding:3px 2px 5px; scrollbar-width:thin; }
+.contribution-card .heat-calendar { width:max-content; display:grid; grid-template-columns:20px auto; grid-template-rows:15px auto; align-items:end; gap:4px 5px; }
+.contribution-card .heat-months { display:grid; grid-template-columns:repeat(var(--heat-weeks,53), var(--heat-cell)); gap:var(--heat-gap); font-size:10px; line-height:14px; color:var(--deep-text); white-space:nowrap; }
+.contribution-card .heat-weekdays { display:grid; grid-template-rows:repeat(7,var(--heat-cell)); gap:var(--heat-gap); font-size:10px; line-height:var(--heat-cell); color:var(--deep-text); }
+.contribution-card .heat-grid { display:grid; grid-template-rows:repeat(7,var(--heat-cell)); grid-auto-flow:column; grid-auto-columns:var(--heat-cell); gap:var(--heat-gap); }
+.contribution-card .heat-box { display:block; width:var(--heat-cell); height:var(--heat-cell); padding:0; border:0; border-radius:2px; }
+.contribution-card button.heat-box { cursor:pointer; }
+.contribution-card button.heat-box:is(:hover,:focus-visible,[aria-pressed=true]) { outline:1px solid var(--heat-pink); outline-offset:1px; }
+.contribution-card .heat-placeholder { background:transparent; }
+.contribution-card .level-0 { background:var(--heat-base); border:1px solid var(--line-divider); }
+.contribution-card .level-1 { background:color-mix(in srgb,var(--heat-pink) 27%,var(--heat-base)); }
+.contribution-card .level-2 { background:color-mix(in srgb,var(--heat-pink) 49%,var(--heat-base)); }
+.contribution-card .level-3 { background:color-mix(in srgb,var(--heat-pink) 74%,var(--heat-base)); }
+.contribution-card .level-4 { background:var(--heat-pink); }
+.contribution-card .heat-legend { display:inline-flex; align-items:center; gap:4px; white-space:nowrap; }
+@media(max-width:440px) { .contribution-card { --heat-cell:10px; --heat-gap:3px; } }
+</style>
+<script>
+    import "./contribution-heatmap";
+</script>

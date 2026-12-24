@@ -4,6 +4,12 @@ import "@fontsource/roboto/500.css";
 import "@fontsource/roboto/700.css";
 
 import ConfigCarrier from "@components/ConfigCarrier.astro";
+import ReadingProgress from "@components/ReadingProgress.astro";
+import {
+	canonicalUrl,
+	defaultSocialImage,
+	type SocialImage,
+} from "@utils/social-image";
 import { profileConfig, siteConfig } from "@/config";
 import {
 	AUTO_MODE,
@@ -27,10 +33,18 @@ interface Props {
 	description?: string;
 	lang?: string;
 	setOGTypeArticle?: boolean;
+	socialImage?: SocialImage;
 }
 
-let { title, seoTitle, banner, description, lang, setOGTypeArticle } =
-	Astro.props;
+let {
+	title,
+	seoTitle,
+	banner,
+	description,
+	lang,
+	setOGTypeArticle,
+	socialImage = defaultSocialImage,
+} = Astro.props;
 
 // apply a class to the body element to decide the height of the banner, only used for initial page load
 // Swup can update the body for each page visit, but it's after the page transition, causing a delay for banner height change
@@ -59,6 +73,8 @@ if (seoTitle) {
 }
 
 const metaDescription = description || siteConfig.description;
+const canonical = canonicalUrl(Astro.url, Astro.site).href;
+const imageUrl = new URL(socialImage.src, Astro.site || Astro.url.origin).href;
 
 const favicons: Favicon[] =
 	siteConfig.favicon.length > 0 ? siteConfig.favicon : defaultFavicons;
@@ -89,11 +105,18 @@ const bannerOffset =
 		<meta charset="UTF-8" />
 		<meta name="description" content={metaDescription}>
 		<meta name="author" content={profileConfig.name}>
+		<link rel="canonical" href={canonical} />
 
 		<meta property="og:site_name" content={siteConfig.title}>
-		<meta property="og:url" content={Astro.url}>
+		<meta property="og:url" content={canonical}>
 		<meta property="og:title" content={pageTitle}>
 		<meta property="og:description" content={metaDescription}>
+		<meta property="og:locale" content={siteLang.replace("-", "_")}>
+		<meta property="og:image" content={imageUrl}>
+		<meta property="og:image:alt" content={socialImage.alt}>
+		{socialImage.type && <meta property="og:image:type" content={socialImage.type}>}
+		{socialImage.width && <meta property="og:image:width" content={String(socialImage.width)}>}
+		{socialImage.height && <meta property="og:image:height" content={String(socialImage.height)}>}
 		{setOGTypeArticle ? (
         <meta property="og:type" content="article" />
         ) : (
@@ -101,9 +124,11 @@ const bannerOffset =
         )}
 
 		<meta name="twitter:card" content="summary_large_image">
-		<meta property="twitter:url" content={Astro.url}>
+		<meta name="twitter:url" content={canonical}>
 		<meta name="twitter:title" content={pageTitle}>
 		<meta name="twitter:description" content={metaDescription}>
+		<meta name="twitter:image" content={imageUrl}>
+		<meta name="twitter:image:alt" content={socialImage.alt}>
 
 		<meta name="viewport" content="width=device-width" />
 		<meta name="generator" content={Astro.generator} />
@@ -166,6 +191,7 @@ const bannerOffset =
 	>
 		<ConfigCarrier></ConfigCarrier>
 		<slot />
+		<ReadingProgress />
 
 		<!-- increase the page height during page transition to prevent the scrolling animation from jumping -->
 		<div id="page-height-extend" class="hidden h-[300vh]"></div>

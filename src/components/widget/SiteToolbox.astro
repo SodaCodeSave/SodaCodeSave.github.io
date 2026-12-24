@@ -1,0 +1,214 @@
+---
+import { getSortedPostsList } from "@utils/content-utils";
+import { formatDateToYYYYMMDD } from "@utils/date-utils";
+import { getPostUrlBySlug, url } from "@utils/url-utils";
+import { Icon } from "astro-icon/components";
+import { projects } from "@/data/projects";
+import WidgetLayout from "./WidgetLayout.astro";
+
+interface Props {
+	variant: "desktop" | "mobile";
+}
+const { variant } = Astro.props;
+
+const posts = await getSortedPostsList();
+// Derived from the blog's actual published/updated frontmatter, never the build clock.
+const latest = posts.reduce<Date | null>((result, { data }) => {
+	const date = data.updated ?? data.published;
+	return !result || date > result ? date : result;
+}, null);
+const latestStr = latest ? formatDateToYYYYMMDD(latest) : null;
+
+// These are published posts, not fake popularity counts or inferred author pinning.
+const preferredSlugs = [
+	"ai/various-free-ais",
+	"ai/workbuddy-t3code",
+	"make-bing-look-like-google",
+];
+const bySlug = new Map(posts.map((post) => [post.slug, post]));
+const curated = preferredSlugs.flatMap((slug) => {
+	const post = bySlug.get(slug);
+	return post ? [post] : [];
+});
+const preferred = new Set(curated.map((post) => post.slug));
+const recommendations = [
+	...curated,
+	...posts.filter((post) => !preferred.has(post.slug)),
+].slice(0, 3);
+const shortcuts = [
+	{
+		name: "国模价格速查",
+		href: "https://sodacodesave.github.io/llm-price-radar/",
+		icon: "fa6-solid:chart-simple",
+		external: true,
+	},
+	{
+		name: "全部项目",
+		href: url("/projects/"),
+		icon: "material-symbols:folder-open-outline-rounded",
+		external: false,
+	},
+	{
+		name: "GitHub 主页",
+		href: "https://github.com/SodaCodeSave",
+		icon: "fa6-brands:github",
+		external: true,
+	},
+	{
+		name: "RSS 订阅",
+		href: url("/rss.xml"),
+		icon: "material-symbols:rss-feed-rounded",
+		external: false,
+		raw: true,
+	},
+];
+---
+
+<div class="site-toolbox flex flex-col gap-4" data-site-toolbox={variant}>
+	<WidgetLayout name="站点统计" id={`site-statistics-${variant}`}>
+		<div class="site-counts">
+			<a href={url("/archive/")} class="site-count" aria-label={`全部文章，共 ${posts.length} 篇`}>
+				<span class="count-number">{posts.length}</span>
+				<span class="count-label">篇文章</span>
+			</a>
+			<a href={url("/projects/")} class="site-count" aria-label={`全部项目，共 ${projects.length} 个`}>
+				<span class="count-number">{projects.length}</span>
+				<span class="count-label">个项目</span>
+			</a>
+		</div>
+		<p class="site-update">
+			<Icon name="material-symbols:update-rounded" class="update-icon" />
+			<span>文章最近更新</span>
+			{latestStr ? <time datetime={latestStr}>{latestStr}</time> : <span>暂无文章</span>}
+		</p>
+	</WidgetLayout>
+	<WidgetLayout name="快捷入口" id={`site-shortcuts-${variant}`}>
+		<div class="shortcut-list">
+			{shortcuts.map((item) => (
+				<a
+					href={item.href}
+					class="shortcut"
+					target={item.external ? "_blank" : undefined}
+					rel={item.external ? "noopener noreferrer" : undefined}
+					data-no-swup={item.external || item.raw ? "" : undefined}
+				>
+					<span class="shortcut-icon"><Icon name={item.icon} class="text-base" /></span>
+					<span>{item.name}</span>
+					<Icon name={item.external ? "material-symbols:arrow-outward" : "material-symbols:chevron-right-rounded"} class="shortcut-arrow" />
+				</a>
+			))}
+		</div>
+	</WidgetLayout>
+	{recommendations.length > 0 && (
+		<WidgetLayout name="推荐阅读" id={`site-recommendations-${variant}`}>
+			<div class="recommended-posts">
+				{recommendations.map((post, index) => (
+					<a href={getPostUrlBySlug(post.slug)} class="recommended-post">
+						<span class="post-index" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
+						<span class="post-title" title={post.data.title}>{post.data.title}</span>
+					</a>
+				))}
+			</div>
+		</WidgetLayout>
+	)}
+</div>
+
+<style>
+	.site-counts {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: .55rem;
+		margin: .2rem 0 .75rem;
+	}
+	.site-count {
+		border: 1px solid var(--line-divider);
+		border-radius: .65rem;
+		padding: .55rem .4rem .5rem;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		background: var(--btn-card-bg-hover);
+		min-width: 0;
+	}
+	.site-count:hover { background: var(--btn-regular-bg-hover); }
+	.count-number {
+		font-size: 1.45rem;
+		line-height: 1.25;
+		font-weight: 700;
+		font-variant-numeric: tabular-nums;
+		color: var(--btn-content);
+	}
+	.count-label { font-size: .73rem; color: #66616a; margin-top: .15rem; }
+	:global(.dark) .count-label { color: #bdb5bf; }
+	.site-update {
+		display: flex;
+		align-items: center;
+		gap: .3rem;
+		font-size: .72rem;
+		color: #6d686f;
+		line-height: 1.35;
+	}
+	:global(.dark) .site-update { color: #bdb5bf; }
+	.site-update time { margin-left: auto; white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--btn-content); }
+	.update-icon { flex: 0 0 1rem; width: 1rem; height: 1rem; color: var(--btn-content); }
+	.shortcut-list { display: grid; grid-template-columns: minmax(0, 1fr); }
+	.shortcut {
+		min-height: 2rem;
+		display: flex;
+		align-items: center;
+		gap: .55rem;
+		color: #59515e;
+		border-radius: .55rem;
+		padding: .32rem .4rem;
+		font-size: .82rem;
+	}
+	:global(.dark) .shortcut { color: #ddd5de; }
+	.shortcut:hover { background: var(--btn-plain-bg-hover); color: var(--btn-content); }
+	.shortcut-icon {
+		width: 1.65rem;
+		height: 1.65rem;
+		display: grid;
+		place-items: center;
+		border-radius: .45rem;
+		flex: 0 0 1.65rem;
+		background: var(--btn-regular-bg);
+		color: var(--btn-content);
+	}
+	.shortcut-arrow { color: var(--btn-content); margin-left: auto; flex: 0 0 .9rem; width: .9rem; height: .9rem; opacity: .7; }
+	.recommended-posts { display: flex; flex-direction: column; gap: .12rem; }
+	.recommended-post {
+		display: grid;
+		grid-template-columns: 1.5rem minmax(0, 1fr);
+		align-items: start;
+		gap: .45rem;
+		padding: .5rem .35rem;
+		border-radius: .55rem;
+		font-size: .78rem;
+		color: #59515e;
+		line-height: 1.5;
+	}
+	:global(.dark) .recommended-post { color: #ddd5de; }
+	.recommended-post:hover { background: var(--btn-plain-bg-hover); color: var(--btn-content); }
+	.post-index {
+		display: grid;
+		place-items: center;
+		border-radius: .38rem;
+		height: 1.5rem;
+		color: var(--btn-content);
+		font-size: .67rem;
+		font-variant-numeric: tabular-nums;
+		font-weight: 700;
+		background: var(--btn-regular-bg);
+	}
+	.post-title {
+		display: -webkit-box;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 2;
+		line-clamp: 2;
+		overflow: hidden;
+		overflow-wrap: anywhere;
+	}
+	@media (min-width: 480px) and (max-width: 1023px) {
+		.shortcut-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .2rem .4rem; }
+	}
+</style>

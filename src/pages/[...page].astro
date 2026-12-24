@@ -1,10 +1,13 @@
 ---
 import type { GetStaticPaths } from "astro";
+import ContributionHeatmap from "../components/contributions/ContributionHeatmap.astro";
 import Pagination from "../components/control/Pagination.astro";
 import PostPage from "../components/PostPage.astro";
+import FeaturedProjects from "../components/projects/FeaturedProjects.astro";
 import { PAGE_SIZE } from "../constants/constants";
 import MainGridLayout from "../layouts/MainGridLayout.astro";
 import { getSortedPosts } from "../utils/content-utils";
+import { url } from "../utils/url-utils";
 
 export const getStaticPaths = (async ({ paginate }) => {
 	const allBlogPosts = await getSortedPosts();
@@ -26,6 +29,14 @@ const description =
 ---
 
 <MainGridLayout seoTitle={seoTitle} description={description}>
+    {page.currentPage === 1 && <FeaturedProjects />}
+    {page.currentPage === 1 && <ContributionHeatmap />}
+    {page.currentPage === 1 ? (
+        <div class="flex items-center justify-between px-2 my-5">
+            <h2 class="text-lg text-90 font-bold">最近文章</h2>
+            <a href={url("/archive/")} class="text-sm text-[var(--btn-content)] hover:text-[var(--primary)]">查看归档 →</a>
+        </div>
+    ) : <h1 class="text-2xl text-90 font-bold px-2 my-5">文章 · 第 {page.currentPage} 页</h1>}
     <PostPage page={page}></PostPage>
     <Pagination class="mx-auto onload-animation" page={page} style={`animation-delay: calc(var(--content-delay) + ${(len)*50}ms)`}></Pagination>
 </MainGridLayout>

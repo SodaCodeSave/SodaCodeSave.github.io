@@ -1,0 +1,258 @@
+---
+import { Icon } from "astro-icon/components";
+
+const account = "SodaCodeSave";
+const github = `https://github.com/${account}`;
+const palettes = {
+	light: {
+		title: "ad4267",
+		accent: "2a8876",
+		text: "3b3442",
+		bg: "fff8fb",
+		border: "e9dce4",
+	},
+	dark: {
+		title: "ef9bbd",
+		accent: "66c8b0",
+		text: "e7dfe7",
+		bg: "201b22",
+		border: "493d4a",
+	},
+};
+type Palette = (typeof palettes)[keyof typeof palettes];
+
+const statsUrl = (kind: "stats" | "langs", palette: Palette) => {
+	const params = new URLSearchParams({
+		username: account,
+		locale: "cn",
+		title_color: palette.title,
+		icon_color: palette.accent,
+		text_color: palette.text,
+		bg_color: palette.bg,
+		border_color: palette.border,
+		disable_animations: "true",
+	});
+	if (kind === "stats") {
+		params.set("show_icons", "true");
+		params.set("hide_rank", "true");
+	} else {
+		params.set("layout", "compact");
+		params.set("langs_count", "6");
+	}
+	const path = kind === "stats" ? "api" : "api/top-langs";
+	return `https://github-readme-stats-fast.vercel.app/${path}?${params.toString()}`;
+};
+const streakUrl = (palette: Palette) => {
+	const params = new URLSearchParams({
+		user: account,
+		locale: "zh_Hans",
+		background: palette.bg,
+		border: palette.border,
+		stroke: palette.border,
+		ring: palette.title,
+		fire: palette.title,
+		currStreakNum: palette.text,
+		sideNums: palette.text,
+		currStreakLabel: palette.title,
+		sideLabels: palette.accent,
+		dates: palette.text,
+		disable_animations: "true",
+	});
+	return `https://streak-stats.demolab.com/?${params.toString()}`;
+};
+
+const charts = [
+	{
+		id: "stats",
+		label: "GitHub 公开开发统计",
+		light: statsUrl("stats", palettes.light),
+		dark: statsUrl("stats", palettes.dark),
+	},
+	{
+		id: "langs",
+		label: "公开仓库编程语言分布",
+		light: statsUrl("langs", palettes.light),
+		dark: statsUrl("langs", palettes.dark),
+	},
+	{
+		id: "streak",
+		label: "GitHub 贡献统计与连续贡献天数",
+		light: streakUrl(palettes.light),
+		dark: streakUrl(palettes.dark),
+	},
+];
+---
+<section class="github-dashboard" aria-labelledby="github-dashboard-heading" data-about-dashboard>
+	<div class="dashboard-heading">
+		<div>
+			<p class="dashboard-kicker">GITHUB / LIVE</p>
+			<h2 id="github-dashboard-heading">开发数据</h2>
+		</div>
+		<a class="dashboard-link" href={github} target="_blank" rel="noopener noreferrer">
+			<Icon name="fa6-brands:github" class="text-base" />
+			<span>GitHub 主页</span>
+			<Icon name="material-symbols:arrow-outward" class="text-sm" />
+		</a>
+	</div>
+	<div class="dashboard-grid">
+		{charts.map(chart => (
+			<figure class:list={["dashboard-chart", chart.id]} data-chart-state="pending">
+				<a class="chart-link" href={github} target="_blank" rel="noopener noreferrer" aria-label={`查看 ${chart.label}`}>
+					<picture data-about-chart>
+						<source srcset={chart.dark} media="(prefers-color-scheme: dark)" />
+						<img src={chart.light} alt={chart.label} loading="lazy" decoding="async" referrerpolicy="no-referrer" />
+					</picture>
+					<div class="chart-placeholder">
+						<Icon name="material-symbols:bar-chart-rounded" class="text-2xl" />
+						<span>{chart.label}</span>
+						<span class="chart-loading">正在加载实时数据…</span>
+						<span class="chart-error">暂时无法加载 · 查看 GitHub</span>
+					</div>
+				</a>
+			</figure>
+		))}
+	</div>
+	<p class="dashboard-note">
+		数据由 <a href="https://github.com/Pranesh-2005/github-readme-stats-fast" rel="noopener noreferrer" target="_blank">GitHub Readme Stats Fast</a>
+		和 <a href="https://github.com/DenverCoder1/github-readme-streak-stats" rel="noopener noreferrer" target="_blank">GitHub Streak Stats</a> 实时提供，可能存在服务缓存延迟。语言占比按公开仓库代码字节计算。
+	</p>
+</section>
+
+<style>
+	.github-dashboard {
+		min-width: 0;
+	}
+	.dashboard-heading {
+		display: flex;
+		align-items: end;
+		justify-content: space-between;
+		gap: 1rem;
+		margin-bottom: .9rem;
+	}
+	.dashboard-kicker {
+		font-size: .68rem;
+		font-weight: 700;
+		letter-spacing: .12em;
+		color: var(--btn-content);
+		margin-bottom: .2rem;
+	}
+	.dashboard-heading h2 {
+		color: var(--btn-content);
+		font-size: 1.3rem;
+		font-weight: 700;
+		line-height: 1.25;
+	}
+	.dashboard-link {
+		color: var(--btn-content);
+		display: inline-flex;
+		align-items: center;
+		gap: .4rem;
+		font-size: .82rem;
+		white-space: nowrap;
+		border-radius: .6rem;
+		background: var(--btn-regular-bg);
+		padding: .5rem .65rem;
+	}
+	.dashboard-link:hover { background: var(--btn-regular-bg-hover); }
+	.dashboard-grid {
+		display: grid;
+		grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+		gap: .75rem;
+		align-items: stretch;
+	}
+	.dashboard-chart {
+		display: flex;
+		min-width: 0;
+		padding: 0;
+		margin: 0;
+		border: 1px solid var(--line-divider);
+		border-radius: .8rem;
+		background: var(--btn-card-bg-hover);
+		overflow: hidden;
+	}
+	.dashboard-chart.streak { grid-column: 1 / -1; }
+	.chart-link {
+		width: 100%;
+		display: grid;
+		place-items: center;
+		padding: .35rem;
+		min-height: 9rem;
+	}
+	.chart-link picture {
+		grid-area: 1 / 1;
+		width: 100%;
+		display: grid;
+		place-items: center;
+	}
+	.chart-link img {
+		display: block;
+		width: 100%;
+		height: auto;
+		max-width: 100%;
+		border-radius: .4rem;
+	}
+	.streak .chart-link img { max-width: 34rem; }
+	.chart-placeholder {
+		grid-area: 1 / 1;
+		display: none;
+		gap: .35rem;
+		color: var(--btn-content);
+		text-align: center;
+		justify-items: center;
+		font-size: .86rem;
+		padding: 1rem;
+	}
+	.chart-loading, .chart-error { font-size: .76rem; opacity: .8; }
+	.chart-error { display: none; }
+	.dashboard-chart[data-chart-state="loading"] picture,
+	.dashboard-chart[data-chart-state="error"] picture { opacity: 0; visibility: hidden; }
+	.dashboard-chart[data-chart-state="loading"] .chart-placeholder,
+	.dashboard-chart[data-chart-state="error"] .chart-placeholder { display: grid; }
+	.dashboard-chart[data-chart-state="error"] .chart-loading { display: none; }
+	.dashboard-chart[data-chart-state="error"] .chart-error { display: block; }
+	.dashboard-note { font-size: .76rem; line-height: 1.7; margin-top: .7rem; color: #737373; }
+	:global(.dark) .dashboard-note { color: #b0a7ae; }
+	.dashboard-note a { color: var(--btn-content); text-decoration: underline; text-underline-offset: .16rem; }
+	@media (max-width: 680px) {
+		.dashboard-grid { grid-template-columns: minmax(0, 1fr); }
+		.dashboard-heading { align-items: start; }
+		.dashboard-chart.streak { grid-column: auto; }
+	}
+</style>
+<script>
+	const initializedCharts = new WeakSet<HTMLImageElement>();
+	const syncCharts = () => {
+		const isDark = document.documentElement.classList.contains("dark");
+		for (const picture of document.querySelectorAll<HTMLElement>("picture[data-about-chart]")) {
+			const image = picture.querySelector("img");
+			const source = picture.querySelector("source");
+			const card = picture.closest<HTMLElement>(".dashboard-chart");
+			if (!image || !source || !card) continue;
+			const update = () => {
+				card.dataset.chartState = image.naturalWidth > 0 ? "loaded" : "error";
+			};
+			if (!initializedCharts.has(image)) {
+				initializedCharts.add(image);
+				image.addEventListener("load", update);
+				image.addEventListener("error", update);
+			}
+			const media = isDark ? "all" : "not all";
+			if (source.media !== media) {
+				source.media = media;
+				card.dataset.chartState = "loading";
+				// A manual theme change updates the picture's candidate asynchronously.
+				requestAnimationFrame(() => {
+					if (image.complete && image.currentSrc) update();
+				});
+			} else if (image.complete && image.currentSrc) {
+				update();
+			} else {
+				card.dataset.chartState = "loading";
+			}
+		}
+	};
+	syncCharts();
+	new MutationObserver(syncCharts).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+	document.addEventListener("swup:page:view", syncCharts);
+	document.addEventListener("astro:page-load", syncCharts);
+</script>

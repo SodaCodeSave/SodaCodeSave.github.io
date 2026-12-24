@@ -1,0 +1,145 @@
+---
+import { Image } from "astro:assets";
+import { Icon } from "astro-icon/components";
+import { type Project, projectBrandIcon } from "../../data/projects";
+import { url } from "../../utils/url-utils";
+
+interface Props {
+	project: Project;
+}
+
+const { project } = Astro.props;
+const groupLabel = {
+	ai: "AI",
+	utilities: "实用",
+	plugins: "插件",
+	history: "历史",
+}[project.group];
+const brand = projectBrandIcon(project);
+const repoFullName = `${project.owner || "SodaCodeSave"}/${project.repo}`;
+const repoUrl = `https://github.com/${repoFullName}`;
+const actionUrl = project.action?.url.startsWith("/")
+	? url(project.action.url)
+	: project.action?.url;
+---
+
+<article id={project.id} data-project-group={project.group} class="project-card card-base p-4 flex flex-col min-w-0 scroll-mt-6">
+    <div class="flex items-start gap-2.5 mb-3">
+        {brand ? (
+            <a href={brand.source} target="_blank" rel="noopener noreferrer" class="project-icon project-brand-icon shrink-0 overflow-hidden" aria-label={brand.alt}>
+                <Image src={brand.src} width={40} height={40} alt={brand.alt} class="w-full h-full object-contain" loading="lazy" />
+            </a>
+        ) : (
+            <div class="project-icon shrink-0 grid place-items-center">
+                <Icon name={project.icon} class="text-[1.15rem]" aria-hidden="true" />
+            </div>
+        )}
+        <div class="min-w-0 flex-1">
+            <h3 class="project-name font-bold text-base md:text-lg leading-snug text-90">
+                <a href={repoUrl} target="_blank" rel="noopener noreferrer" class="hover:text-[var(--primary)]">{project.name}</a>
+            </h3>
+            <div class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-75">
+                <span class="inline-flex items-center gap-1.5">
+                    <span class:list={["h-1.5 w-1.5 rounded-full shrink-0", ["活跃开发","定期更新","共同开发"].includes(project.status) ? "bg-[var(--primary)]" : "bg-black/25 dark:bg-white/30"]} aria-hidden="true"></span>
+                    {project.status}
+                </span>
+                <span class="project-category text-50">{groupLabel}</span>
+                {project.forkOf && (
+                    <a class="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 bg-[var(--page-bg)] text-75 hover:text-[var(--primary)]" href={`https://github.com/${project.forkOf}`} target="_blank" rel="noopener noreferrer" data-project-fork={project.forkOf} title={`Fork 自 ${project.forkOf}`}>
+                        <Icon name="fa6-solid:code-fork" class="text-[0.65rem]" aria-hidden="true" />
+                        Fork
+                    </a>
+                )}
+            </div>
+        </div>
+    </div>
+
+    <div class="project-body mb-3">
+        <p class="text-sm leading-relaxed text-75 min-w-0 flex-1">{project.description}</p>
+        {project.media?.kind === "screenshot" && (
+            <a href={project.media.source} target="_blank" rel="noopener noreferrer" class="project-thumbnail project-preview group block relative shrink-0 rounded-lg overflow-hidden border border-[var(--line-divider)]" aria-label={`查看 ${project.name} 项目公开截图`} title="查看原始项目截图">
+                <Image src={project.media.src} alt={project.media.alt} widths={[112, 224]} sizes="112px" class="w-full h-full object-contain bg-[var(--page-bg)]" loading="lazy" />
+                <span class="absolute right-1 bottom-1 bg-black/65 text-white p-1 rounded" aria-hidden="true"><Icon name="fa6-solid:arrow-up-right-from-square" class="text-[0.55rem]" /></span>
+            </a>
+        )}
+        {project.id === "nenochat" && project.media?.kind === "logo" && (
+            <a href={project.media.source} target="_blank" rel="noopener noreferrer" class="project-thumbnail project-logo-strip shrink-0 flex items-center justify-center rounded-lg p-2 border border-[var(--line-divider)]" aria-label={project.media.alt}>
+                <Image src={project.media.src} alt={project.media.alt} class="w-full h-auto" loading="lazy" />
+            </a>
+        )}
+    </div>
+    <ul aria-label="项目标签" class="flex flex-wrap gap-1 mb-3">
+        {project.tags.map((tag) => (
+            <li class="text-xs text-75 px-1.5 py-0.5 rounded bg-[var(--page-bg)]">{tag}</li>
+        ))}
+    </ul>
+
+    <div class="mt-auto flex flex-wrap items-center justify-between gap-1.5 text-xs border-t border-[var(--line-divider)] pt-2.5">
+        <a href={repoUrl} target="_blank" rel="noopener noreferrer" class="project-star-link flex items-center gap-1 rounded-md px-1 py-1.5 text-75 hover:text-[var(--primary)]" aria-label={`在 GitHub 查看 ${project.name} 的 Star 数`}>
+            <Icon name="fa6-regular:star" class="text-[var(--primary)]" aria-hidden="true" />
+            <span data-project-stars={repoFullName}>查看 Star</span>
+        </a>
+        <div class="flex flex-wrap items-center gap-1">
+            <a href={repoUrl} target="_blank" rel="noopener noreferrer" class="btn-plain rounded-lg px-1.5 py-1.5 gap-1">
+                <Icon name="fa6-brands:github" aria-hidden="true" />
+                源码
+            </a>
+            {project.action && (
+                <a href={actionUrl} target="_blank" rel="noopener noreferrer" class="btn-regular font-medium rounded-lg px-2 py-1.5 gap-1" data-no-swup>
+                    {project.action.label}
+                    <Icon name="fa6-solid:arrow-up-right-from-square" class="text-[0.7rem]" aria-hidden="true" />
+                </a>
+            )}
+        </div>
+    </div>
+</article>
+
+<style>
+.project-icon {
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 0.65rem;
+    color: var(--btn-content);
+    background: var(--btn-regular-bg);
+}
+.project-brand-icon { background: transparent; }
+.project-name {
+    overflow-wrap: anywhere;
+}
+.project-category::before {
+    content: "·";
+    margin-right: 0.3rem;
+    opacity: 0.75;
+}
+.project-body {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+}
+.project-thumbnail {
+    width: min(36%, 7rem);
+    aspect-ratio: 16 / 10;
+}
+.project-logo-strip {
+    background: #fff;
+}
+@media (max-width: 360px) {
+    .project-body {
+        flex-wrap: wrap;
+    }
+    .project-body p {
+        flex-basis: 100%;
+    }
+}
+.project-preview {
+    transition: box-shadow 180ms ease;
+}
+.project-preview:hover {
+    box-shadow: 0 0 0 2px var(--primary);
+}
+.project-card:target {
+    scroll-margin-top: 1.5rem;
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
+</style>

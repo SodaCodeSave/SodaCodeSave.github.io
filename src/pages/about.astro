@@ -1,7 +1,8 @@
 ---
-
 import { getEntry, render } from "astro:content";
+import GithubDashboard from "@components/about/GithubDashboard.astro";
 import Markdown from "@components/misc/Markdown.astro";
+import { Icon } from "astro-icon/components";
 import MainGridLayout from "../layouts/MainGridLayout.astro";
 
 const aboutPost = await getEntry("spec", "about");
@@ -11,16 +12,233 @@ if (!aboutPost) {
 }
 
 const { Content } = await render(aboutPost);
+
+const links = [
+	{
+		label: "GitHub",
+		url: "https://github.com/SodaCodeSave",
+		icon: "fa6-brands:github",
+	},
+	{
+		label: "哔哩哔哩",
+		url: "https://space.bilibili.com/695791514",
+		icon: "fa6-brands:bilibili",
+	},
+	{
+		label: "Gitee",
+		url: "https://gitee.com/suda_code/",
+		icon: "material-symbols:code-rounded",
+	},
+	{
+		label: "联系我",
+		url: "mailto:soda_code@outlook.com",
+		icon: "material-symbols:mail-outline-rounded",
+	},
+];
+
+const interests = [
+	{
+		icon: "material-symbols:smart-toy-outline-rounded",
+		title: "AI 与 Vibe Coding",
+		text: "Codex、DSH，以及 AI 角色聊天和模型工具。",
+		tags: ["Codex", "DSH", "NenoChat"],
+	},
+	{
+		icon: "material-symbols:extension-outline-rounded",
+		title: "开源工具与插件",
+		text: "给自己用的软件做点扩展，从 WorkBuddy 换肤到图片去重。",
+		tags: ["AnonBuddy Skin", "Serpent"],
+	},
+	{
+		icon: "material-symbols:terminal-rounded",
+		title: "折腾与记录",
+		text: "把遇到的问题写下来，顺手做些网页和实用脚本。",
+		tags: ["Astro", "TypeScript", "Python"],
+	},
+];
 ---
 <MainGridLayout
-    seoTitle="关于苏打苏打水 - 买苏打水送苏打的个人博客介绍与友情链接"
-    description="了解苏打苏打水（买苏打水送苏打）的个人博客：基于 Fuwari 魔改并使用 GitHub Pages 部署，记录免费 AI 模型、开发工具与浏览器脚本，同时提供友情链接交换与联系邮箱 soda_code@outlook.com。"
+	seoTitle="关于苏打苏打水 - 买苏打水送苏打的个人博客介绍与友情链接"
+	description="学生、AI 魔怔人苏打的个人主页。看看我用 Codex、DSH 折腾的开源项目、实时 GitHub 开发数据，以及友情链接。"
 >
-    <div class="flex w-full rounded-[var(--radius-large)] overflow-hidden relative min-h-32">
-        <div class="card-base z-10 px-9 py-6 relative w-full ">
-            <Markdown class="mt-2">
-                <Content />
-            </Markdown>
-        </div>
-    </div>
+	<article class="about-page card-base card-shadow" aria-labelledby="about-title">
+		<header class="about-hero" data-pagefind-body>
+			<div class="hero-kicker"><span class="hero-dot" aria-hidden="true"></span> ABOUT / 关于我</div>
+			<h1 id="about-title">你好，我是苏打<span class="hero-period">。</span></h1>
+			<div class="hero-identity">买苏打水送苏打 <span aria-hidden="true">·</span> <a href="https://github.com/SodaCodeSave" target="_blank" rel="noopener noreferrer">@SodaCodeSave</a></div>
+			<p class="hero-bio">学生，AI 魔怔人，不熟练掌握 Codex, DSH 等 Vibe Coding 工具，会做一些自己感兴趣的项目，但可能并没有精力长期维护</p>
+			<p class="hero-quote">电脑在自己 pr！？</p>
+			<nav class="about-links" aria-label="社交主页与联系方式">
+				{links.map(link => (
+					<a href={link.url} class="about-link" target={link.url.startsWith("mailto:") ? undefined : "_blank"} rel="noopener noreferrer">
+						<Icon name={link.icon} class="text-base" />
+						<span>{link.label}</span>
+					</a>
+				))}
+			</nav>
+		</header>
+		<div class="about-content">
+			<section class="about-interests" aria-labelledby="interests-title">
+				<header class="section-heading">
+					<p>INTERESTS</p>
+					<h2 id="interests-title">最近在折腾</h2>
+				</header>
+				<div class="interest-grid">
+					{interests.map(item => (
+						<div class="interest-card">
+							<span class="interest-icon" aria-hidden="true"><Icon name={item.icon} class="text-xl" /></span>
+							<h3>{item.title}</h3>
+							<p>{item.text}</p>
+							<div class="interest-tags">
+								{item.tags.map(tag => <span>{tag}</span>)}
+							</div>
+						</div>
+					))}
+				</div>
+				<a class="project-link" href="/projects/">
+					看看我的项目 <Icon name="material-symbols:arrow-forward" class="text-base" />
+				</a>
+			</section>
+			<GithubDashboard />
+			<section class="about-site">
+				<Markdown class="mt-2">
+					<Content />
+				</Markdown>
+			</section>
+		</div>
+	</article>
 </MainGridLayout>
+
+<style>
+	.about-page {
+		width: 100%;
+	}
+	.about-hero {
+		position: relative;
+		padding: clamp(1.5rem, 4vw, 2.5rem);
+		background: linear-gradient(115deg, var(--btn-regular-bg) 0%, var(--card-bg) 85%);
+		border-bottom: 1px solid var(--line-divider);
+	}
+	.hero-kicker {
+		display: flex;
+		align-items: center;
+		gap: .5rem;
+		font-size: .72rem;
+		font-weight: 700;
+		letter-spacing: .12em;
+		color: var(--btn-content);
+	}
+	.hero-dot {
+		width: .45rem;
+		height: .45rem;
+		background: var(--primary);
+		border-radius: 50%;
+	}
+	h1 {
+		font-size: clamp(1.75rem, 4vw, 2.75rem);
+		font-weight: 750;
+		line-height: 1.18;
+		color: #302b31;
+		margin: .7rem 0 .4rem;
+	}
+	:global(.dark) h1 { color: #f0eaf0; }
+	.hero-period { color: var(--primary); }
+	.hero-identity { font-size: .88rem; color: var(--btn-content); }
+	.hero-identity a { font-weight: 600; }
+	.hero-bio {
+		padding-top: 1.15rem;
+		max-width: 38rem;
+		line-height: 1.85;
+		font-size: 1rem;
+		color: #3b343e;
+	}
+	:global(.dark) .hero-bio { color: #e5dce4; }
+	.hero-quote {
+		font-weight: 700;
+		font-size: 1.02rem;
+		color: var(--btn-content);
+		margin: .5rem 0 1.2rem;
+	}
+	.about-links { display: flex; flex-wrap: wrap; gap: .5rem; }
+	.about-link {
+		display: inline-flex;
+		align-items: center;
+		gap: .44rem;
+		padding: .55rem .75rem;
+		border: 1px solid var(--line-divider);
+		background: var(--card-bg);
+		color: var(--btn-content);
+		border-radius: .65rem;
+		font-size: .85rem;
+		font-weight: 600;
+	}
+	.about-link:hover { background: var(--btn-regular-bg-hover); }
+	.about-content {
+		display: grid;
+		gap: 2rem;
+		padding: 1.65rem clamp(1.25rem, 3vw, 2.25rem) 2.25rem;
+	}
+	.section-heading { margin-bottom: .9rem; }
+	.section-heading p { font-size: .68rem; letter-spacing: .12em; font-weight: 700; color: var(--btn-content); margin-bottom: .2rem; }
+	.section-heading h2 {
+		font-size: 1.3rem;
+		line-height: 1.25;
+		font-weight: 700;
+		color: var(--btn-content);
+	}
+	.interest-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .7rem; }
+	.interest-card {
+		min-width: 0;
+		display: flex;
+		flex-direction: column;
+		border: 1px solid var(--line-divider);
+		border-radius: .85rem;
+		padding: .95rem;
+		background: var(--btn-card-bg-hover);
+	}
+	.interest-icon {
+		width: 2.2rem;
+		height: 2.2rem;
+		display: grid;
+		place-items: center;
+		border-radius: .7rem;
+		background: var(--btn-regular-bg);
+		color: var(--btn-content);
+		margin-bottom: .7rem;
+	}
+	.interest-card h3 {
+		font-size: .95rem;
+		font-weight: 700;
+		line-height: 1.45;
+		color: #3b343e;
+		margin-bottom: .35rem;
+	}
+	.interest-card p { color: #676067; font-size: .82rem; line-height: 1.7; margin-bottom: .75rem; }
+	:global(.dark) .interest-card h3 { color: #f0e7ee; }
+	:global(.dark) .interest-card p { color: #bbb2ba; }
+	.interest-tags { display: flex; flex-wrap: wrap; gap: .3rem; margin-top: auto; }
+	.interest-tags span {
+		color: var(--btn-content);
+		font-size: .67rem;
+		line-height: 1.25;
+		border-radius: .4rem;
+		background: var(--btn-regular-bg);
+		padding: .22rem .4rem;
+	}
+	.project-link {
+		display: inline-flex;
+		align-items: center;
+		gap: .3rem;
+		color: var(--btn-content);
+		font-size: .85rem;
+		font-weight: 600;
+		margin-top: .85rem;
+	}
+	.project-link:hover { text-decoration: underline; text-underline-offset: .2rem; }
+	.about-site { border-top: 1px solid var(--line-divider); padding-top: .7rem; }
+	@media (max-width: 680px) {
+		.interest-grid { grid-template-columns: minmax(0, 1fr); }
+		.interest-card { padding: .9rem; }
+		.about-content { gap: 1.7rem; }
+	}
+</style>

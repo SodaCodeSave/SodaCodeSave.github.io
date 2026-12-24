@@ -2,6 +2,8 @@
 import ArchivePanel from "@components/ArchivePanel.svelte";
 import MainGridLayout from "@layouts/MainGridLayout.astro";
 import { getSortedPostsList } from "../utils/content-utils";
+import { formatDateToYYYYMMDD } from "../utils/date-utils";
+import { getPostUrlBySlug } from "../utils/url-utils";
 
 const sortedPostsList = await getSortedPostsList();
 ---
@@ -10,6 +12,18 @@ const sortedPostsList = await getSortedPostsList();
     seoTitle="文章归档 - 苏打苏打水｜按时间浏览全部博客文章"
     description="按发布时间浏览苏打苏打水博客的全部文章归档，涵盖免费国产大模型与 AI 工具汇总、WorkBuddy 接入 T3Code 教程、CodeBuddy CLI 配置以及 Tampermonkey 浏览器美化脚本等实用内容。"
 >
+    <header class="card-base mb-4 px-6 md:px-9 py-5">
+        <h1 class="text-2xl font-bold text-90 mb-1">文章归档</h1>
+        <p class="text-sm text-75">共 {sortedPostsList.length} 篇文章，按发布时间浏览。</p>
+    </header>
+    <noscript>
+        <ul class="card-base px-6 py-4 space-y-3">
+            {sortedPostsList.map((post) => (
+                <li><a class="link text-[var(--primary)]" href={getPostUrlBySlug(post.slug)}>{post.data.title}</a>
+                <time class="text-sm text-50 ml-2" datetime={formatDateToYYYYMMDD(post.data.published)}>{formatDateToYYYYMMDD(post.data.published)}</time></li>
+            ))}
+        </ul>
+    </noscript>
     <ArchivePanel sortedPosts={sortedPostsList} client:only="svelte"></ArchivePanel>
 </MainGridLayout>
 

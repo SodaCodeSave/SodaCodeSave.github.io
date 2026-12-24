@@ -1,0 +1,23 @@
+---
+import { Icon } from "astro-icon/components";
+
+interface Props {
+	href: string;
+}
+const { href } = Astro.props;
+---
+<div data-article-share class="w-full sm:w-auto sm:ml-auto" data-pagefind-ignore>
+    <div class="flex flex-wrap items-center gap-2">
+        <button type="button" data-share-copy class="btn-regular px-3 py-1.5 rounded-lg text-sm font-medium inline-flex items-center gap-1.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--primary)]">
+            <Icon name="material-symbols:link-rounded" class="text-base" aria-hidden="true" />
+            <span>复制分享链接</span>
+        </button>
+        <span data-share-status role="status" aria-live="polite" class="text-xs text-75"></span>
+    </div>
+    <div data-share-fallback hidden class="mt-2">
+        <label class="block text-xs text-75">
+            请手动复制下方链接
+            <input type="text" value={href} readonly class="block w-full max-w-full mt-1 p-2 rounded-md border border-[var(--line-color)] bg-[var(--card-bg)] text-75 text-sm" />
+        </label>
+    </div>
+</div>

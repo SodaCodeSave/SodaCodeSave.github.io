@@ -1,0 +1,277 @@
+---
+import { Icon } from "astro-icon/components";
+import { projectGroups, projects } from "../../data/projects";
+import ProjectCard from "./ProjectCard.astro";
+
+const counts = projects.reduce(
+	(acc, project) => {
+		acc[project.group]++;
+		if (["活跃开发", "定期更新", "共同开发"].includes(project.status))
+			acc.active++;
+		else if (project.status === "按需维护") acc.maintenance++;
+		else acc.inactive++;
+		return acc;
+	},
+	{
+		ai: 0,
+		utilities: 0,
+		plugins: 0,
+		history: 0,
+		active: 0,
+		maintenance: 0,
+		inactive: 0,
+	},
+);
+
+const stats = [
+	{ label: "公开项目", count: projects.length },
+	{ label: "开发 / 更新中", count: counts.active },
+	{ label: "按需维护", count: counts.maintenance },
+	{ label: "搁置 / 归档", count: counts.inactive },
+];
+const filterLabels = {
+	ai: "AI",
+	utilities: "实用",
+	plugins: "插件",
+	history: "历史",
+};
+const filters = [
+	{ id: "all", label: "全部", count: projects.length, heading: "全部项目" },
+	...projectGroups.map((group) => ({
+		id: group.id,
+		label: filterLabels[group.id],
+		heading: group.title,
+		count: counts[group.id],
+	})),
+];
+---
+
+<project-directory data-pagefind-body>
+    <header class="card-base p-5 md:p-6 mb-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <p class="text-xs font-medium text-[var(--btn-content)] flex items-center gap-1.5">
+                <Icon name="fa6-brands:github" aria-hidden="true" />
+                SodaCodeSave / Projects
+            </p>
+            <a href="https://github.com/SodaCodeSave?tab=repositories" target="_blank" rel="noopener noreferrer" class="btn-plain gap-1.5 text-xs font-medium px-2.5 py-1.5 rounded-lg">
+                全部 GitHub 仓库
+                <Icon name="fa6-solid:arrow-up-right-from-square" class="text-[0.65rem]" aria-hidden="true" />
+            </a>
+        </div>
+        <h1 data-pagefind-meta="title" class="text-3xl font-bold text-90 leading-tight mb-2">我的项目</h1>
+        <p class="text-75 leading-relaxed text-sm md:text-base mb-4">
+            想做什么就折腾什么！这里收录了我自己开发或长期共同维护的公开应用、在线工具和插件。
+        </p>
+        <dl class="project-stats" aria-label="项目统计">
+            {stats.map((item) => (
+                <div class="project-stat rounded-lg px-3 py-2.5 flex flex-col">
+                    <dt class="text-xs text-50 mt-1.5">{item.label}</dt>
+                    <dd class="text-xl font-bold text-90 tabular-nums leading-none order-first">{item.count}</dd>
+                </div>
+            ))}
+        </dl>
+    </header>
+
+    <section aria-labelledby="project-directory-heading" class="mb-5">
+        <div class="px-1 mb-3 flex flex-wrap items-center justify-between gap-2">
+            <h2 id="project-directory-heading" data-filter-heading class="font-bold text-90 text-lg tracking-tight">全部项目</h2>
+            <span data-filter-status role="status" aria-live="polite" class="text-xs text-50 tabular-nums">显示 {projects.length} 个项目</span>
+        </div>
+        <div role="group" aria-label="按项目分类筛选" class="project-filters flex flex-wrap items-center gap-1.5 mb-3">
+            {filters.map((filter) => (
+                <button
+                    type="button"
+                    data-project-filter={filter.id}
+                    data-project-heading={filter.heading}
+                    aria-pressed={filter.id === "all" ? "true" : "false"}
+                    aria-controls="project-grid"
+                    class="filter-btn inline-flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-sm text-75 font-medium whitespace-nowrap"
+                >
+                    {filter.label}
+                    <span class="filter-count text-xs tabular-nums" aria-hidden="true">{filter.count}</span>
+                </button>
+            ))}
+        </div>
+        <div id="project-grid" data-project-grid class="project-grid">
+            {projects.map((project) => <ProjectCard project={project} />)}
+        </div>
+        <p data-filter-empty hidden class="card-base p-6 text-center text-75">这里暂时没有项目。</p>
+    </section>
+    <p class="text-sm text-50 px-1 mb-6">Star 数由 GitHub 实时提供；项目状态随我的更新节奏变化。</p>
+</project-directory>
+
+<style>
+project-directory {
+    display: block;
+    width: 100%;
+    container-name: projects;
+    container-type: inline-size;
+}
+.project-stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+}
+.project-stat {
+    background-color: var(--page-bg);
+}
+.project-filters {
+    border-bottom: 1px solid var(--line-divider);
+    padding-bottom: 0.65rem;
+}
+.filter-btn {
+    background: transparent;
+    border: 1px solid transparent;
+    transition: background-color 150ms ease, color 150ms ease;
+}
+.filter-btn:hover {
+    background: var(--btn-plain-bg-hover);
+}
+.filter-btn[aria-pressed="true"] {
+    background: var(--btn-regular-bg);
+    color: var(--btn-content);
+    border-color: var(--line-divider);
+}
+.filter-btn:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
+.filter-count {
+    opacity: 0.65;
+}
+.project-grid {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    gap: 0.75rem;
+}
+.project-grid > :global(.project-card) {
+    box-sizing: border-box;
+    flex: 1 1 100%;
+    min-width: 0;
+    max-width: 100%;
+}
+.project-grid > :global(.project-card[hidden]),
+[data-filter-empty][hidden] {
+    display: none !important;
+}
+@container projects (min-width: 35rem) {
+    .project-stats {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    .project-grid > :global(.project-card) {
+        flex-basis: calc((100% - 0.75rem) / 2);
+    }
+}
+@container projects (min-width: 52.5rem) {
+    .project-grid > :global(.project-card) {
+        flex-basis: calc((100% - 1.5rem) / 3);
+    }
+}
+</style>
+
+<script>
+class ProjectDirectory extends HTMLElement {
+    private listeners?: AbortController;
+    private selected = "all";
+
+    connectedCallback() {
+        if (this.listeners) return;
+        this.listeners = new AbortController();
+        const { signal } = this.listeners;
+        this.addEventListener("click", this.onClick, { signal });
+        this.addEventListener("keydown", this.onKeydown, { signal });
+        window.addEventListener("hashchange", this.onHashChange, { signal });
+        this.select("all");
+        this.revealHash();
+    }
+
+    disconnectedCallback() {
+        this.listeners?.abort();
+        this.listeners = undefined;
+    }
+
+    private get filters() {
+        return Array.from(this.querySelectorAll<HTMLButtonElement>("[data-project-filter]"));
+    }
+
+    private get cards() {
+        return Array.from(this.querySelectorAll<HTMLElement>("[data-project-group]"));
+    }
+
+    private select(group: string) {
+        const filters = this.filters;
+        const selectedButton = filters.find((button) => button.dataset.projectFilter === group);
+        if (!selectedButton) return;
+        this.selected = group;
+        const heading = this.querySelector<HTMLElement>("[data-filter-heading]");
+        if (heading) heading.textContent = selectedButton.dataset.projectHeading ?? "全部项目";
+        for (const button of filters) {
+            button.setAttribute("aria-pressed", String(button.dataset.projectFilter === group));
+        }
+        let visible = 0;
+        for (const card of this.cards) {
+            card.hidden = group !== "all" && card.dataset.projectGroup !== group;
+            if (!card.hidden) visible++;
+        }
+        const status = this.querySelector<HTMLElement>("[data-filter-status]");
+        if (status) status.textContent = `显示 ${visible} 个项目`;
+        const empty = this.querySelector<HTMLElement>("[data-filter-empty]");
+        if (empty) empty.hidden = visible !== 0;
+    }
+
+    private onClick = (event: Event) => {
+        const button = (event.target as Element | null)?.closest<HTMLButtonElement>(
+            "button[data-project-filter]",
+        );
+        if (!button || !this.contains(button)) return;
+        this.select(button.dataset.projectFilter ?? "all");
+    };
+
+    private onKeydown = (event: KeyboardEvent) => {
+        const button = (event.target as Element | null)?.closest<HTMLButtonElement>(
+            "button[data-project-filter]",
+        );
+        if (!button || !this.contains(button)) return;
+        const filters = this.filters;
+        const index = filters.indexOf(button);
+        let next: number;
+        if (event.key === "ArrowRight" || event.key === "ArrowDown") next = (index + 1) % filters.length;
+        else if (event.key === "ArrowLeft" || event.key === "ArrowUp") next = (index - 1 + filters.length) % filters.length;
+        else if (event.key === "Home") next = 0;
+        else if (event.key === "End") next = filters.length - 1;
+        else return; // Enter/Space keep native button activation.
+        event.preventDefault();
+        const target = filters[next];
+        target.focus();
+        this.select(target.dataset.projectFilter ?? "all");
+    };
+
+    private onHashChange = () => this.revealHash();
+
+    private revealHash() {
+        let hash = location.hash.slice(1);
+        try { hash = decodeURIComponent(hash); } catch { return; }
+        if (!hash) return;
+        const target = this.cards.find((card) => card.id === hash);
+        if (target) {
+            // A featured-project link or browser history must never land on a hidden card.
+            if (target.hidden) {
+                this.select(target.dataset.projectGroup ?? "all");
+                requestAnimationFrame(() => {
+                    if (target.isConnected && !target.hidden) target.scrollIntoView({ block: "start" });
+                });
+            }
+            return;
+        }
+        // Preserve the previous project page's category anchor deep links.
+        if (this.filters.some((button) => button.dataset.projectFilter === hash) && this.selected !== hash) {
+            this.select(hash);
+        }
+    }
+}
+
+if (!customElements.get("project-directory")) {
+    customElements.define("project-directory", ProjectDirectory);
+}
+</script>

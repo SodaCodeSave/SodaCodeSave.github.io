@@ -1,0 +1,83 @@
+---
+import type { MarkdownHeading } from "astro";
+import { Icon } from "astro-icon/components";
+import { siteConfig } from "../../config";
+
+interface Props {
+	headings: MarkdownHeading[];
+}
+const { headings } = Astro.props;
+const minDepth = Math.min(...headings.map((heading) => heading.depth));
+const visibleHeadings = headings.filter(
+	(heading) => heading.depth < minDepth + siteConfig.toc.depth,
+);
+---
+{visibleHeadings.length > 0 && (
+	<details class="compact-article-toc card-base mb-4 2xl:hidden" data-compact-article-toc>
+		<summary class="compact-toc-summary">
+			<span class="compact-toc-icon"><Icon name="material-symbols:toc-rounded" class="text-lg" /></span>
+			<span class="compact-toc-title">文章目录</span>
+			<span class="compact-toc-count">{visibleHeadings.length} 节</span>
+			<Icon name="material-symbols:expand-more-rounded" class="compact-toc-chevron" />
+		</summary>
+		<nav aria-label="文章目录" class="compact-toc-nav">
+			{visibleHeadings.map((heading) => (
+				<a href={`#${heading.slug}`} class="compact-toc-link" style={`--toc-indent:${Math.max(0, heading.depth - minDepth)}`}>
+					<span class="compact-toc-dot" aria-hidden="true"></span>
+					<span>{heading.text.replace(/#$/, "").trim()}</span>
+				</a>
+			))}
+		</nav>
+	</details>
+)}
+
+<style>
+	.compact-article-toc { border: 1px solid var(--line-divider); }
+	.compact-toc-summary {
+		list-style: none;
+		display: flex;
+		align-items: center;
+		gap: .65rem;
+		padding: .8rem 1rem;
+		cursor: pointer;
+		min-height: 3.25rem;
+	}
+	.compact-toc-summary::-webkit-details-marker { display: none; }
+	.compact-toc-icon {
+		display: grid;
+		place-items: center;
+		width: 2rem;
+		height: 2rem;
+		flex: 0 0 2rem;
+		color: var(--btn-content);
+		background: var(--btn-regular-bg);
+		border-radius: .55rem;
+	}
+	.compact-toc-title { font-weight: 700; font-size: .95rem; color: var(--btn-content); }
+	.compact-toc-count { margin-left: auto; font-size: .78rem; color: #737073; }
+	:global(.dark) .compact-toc-count { color: #bdb5bf; }
+	.compact-toc-chevron { color: var(--btn-content); width: 1.2rem; height: 1.2rem; flex: 0 0 1.2rem; transition: transform .18s ease; }
+	.compact-article-toc[open] .compact-toc-chevron { transform: rotate(180deg); }
+	.compact-toc-nav {
+		margin: 0 1rem .85rem;
+		border-top: 1px solid var(--line-divider);
+		padding-top: .5rem;
+		display: grid;
+		gap: .15rem;
+	}
+	.compact-toc-link {
+		display: flex;
+		align-items: baseline;
+		gap: .55rem;
+		padding: .42rem .5rem .42rem calc(.5rem + var(--toc-indent) * 1rem);
+		border-radius: .5rem;
+		font-size: .87rem;
+		line-height: 1.55;
+		color: #555057;
+		overflow-wrap: anywhere;
+	}
+	:global(.dark) .compact-toc-link { color: #d3cbd4; }
+	.compact-toc-link:hover, .compact-toc-link:focus-visible { background: var(--toc-btn-hover); color: var(--btn-content); }
+	.compact-toc-dot { border-radius: .2rem; width: .4rem; height: .4rem; background: var(--primary); flex: 0 0 .4rem; }
+	@media (prefers-reduced-motion: reduce) { .compact-toc-chevron { transition: none; } }
+</style>

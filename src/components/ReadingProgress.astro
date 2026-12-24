@@ -1,0 +1,94 @@
+<progress id="article-reading-progress" value="0" max="100" aria-label="文章阅读进度" hidden></progress>
+
+<style>
+    #article-reading-progress {
+        position: fixed;
+        inset: 0 0 auto;
+        z-index: 80;
+        width: 100%;
+        height: 3px;
+        border: 0;
+        appearance: none;
+        background: transparent;
+        color: var(--primary);
+        pointer-events: none;
+    }
+    #article-reading-progress[hidden] { display: none; }
+    #article-reading-progress::-webkit-progress-bar { background: transparent; }
+    #article-reading-progress::-webkit-progress-value { background: var(--primary); border-radius: 0 2px 2px 0; }
+    #article-reading-progress::-moz-progress-bar { background: var(--primary); border-radius: 0 2px 2px 0; }
+</style>
+
+<script>
+    // This element lives outside Swup's replaceable main container. Attach
+    // one set of listeners and switch the observed article on navigation.
+    const root = document.documentElement;
+    if (!root.hasAttribute("data-reading-progress-bound")) {
+        root.setAttribute("data-reading-progress-bound", "");
+        let article: HTMLElement | null = null;
+        let frame = 0;
+        const observer = new ResizeObserver(schedule);
+        function update() {
+            frame = 0;
+            const track = document.getElementById("article-reading-progress");
+            if (!(track instanceof HTMLProgressElement)) return;
+            if (!article?.isConnected) {
+                track.hidden = true;
+                return;
+            }
+            const rect = article.getBoundingClientRect();
+            const readingSpan = rect.height - window.innerHeight;
+            const fraction = readingSpan > 0
+                ? Math.min(1, Math.max(0, -rect.top / readingSpan))
+                : Number(rect.bottom <= window.innerHeight);
+            track.value = Math.round(fraction * 100);
+            track.hidden = false;
+        }
+        function schedule() {
+            if (!frame) frame = requestAnimationFrame(update);
+        }
+        function syncArticle() {
+            observer.disconnect();
+            article = document.querySelector<HTMLElement>("article[data-reading-article]");
+            if (article) observer.observe(article);
+            schedule();
+        }
+        window.addEventListener("scroll", schedule, { passive: true });
+        window.addEventListener("resize", schedule, { passive: true });
+        document.addEventListener("swup:content:replace", syncArticle);
+        document.addEventListener("swup:page:view", syncArticle);
+        document.addEventListener("swup:visit:end", schedule);
+        syncArticle();
+    }
+
+    // Delegation keeps the same listener when Swup replaces article content.
+    if (!document.documentElement.hasAttribute("data-article-share-bound")) {
+        document.documentElement.setAttribute("data-article-share-bound", "");
+        document.addEventListener("click", async (event) => {
+            if (!(event.target instanceof Element)) return;
+            const button = event.target.closest<HTMLButtonElement>("button[data-share-copy]");
+            const group = button?.closest<HTMLElement>("[data-article-share]");
+            const status = group?.querySelector<HTMLElement>("[data-share-status]");
+            const fallback = group?.querySelector<HTMLElement>("[data-share-fallback]");
+            const input = fallback?.querySelector<HTMLInputElement>("input");
+            if (!button || !status || !fallback || !input) return;
+            if (button.disabled) return;
+            button.disabled = true;
+            try {
+                if (!navigator.clipboard?.writeText) throw new Error("Clipboard unavailable");
+                await navigator.clipboard.writeText(input.value);
+                if (!button.isConnected) return;
+                fallback.hidden = true;
+                status.textContent = "链接已复制";
+            } catch {
+                if (!button.isConnected) return;
+                status.textContent = "请手动复制";
+                fallback.hidden = false;
+                input.focus();
+                input.select();
+            } finally {
+                button.disabled = false;
+            }
+        });
+    }
+</script>
