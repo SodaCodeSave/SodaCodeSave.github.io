@@ -1,4 +1,4 @@
-import type { LocalToolId } from "../data/local-tools";
+import type { ConverterToolId } from "../data/local-tools";
 
 export const beastAlphabet = "嗷呜啊~";
 
@@ -175,7 +175,7 @@ export function formatJson(input: string, indent: string) {
 }
 
 export function runLocalTool(
-	id: LocalToolId,
+	id: ConverterToolId,
 	input: string,
 	mode: string,
 	option: string,

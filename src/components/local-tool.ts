@@ -1,4 +1,4 @@
-import type { LocalToolId } from "@/data/local-tools";
+import type { ConverterToolId } from "@/data/local-tools";
 import { runLocalTool } from "@/utils/local-tools";
 
 class LocalTool extends HTMLElement {
@@ -109,7 +109,7 @@ class LocalTool extends HTMLElement {
 				this.querySelector<HTMLSelectElement>("[data-zone]")?.value ??
 				"beijing";
 			this.result.value = runLocalTool(
-				this.dataset.toolId as LocalToolId,
+				this.dataset.toolId as ConverterToolId,
 				this.input.value,
 				this.mode,
 				option,

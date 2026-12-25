@@ -41,5 +41,24 @@ export const localTools = [
 		description: "使用浏览器加密随机数，一次生成多个 UUID v4。",
 		tags: ["开发", "标识符"],
 	},
+	{
+		id: "word-count",
+		name: "字数统计",
+		icon: "material-symbols:format-list-numbered-rounded",
+		description: "实时统计中文字数、英文单词、字符、空白、行数与字节数。",
+		tags: ["写作", "文本", "统计"],
+	},
+	{
+		id: "text-editor",
+		name: "简易文本编辑器",
+		icon: "material-symbols:edit-document-outline-rounded",
+		description: "编辑及预览 Markdown，支持查找替换、导入和下载文本。",
+		tags: ["写作", "Markdown", "编辑器", "查找替换"],
+	},
 ] as const;
 export type LocalToolId = (typeof localTools)[number]["id"];
+
+export type ConverterToolId = Exclude<
+	LocalToolId,
+	"word-count" | "text-editor"
+>;

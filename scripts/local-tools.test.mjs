@@ -68,3 +68,31 @@ test("UUID v4 uses random unique valid strings and validates count", () => {
 	assert(ids.every(x => /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(x)));
 	for (const n of ["0", "101", "1.5", ""]) assert.throws(() => runLocalTool("uuid", n, "encode", "", ""));
 });
+
+import { findText, replaceMatches, textStatistics } from "../src/utils/text-tools.ts";
+
+test("live text statistics support Chinese, English, supplementary Unicode and whitespace", () => {
+	const sample = "你好 Hello world!\n🐉";
+	assert.deepEqual(textStatistics(sample), {
+		chinese: 2, english: 2, characters: 17, nonWhitespace: 14,
+		whitespace: 3, lines: 2, paragraphs: 1, bytes: 24,
+	});
+	assert.deepEqual(textStatistics(""), { chinese: 0, english: 0, characters: 0, nonWhitespace: 0, whitespace: 0, lines: 0, paragraphs: 0, bytes: 0 });
+	assert.equal(textStatistics("don't café re-edit 中文").english, 3);
+	assert.equal(textStatistics("𠀀").chinese, 1);
+	assert.equal(textStatistics("a\r\nb").paragraphs, 1);
+	assert.equal(textStatistics("a\r\n \r\nb\n\n c").paragraphs, 3);
+	assert.equal(textStatistics("a\r\nb\r").lines, 3);
+});
+
+test("find and replace uses literal text, supports case sensitivity and UTF-16 offsets", () => {
+	const input = "🐉C++ c++ C++ [x] 中文";
+	assert.deepEqual(findText(input, "C++", false), [{ start: 2, end: 5 }, { start: 6, end: 9 }, { start: 10, end: 13 }]);
+	assert.deepEqual(findText(input, "C++", true), [{ start: 2, end: 5 }, { start: 10, end: 13 }]);
+	assert.deepEqual(findText(input, "", false), []);
+	assert.deepEqual(findText(input, "[x]", false), [{ start: 14, end: 17 }]);
+	assert.deepEqual(findText("中文中文", "中文", true), [{ start: 0, end: 2 }, { start: 2, end: 4 }]);
+	assert.equal(replaceMatches(input, findText(input, "C++", false), "$&"), "🐉$& $& $& [x] 中文");
+	assert.equal(replaceMatches("a a a", findText("a a a", "a", true), ""), "  ");
+	assert.equal(replaceMatches("foo foo", [findText("foo foo", "foo", true)[1]], "bar"), "foo bar");
+});

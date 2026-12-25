@@ -1,0 +1,124 @@
+---
+import { Icon } from "astro-icon/components";
+
+interface Props {
+	editor: boolean;
+}
+const { editor } = Astro.props;
+const metrics = [
+	{ key: "chinese", label: "中文字数" },
+	{ key: "english", label: "英文单词" },
+	{ key: "characters", label: "字符数" },
+	{ key: "nonWhitespace", label: "不含空白" },
+	{ key: "whitespace", label: "空白字符" },
+	{ key: "lines", label: "行数" },
+	{ key: "paragraphs", label: "段落数" },
+	{ key: "bytes", label: "UTF-8 字节" },
+];
+---
+<text-tool data-editor={String(editor)}>
+	<section class="card-base text-workspace" aria-label={editor ? "文本编辑器" : "字数统计"}>
+		{editor && <>
+			<div class="text-toolbar">
+				<div class="view-picker" role="group" aria-label="编辑视图">
+					<button type="button" data-view="source" aria-pressed="false">编辑</button>
+					<button type="button" data-view="split" aria-pressed="true">分栏</button>
+					<button type="button" data-view="preview" aria-pressed="false">预览</button>
+				</div>
+				<button type="button" class="text-button" data-find-toggle aria-expanded="false" aria-controls="text-find-panel" title="Ctrl+F / ⌘F"><Icon name="material-symbols:search-rounded" /> 查找替换 <kbd>Ctrl+F</kbd></button>
+			</div>
+			<div class="find-panel" id="text-find-panel" data-find-panel hidden>
+				<div class="find-row">
+					<label class="find-field"><span>查找</span><input type="search" data-query placeholder="输入要查找的文字" maxlength="10000" autocomplete="off" /></label>
+					<div class="find-actions">
+						<span class="text-50 text-xs" data-match-count aria-live="polite">0 处匹配</span>
+						<button type="button" class="text-button icon-button" data-previous aria-label="上一处" title="上一处（Shift+Enter）"><Icon name="material-symbols:keyboard-arrow-up-rounded" /></button>
+						<button type="button" class="text-button icon-button" data-next aria-label="下一处" title="下一处（Enter）"><Icon name="material-symbols:keyboard-arrow-down-rounded" /></button>
+						<button type="button" class="text-button icon-button" data-find-close aria-label="关闭查找替换"><Icon name="material-symbols:close-rounded" /></button>
+					</div>
+				</div>
+				<div class="find-row">
+					<label class="find-field"><span>替换为</span><input data-replacement placeholder="输入替换文字（可为空）" maxlength="10000" autocomplete="off" /></label>
+					<div class="find-actions">
+						<button type="button" class="text-button" data-replace>替换</button>
+						<button type="button" class="text-button" data-replace-all>全部替换</button>
+					</div>
+				</div>
+				<label class="match-case text-75"><input type="checkbox" data-match-case /> 区分大小写</label>
+			</div>
+		</>}
+		<div class:list={["editor-grid", { "single-pane": !editor }]} data-editor-grid data-view={editor ? "split" : "source"}>
+			<div class="editor-pane" data-source-pane>
+				<div class="editor-label"><label class="text-90 font-semibold" for="text-source">{editor ? "文本 / Markdown" : "输入文本"}</label><span class="text-50 text-xs" data-inline-count>0 字符</span></div>
+				<textarea id="text-source" data-text-source spellcheck="false" maxlength="1000000" placeholder={editor ? "在这里写下文字或 Markdown…" : "在这里输入或粘贴需要统计的文本…"}></textarea>
+			</div>
+			{editor && <div class="editor-pane" data-preview-pane>
+				<div class="editor-label"><span class="text-90 font-semibold">Markdown 预览</span></div>
+				<div class="markdown-preview prose dark:prose-invert" data-markdown-preview aria-label="Markdown 渲染结果"><p class="text-50">预览将显示在这里。</p></div>
+			</div>}
+		</div>
+		<div class="text-actions">
+			{editor && <>
+				<input type="file" accept=".md,.markdown,.txt,text/plain,text/markdown" data-import-file hidden />
+				<button type="button" class="text-button" data-open-file><Icon name="material-symbols:upload-file-outline-rounded" /> 打开文件</button>
+				<button type="button" class="text-button primary" data-download="md"><Icon name="material-symbols:download-rounded" /> 下载 .md</button>
+				<button type="button" class="text-button" data-download="txt">下载 .txt</button>
+			</>}
+			<button type="button" class="text-button" data-copy-text><Icon name="material-symbols:content-copy-outline-rounded" /> 复制文本</button>
+			<button type="button" class="text-button" data-clear-text><Icon name="material-symbols:delete-outline-rounded" /> 清空</button>
+		</div>
+		<p class="text-75 text-sm mt-3" data-text-status role="status" hidden></p>
+	</section>
+	<section class="card-base stats-section" aria-label="文本统计">
+		<h2 class="text-90 font-bold mb-3"><Icon name="material-symbols:analytics-outline-rounded" class="inline align-text-bottom mr-1" /> 实时统计</h2>
+		<dl class="stats-grid">
+			{metrics.map(metric => <div class="stat-card"><dt class="text-75">{metric.label}</dt><dd class="text-90" data-stat={metric.key}>0</dd></div>)}
+		</dl>
+		<p class="text-50 text-xs mt-3 leading-relaxed">中文按汉字统计，英文按拉丁字母单词统计（含连字符和撇号）；字符数按 Unicode 码点计算。空白包含空格、制表符和换行，段落以空行分隔。</p>
+	</section>
+	<div class="card-base text-note text-75"><Icon name="material-symbols:lock-outline-rounded" class="shrink-0" /><div>全部处理均在浏览器本地完成，不上传、不自动保存文本。{editor && <p class="mt-1">支持标准 Markdown、表格、删除线、代码块和引用。原始 HTML 仅作为文字显示，外部图片不自动加载。离开页面前请下载或复制需要保留的内容。</p>}</div></div>
+</text-tool>
+<style>
+text-tool{display:block}
+.text-workspace,.stats-section{padding:1.2rem;margin-bottom:1rem}
+.text-toolbar,.text-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;justify-content:space-between;margin-bottom:1rem}
+.text-actions{justify-content:flex-start;margin-top:1rem;margin-bottom:0}
+.view-picker{display:flex;background:var(--page-bg);border-radius:.6rem;padding:.2rem;gap:.2rem}
+.view-picker button{border-radius:.43rem;padding:.5rem .8rem;font-size:.85rem;color:var(--btn-content)}
+.view-picker button[aria-pressed="true"]{background:var(--btn-regular-bg);font-weight:650}
+.text-button{display:inline-flex;align-items:center;justify-content:center;gap:.35rem;padding:.55rem .7rem;border:1px solid var(--line-divider);border-radius:.55rem;color:var(--btn-content);font-size:.83rem;min-height:2.4rem}
+.text-button.primary{background:var(--btn-regular-bg);font-weight:650}
+.text-button:hover:not(:disabled){background:var(--btn-regular-bg-hover)}
+.text-button:disabled{opacity:.4;cursor:not-allowed}
+.text-button:focus-visible,.view-picker button:focus-visible{outline:2px solid var(--primary)}
+kbd{font-size:.65rem;color:var(--btn-content);opacity:.7;border:1px solid var(--line-divider);padding:.05rem .2rem;border-radius:.2rem}
+.find-panel{background:var(--page-bg);border:1px solid var(--line-divider);border-radius:.65rem;padding:.75rem;margin-bottom:1rem}
+.find-row{display:flex;flex-wrap:wrap;gap:.55rem;align-items:end;margin-bottom:.5rem}
+.find-field{display:flex;flex-direction:column;gap:.25rem;flex:1 1 12rem;min-width:0;font-size:.75rem;color:var(--btn-content)}
+.find-field input{width:100%;min-width:0;border:1px solid var(--line-divider);border-radius:.45rem;background:var(--card-bg);color:var(--deep-text);padding:.55rem .65rem;font-size:.87rem}
+.find-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.3rem}
+.find-actions .text-button{background:var(--card-bg)}
+.find-actions .text-button:hover:not(:disabled){background:var(--btn-regular-bg-hover)}
+.icon-button{padding:.4rem;width:2.4rem;font-size:1.2rem}
+.match-case{display:inline-flex;align-items:center;gap:.4rem;font-size:.8rem}
+.match-case input{accent-color:var(--primary)}
+.editor-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.9rem}
+.editor-grid[data-view="source"],.editor-grid[data-view="preview"],.editor-grid.single-pane{grid-template-columns:minmax(0,1fr)}
+.editor-grid[data-view="source"] [data-preview-pane],.editor-grid[data-view="preview"] [data-source-pane]{display:none}
+.editor-pane{min-width:0}
+.editor-label{display:flex;justify-content:space-between;align-items:center;gap:.4rem;margin-bottom:.5rem;font-size:.86rem;min-height:1.3rem}
+textarea,.markdown-preview{display:block;box-sizing:border-box;width:100%;height:24rem;min-height:16rem;overflow:auto;padding:.85rem;border:1px solid var(--line-divider);border-radius:.65rem;color:var(--deep-text);background:var(--page-bg);overflow-wrap:anywhere}
+textarea{resize:vertical;font:.86rem/1.65 "JetBrains Mono Variable",monospace;white-space:pre-wrap}
+.single-pane textarea{font:inherit;line-height:1.65}
+.markdown-preview{max-width:none;resize:vertical;font-size:.92rem}
+.markdown-preview :global(pre){overflow-x:auto}
+.markdown-preview :global(table){display:block;max-width:100%;overflow-x:auto}
+textarea:focus,.find-field input:focus{outline:2px solid var(--primary);outline-offset:1px}
+.stats-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.55rem}
+.stat-card{min-width:0;background:var(--page-bg);padding:.8rem;border-radius:.6rem}
+.stat-card dt{font-size:.75rem}
+.stat-card dd{font-size:1.25rem;line-height:1.5;font-variant-numeric:tabular-nums;font-weight:650;overflow-wrap:anywhere}
+.text-note{display:flex;align-items:flex-start;gap:.6rem;padding:1rem;font-size:.83rem;line-height:1.65}
+[hidden]{display:none!important}
+@container(max-width:36rem){.text-workspace,.stats-section{padding:1rem}.editor-grid{grid-template-columns:minmax(0,1fr)}.editor-grid[data-view="split"] textarea,.editor-grid[data-view="split"] .markdown-preview{height:15rem;min-height:12rem}.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.text-toolbar{justify-content:flex-start}.text-button{min-height:2.75rem}.find-actions{flex:1 1 auto;justify-content:flex-start}kbd{display:none}}
+</style>

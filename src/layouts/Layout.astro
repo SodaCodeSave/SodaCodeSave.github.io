@@ -237,7 +237,10 @@ const bannerOffset =
 import 'overlayscrollbars/overlayscrollbars.css';
 import "../components/toolbox-directory";
 import { toolboxConfig } from "../data/toolbox";
-if (toolboxConfig.enabled) void import("../components/local-tool");
+if (toolboxConfig.enabled) {
+	void import("../components/local-tool");
+	void import("../components/text-tool");
+}
 import "../components/article-comments";
 import {
 	OverlayScrollbars,

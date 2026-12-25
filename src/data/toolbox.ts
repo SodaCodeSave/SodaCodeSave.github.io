@@ -26,6 +26,5 @@ export type Tool = {
 	icon: string | { provider: "lobe"; name: string };
 	tags: string[];
 };
-// The owner can enable this page when they have populated their own collection.
-export const toolboxConfig = { enabled: false };
+export const toolboxConfig = { enabled: true };
 export const toolbox: Tool[] = [];
