@@ -45,16 +45,10 @@ export const siteConfig: SiteConfig = {
 export const navBarConfig: NavBarConfig = {
 	links: [
 		LinkPreset.Home,
-		LinkPreset.Archive,
 		{ name: "项目", url: "/projects/" },
 		{ name: "碎碎念", url: "/notes/" },
 		...(toolboxConfig.enabled ? [{ name: "工具箱", url: "/toolbox/" }] : []),
 		LinkPreset.About,
-		{
-			name: "国模价格速查",
-			url: "https://sodacodesave.github.io/llm-price-radar/",
-			external: true,
-		},
 	],
 };
 

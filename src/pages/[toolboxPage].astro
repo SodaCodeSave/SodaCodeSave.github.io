@@ -1,28 +1,46 @@
 ---
 import MainGridLayout from "@layouts/MainGridLayout.astro";
 import { getLobeIconUrl } from "@utils/lobe-icon.mjs";
+import { url } from "@utils/url-utils";
 import { Icon } from "astro-icon/components";
+import { localTools } from "@/data/local-tools";
 import { toolbox, toolboxConfig, toolboxGroups } from "@/data/toolbox";
 
 export function getStaticPaths() {
 	return toolboxConfig.enabled ? [{ params: { toolboxPage: "toolbox" } }] : [];
 }
 
-const filters = [{ id: "all", label: "全部" }, ...toolboxGroups];
+const filters = [
+	{ id: "all", label: "全部" },
+	{ id: "local", label: "网页小工具" },
+	...toolboxGroups.filter((group) =>
+		toolbox.some((item) => item.group === group.id),
+	),
+];
 ---
-<MainGridLayout seoTitle="我的工具箱 - 苏打苏打水" description="AI 编程、开发写作、NAS 网络和 Windows 实用软件收藏。">
+<MainGridLayout seoTitle="我的工具箱 - 苏打苏打水" description="本地网页小工具与实用软件收藏。">
     <toolbox-directory data-pagefind-body>
         <header class="card-base p-5 md:p-7 mb-4">
-            <div class="toolbox-kicker"><span><Icon name="material-symbols:build-outline-rounded" aria-hidden="true" /></span> 软件与服务收藏</div>
+            <div class="toolbox-kicker"><span><Icon name="material-symbols:build-outline-rounded" aria-hidden="true" /></span> 实用网页小工具</div>
             <h1 data-pagefind-meta="title" class="text-90 text-3xl font-bold mb-2">我的工具箱</h1>
-            <p class="text-75 leading-relaxed">整理一些开发、网络与日常使用的工具。按用途快速找到官网或项目，看看它们能做什么。</p>
+            <p class="text-75 leading-relaxed">随手解决开发与日常的小需求。内置工具直接在浏览器中运行，无需登录，也不上传输入。</p>
             <div class="toolbox-search"><Icon name="material-symbols:search" aria-hidden="true" /><input type="search" placeholder="搜索工具或关键词…" aria-label="搜索工具" data-tool-search /></div>
         </header>
         <div class="filter-row" role="group" aria-label="按用途筛选">
             {filters.map(filter => <button type="button" data-tool-filter={filter.id} aria-pressed={filter.id === "all" ? "true" : "false"}>{filter.label}</button>)}
         </div>
-        <p class="text-50 text-xs px-1 mb-3" data-tool-count aria-live="polite">共 {toolbox.length} 个工具</p>
-        {toolboxGroups.map(group => (
+        <p class="text-50 text-xs px-1 mb-3" data-tool-count aria-live="polite">共 {toolbox.length + localTools.length} 个工具</p>
+        <section class="toolbox-group" data-tool-group aria-label="网页小工具">
+            <h2 class="text-90"><Icon name="material-symbols:apps-rounded" aria-hidden="true"/> 网页小工具</h2>
+            <div class="tool-grid">
+                {localTools.map(item => <a href={url(`/toolbox/${item.id}/`)} class="card-base tool-card" data-tool-card data-group="local" data-search={[item.name,item.description,...item.tags].join(" ").toLowerCase()}>
+                    <div class="tool-row"><span class="tool-icon"><Icon name={item.icon} aria-hidden="true"/></span><span class="tool-name text-90">{item.name}</span><Icon name="material-symbols:chevron-right-rounded" class="tool-arrow" aria-hidden="true"/></div>
+                    <p class="text-75">{item.description}</p>
+                    <ul class="tool-tags" aria-label="用途">{item.tags.map(tag => <li>{tag}</li>)}<li>本地运行</li></ul>
+                </a>)}
+            </div>
+        </section>
+        {toolboxGroups.filter(group => toolbox.some(item => item.group === group.id)).map(group => (
             <section class="toolbox-group" data-tool-group aria-label={group.label}>
                 <h2 class="text-90"><Icon name={group.icon} aria-hidden="true" />{group.label}</h2>
                 <div class="tool-grid">
@@ -46,8 +64,8 @@ const filters = [{ id: "all", label: "全部" }, ...toolboxGroups];
                 </div>
             </section>
         ))}
-        <div class="card-base empty-tools" data-tool-empty hidden={toolbox.length > 0}><Icon name="material-symbols:search-off-rounded" class="text-2xl" aria-hidden="true" />{toolbox.length ? "没有找到匹配的工具，试试别的关键词。" : "暂时还没有收藏的工具。"}</div>
-        <p class="text-50 text-xs px-1 my-6 leading-relaxed">链接指向工具官方站点或项目仓库；这个列表是用途整理，不代表每款软件都经过完整测评。</p>
+        <div class="card-base empty-tools" data-tool-empty hidden={toolbox.length + localTools.length > 0}><Icon name="material-symbols:search-off-rounded" class="text-2xl" aria-hidden="true" />没有找到匹配的工具，试试别的关键词。</div>
+        <p class="text-50 text-xs px-1 my-6 leading-relaxed"><Icon name="material-symbols:lock-outline-rounded" class="inline" /> 网页小工具在浏览器本地运行；无需登录、不上传处理内容。</p>
     </toolbox-directory>
 </MainGridLayout>
 <style>

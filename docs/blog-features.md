@@ -8,6 +8,8 @@
 ## 工具箱
 `src/data/toolbox.ts` 的 `toolboxConfig.enabled` 默认是 `false`，工具列表为空，站点不生成工具箱路由、导航或搜索索引。准备好真实收藏后，在 `toolbox` 数组添加条目并改为 `true`；工具图标支持 Iconify 字符串，或 `{ provider: "lobe", name: "DeepSeek-color" }` 格式的 LobeIcon，使用与原有 Markdown 指令相同的 SVG 来源，自动将图标文件名规范为小写（兼容旧文章大小写混用）。缺图时回退通用图标。搜索和类别筛选均在本地完成。
 
+工具箱还内置 Base64、兽语、URL、JSON、时间戳、UUID 六个网页工具，全部浏览器内转换，无 API 或输入上传。关闭工具箱后，目录及六个工具路由均不生成。兽语按 [beast_sdk](https://github.com/SycAlright/beast_sdk) 的公开示例与四字符 UTF-16 规则独立实现。顶栏隐藏归档和价格速查，快捷入口仍保留原链接。运行 `node --experimental-strip-types --test scripts/local-tools.test.mjs`（Node 22+）可测试六个工具的核心转换。
+
 ## 时效标记
 Pages CMS 的「时效状态」「最近核验日期」「适用版本或环境」「更新记录」都可留空。只有确认后才填核验日期（YYYY-MM-DD），没有设置状态则不自动预测。更新记录一行一条。老文章不会按时间自动变成失效。
 
@@ -23,6 +25,7 @@ Pages CMS 的「时效状态」「最近核验日期」「适用版本或环境�
 若开启信息不足或禁用，页面显示「评论尚未开放」；网络不可用时提供重试和 GitHub Discussions 入口。未发布测试留言、点赞或测试讨论。
 
 ### 2026-12-25 时效核验来源
+免费 AI 汇总在同日二次更新；各平台当前免费规则及活动链接直接列于文章对应段落。历史活动与未能核实的账号专属额度分别标记，不作为当前普遍权益。
 - [TRAE 套餐与计费](https://docs.trae.cn/ide_plans-and-billing)：免费积分及有效期。
 - [WorkBuddy 国内定价](https://www.workbuddy.cn/docs/workbuddy/Pricing)：同账号共享、体验版月度积分、CLI 档位。
 - [OpenCode 模型列表](https://opencode.ai/docs/console/models/)：部分限免模型仍在文档中，未全部实测。
