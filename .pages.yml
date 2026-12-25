@@ -57,6 +57,24 @@ content:
         type: image
         options:
           media: uploads
+      - name: coverFit
+        label: 封面显示方式
+        description: Logo、文字封面推荐完整显示；照片、插画可选裁切填满。仅影响文章列表。
+        type: select
+        default: contain
+        options:
+          values:
+            - { value: contain, label: 完整显示 }
+            - { value: cover, label: 裁切填满 }
+      - name: coverAdaptive
+        label: 封面随主题变色
+        description: 适用于站内白底或透明底的文字、Logo 图片；保留彩色标志，黑字随亮暗切换。不适用于照片和插画。
+        type: boolean
+        default: false
+      - name: coverBackground
+        label: 封面留白颜色
+        description: "可选，例如 #ffffff；留空则跟随站点配色，仅影响文章列表；开启随主题变色时自动使用卡片底色。"
+        type: string
       - name: tags
         label: 标签
         type: string

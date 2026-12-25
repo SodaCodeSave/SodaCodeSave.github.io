@@ -111,7 +111,7 @@ const jsonLd = {
             <!-- Original article cover, now before the heading and metadata. -->
 
             {entry.data.image &&
-                <ImageWrapper id="post-cover" priority={true} alt={`《${entry.data.title}》的封面`} src={entry.data.image} basePath={path.join("content/posts/", getDir(entry.id))} class="mb-6 rounded-xl banner-container onload-animation"/>
+                <ImageWrapper id="post-cover" priority={true} fit="natural" adaptive={entry.data.coverAdaptive} alt={`《${entry.data.title}》的封面`} src={entry.data.image} basePath={path.join("content/posts/", getDir(entry.id))} class="mb-6 rounded-xl banner-container onload-animation"/>
             }
 
 

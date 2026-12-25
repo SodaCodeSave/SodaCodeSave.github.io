@@ -4,6 +4,8 @@ published: 2026-11-25
 updated: 2026-12-24
 description: '介绍如何通过 Tampermonkey 安装 Bingoo 脚本，把必应界面美化成谷歌风格并配置大模型 API Key 使用 AI 概览，适合国内用户打造更顺手的搜索体验。'
 image: './Make-Bing-look-like-Google.png'
+coverBackground: '#ffffff'
+coverAdaptive: true
 tags: ['Tampermonkey', 'Bing', 'Google']
 category: '美化'
 draft: false

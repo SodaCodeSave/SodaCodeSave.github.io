@@ -5,6 +5,8 @@ updated: 2026-12-24
 description: '通过 CodeBuddy CLI 官方 ACP 协议使用 WorkBuddy 账号权益，接入 T3 Code 及其他支持 ACP 的客户端，附 Windows 安装步骤和排障方法。'
 tags: ['WorkBuddy', 'T3Code', 'ACP', 'AI']
 image: './WorkBuddy-T3Code/cover.png'
+coverBackground: '#ffffff'
+coverAdaptive: true
 category: 'AI'
 draft: false
 lang: 'zh_CN'

@@ -9,6 +9,8 @@ interface Props {
 	position?: string;
 	basePath?: string;
 	priority?: boolean;
+	fit?: "cover" | "contain" | "natural";
+	adaptive?: boolean;
 }
 
 import { Image } from "astro:assets";
@@ -21,6 +23,8 @@ const {
 	position = "center",
 	basePath = "/",
 	priority = false,
+	fit = "cover",
+	adaptive = false,
 } = Astro.props;
 const className = Astro.props.class;
 
@@ -52,11 +56,31 @@ if (isLocal) {
 	img = await file();
 }
 
-const imageClass = "w-full h-full object-cover";
+const imageClass =
+	fit === "natural"
+		? "block w-full h-auto"
+		: fit === "contain"
+			? "block w-full h-full object-contain"
+			: "w-full h-full object-cover";
 const imageStyle = `object-position: ${position}`;
+const Container = adaptive ? "adaptive-cover" : "div";
 ---
-<div id={id} class:list={[className, 'overflow-hidden relative']}>
-    <div class="transition absolute inset-0 dark:bg-black/10 bg-opacity-50 pointer-events-none"></div>
-    {isLocal && img && <Image src={img} alt={alt || ""} class={imageClass} style={imageStyle} loading={priority ? "eager" : undefined} fetchpriority={priority ? "high" : undefined}/>}
+<Container id={id} class:list={[className, 'overflow-hidden relative']} data-cover-fit={adaptive ? fit : undefined}>
+    {!adaptive && <div class="transition absolute inset-0 dark:bg-black/10 bg-opacity-50 pointer-events-none"></div>}
+    {isLocal && img && <Image src={img} format={adaptive ? "png" : undefined} alt={alt || ""} class={imageClass} style={imageStyle} loading={priority ? "eager" : undefined} fetchpriority={priority ? "high" : undefined}/>}
     {!isLocal && <img src={isPublic ? url(src) : src} alt={alt || ""} class={imageClass} style={imageStyle} loading={priority ? "eager" : undefined} fetchpriority={priority ? "high" : undefined}/>}
-</div>
+    {adaptive && <>
+        <canvas aria-hidden="true" data-adaptive-ink></canvas>
+        <canvas aria-hidden="true" data-adaptive-color></canvas>
+    </>}
+</Container>
+
+<style>
+adaptive-cover { display:block;background:#fff; }
+adaptive-cover > canvas { display:none;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none; }
+adaptive-cover[data-cover-fit="cover"] > canvas { object-fit:cover; }
+adaptive-cover[data-adaptive-ready] { background:var(--card-bg); }
+adaptive-cover[data-adaptive-ready] > img { opacity:0; }
+adaptive-cover[data-adaptive-ready] > canvas { display:block; }
+:global(.dark) adaptive-cover > [data-adaptive-ink] { filter:invert(1); }
+</style>

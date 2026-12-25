@@ -5,6 +5,8 @@ updated: 2026-12-25
 description: '汇总免费大模型 API 与 AI 编程、办公客户端：AMD Token Factory、七牛云 Conatus、TRAE、WorkBuddy、OpenCode、ZCode、百炼、火山方舟等平台的免费模型、每日及新人额度。'
 tags: ['DeepSeek', 'AI']
 image: './Various-Free-AIs.png'
+coverBackground: '#ffffff'
+coverAdaptive: true
 category: 'AI'
 draft: false
 lang: 'zh_CN'

@@ -8,6 +8,13 @@ const postsCollection = defineCollection({
 		draft: z.boolean().optional().default(false),
 		description: z.string().optional().default(""),
 		image: z.string().optional().default(""),
+		coverFit: z.enum(["contain", "cover"]).optional().default("contain"),
+		coverAdaptive: z.boolean().optional().default(false),
+		coverBackground: z
+			.string()
+			.regex(/^(?:#[0-9a-fA-F]{6})?$/, "Use #RRGGBB or leave empty")
+			.optional()
+			.default(""),
 		tags: z.array(z.string()).optional().default([]),
 		category: z.string().optional().nullable().default(""),
 		lang: z.string().optional().default(""),
