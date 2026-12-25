@@ -72,9 +72,80 @@ content:
         label: 文章语言
         type: string
         default: zh_CN
+      - name: freshness
+        label: 时效状态
+        description: 不选择则不展示状态；仅在确认后标记当前有效或已失效。
+        type: select
+        options:
+          values:
+            - { value: current, label: 当前有效 }
+            - { value: review, label: 待复核 }
+            - { value: outdated, label: 已失效 }
+      - name: lastVerified
+        label: 最近核验日期
+        description: 手动填 YYYY-MM-DD，未核验则留空；不自动填写今天。
+        type: string
+      - name: applicableVersion
+        label: 适用版本或环境
+        type: string
+      - name: updateHistory
+        label: 更新记录
+        description: 每行一条真实更新记录，例如 2026-12-24 更新安装步骤；留空时不显示。
+        type: text
       - name: body
         label: 正文（Markdown 源码）
         description: '保留 Fuwari 原有扩展语法，例如 `:lobe{icon="DeepSeek-color"}`、`::github{repo="owner/repo"}`、提示框和代码块。在文章图片库上传后，将 `/uploads/文件名` 插入 Markdown。'
+        type: code
+        options:
+          format: markdown
+
+  - name: notes
+    label: 碎碎念
+    type: collection
+    path: src/content/notes
+    format: yaml-frontmatter
+    filename:
+      template: "{year}-{month}-{day}-{hour}{minute}{second}.md"
+      field: create
+    view:
+      primary: published
+      fields: [published, title, tags, draft]
+      sort: [published, title]
+      default:
+        sort: published
+        order: desc
+    create:
+      label: 新建碎碎念
+    fields:
+      - name: published
+        label: 发布日期
+        type: date
+        required: true
+        options:
+          format: yyyy-MM-dd
+      - name: title
+        label: 标题（可不填）
+        type: string
+      - name: tags
+        label: 标签
+        type: string
+        list: true
+      - name: image
+        label: 配图（可不填）
+        type: image
+        options:
+          media: uploads
+      - name: imageAlt
+        label: 配图说明
+        type: string
+      - name: draft
+        label: 草稿（不显示在博客）
+        description: 保存到公开 GitHub 仓库后，原文件仍可在仓库中看到。
+        type: boolean
+        default: true
+      - name: body
+        label: 内容（Markdown 源码）
+        description: 写一两句话也可以；从文章图片库插入 /uploads/文件名，保留原有 Markdown 扩展。
         type: code
         options:
           format: markdown

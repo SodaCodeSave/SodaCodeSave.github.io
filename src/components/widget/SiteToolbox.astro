@@ -4,6 +4,7 @@ import { formatDateToYYYYMMDD } from "@utils/date-utils";
 import { getPostUrlBySlug, url } from "@utils/url-utils";
 import { Icon } from "astro-icon/components";
 import { projects } from "@/data/projects";
+import { toolboxConfig } from "@/data/toolbox";
 import WidgetLayout from "./WidgetLayout.astro";
 
 interface Props {
@@ -48,6 +49,22 @@ const shortcuts = [
 		icon: "material-symbols:folder-open-outline-rounded",
 		external: false,
 	},
+	{
+		name: "碎碎念",
+		href: url("/notes/"),
+		icon: "material-symbols:chat-bubble-outline-rounded",
+		external: false,
+	},
+	...(toolboxConfig.enabled
+		? [
+				{
+					name: "我的工具箱",
+					href: url("/toolbox/"),
+					icon: "material-symbols:build-outline-rounded",
+					external: false,
+				},
+			]
+		: []),
 	{
 		name: "GitHub 主页",
 		href: "https://github.com/SodaCodeSave",

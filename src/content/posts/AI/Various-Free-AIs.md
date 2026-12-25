@@ -8,6 +8,12 @@ image: './Various-Free-AIs.png'
 category: 'AI'
 draft: false
 lang: 'zh_CN'
+freshness: review
+lastVerified: '2026-12-25'
+applicableVersion: '文中注明日期的免费额度、限免模型和活动规则'
+updateHistory: |
+  2026-12-25 部分核验：TRAE 官方免费积分规则、WorkBuddy 体验版 500 积分与同账号共享规则、OpenCode 限免模型文档仍可确认；账号专属每日奖励、千问办公、ZCode、书生·端砚及其他历史模型未逐项复核。
+  2026-12-24 整理各平台积分规则，标注限免活动及历史记录。
 ---
 
 我懒得写长开头了，直接看内容吧！平时写代码、做点小工具，如果不想一上来就买会员，这些平台可以先试试。

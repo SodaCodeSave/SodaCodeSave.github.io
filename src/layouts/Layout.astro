@@ -235,6 +235,8 @@ const bannerOffset =
 
 <script>
 import 'overlayscrollbars/overlayscrollbars.css';
+import "../components/toolbox-directory";
+import "../components/article-comments";
 import {
 	OverlayScrollbars,
 	// ScrollbarsHidingPlugin,
@@ -402,9 +404,31 @@ function showBanner() {
 	banner.classList.remove('opacity-0', 'scale-105');
 }
 
+// Astro Icon deduplicates symbols per rendered page. Swup keeps the sidebar
+// and replaces main, so a sidebar <use> could otherwise reference a deleted
+// symbol. Keep the actual SVG definitions in a persistent document sprite.
+function persistIconSymbols() {
+    const ns = "http://www.w3.org/2000/svg";
+    let sprite: Element | null = document.getElementById("swup-icon-symbols");
+    if (!sprite) {
+        sprite = document.createElementNS(ns, "svg");
+        sprite.id = "swup-icon-symbols";
+        sprite.setAttribute("aria-hidden", "true");
+        sprite.setAttribute("style", "position:absolute;width:0;height:0;overflow:hidden;pointer-events:none");
+        document.body.append(sprite);
+    }
+    const ids = new Set(Array.from(sprite.querySelectorAll("symbol[id]"), node => node.id));
+    for (const symbol of document.querySelectorAll('symbol[id^="ai:"]')) {
+        if (sprite.contains(symbol)) continue;
+        if (ids.has(symbol.id)) symbol.remove();
+        else { ids.add(symbol.id); sprite.append(symbol); }
+    }
+}
+
 function init() {
 	// disableAnimation()()		// TODO
 	loadTheme();
+    persistIconSymbols();
 	loadHue();
 	initCustomScrollbar();
 	showBanner();
@@ -443,7 +467,7 @@ const setup = () => {
 			navbar.classList.add('navbar-hidden')
 		}
 	})
-	window.swup.hooks.on('content:replace', initCustomScrollbar)
+	window.swup.hooks.on('content:replace', () => { persistIconSymbols(); initCustomScrollbar(); })
 	window.swup.hooks.on('visit:start', (visit: {to: {url: string}}) => {
 		// change banner height immediately when a link is clicked
 		const bodyElement = document.querySelector('body')

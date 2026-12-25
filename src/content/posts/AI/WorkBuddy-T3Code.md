@@ -8,6 +8,12 @@ image: './WorkBuddy-T3Code/cover.png'
 category: 'AI'
 draft: false
 lang: 'zh_CN'
+freshness: current
+lastVerified: '2026-12-25'
+applicableVersion: 'Windows + 国内站同账号 CodeBuddy CLI（--acp）+ T3 Code'
+updateHistory: |
+  2026-12-25 官方文档核验：WorkBuddy 与 WorkBuddy Code 同账号共享积分；CodeBuddy 官方仍推荐 T3 Code 使用 codebuddy --acp，T3 Code 仍支持 Local ACP command。官方定价表列 CLI 访问为标准版及以上权益，模型与实际可用性以账号权限为准；本次未重新登录实测。
+  2026-12-24 补充官方 ACP 文档、安装及 Windows 路径排障方式。
 ---
 
 最近在用 WorkBuddy，主要是它给的额度实在太多了。但 WorkBuddy 的官方客户端有些地方用着不太顺手，我就想着能不能换个前端来用。

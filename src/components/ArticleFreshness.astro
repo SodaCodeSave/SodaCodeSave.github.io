@@ -1,0 +1,72 @@
+---
+import { Icon } from "astro-icon/components";
+
+interface Props {
+	status?: "" | "current" | "review" | "outdated";
+	lastVerified?: string;
+	version?: string;
+	history?: string;
+}
+const {
+	status = "",
+	lastVerified = "",
+	version = "",
+	history = "",
+} = Astro.props;
+const lines = history
+	.split(/\r?\n/)
+	.map((line) => line.trim())
+	.filter(Boolean);
+const states = {
+	current: {
+		label: "当前有效",
+		icon: "material-symbols:check-circle-outline-rounded",
+		description: "已标记为当前有效。",
+	},
+	review: {
+		label: "待复核",
+		icon: "material-symbols:schedule-outline-rounded",
+		description: "信息可能随版本或规则变化，建议按实际环境确认。",
+	},
+	outdated: {
+		label: "已失效",
+		icon: "material-symbols:warning-outline-rounded",
+		description: "本文的部分或全部操作已不适用，请留意更新说明。",
+	},
+};
+const state = status ? states[status] : null;
+---
+{(state || lastVerified || version || lines.length > 0) && (
+<section class="freshness" aria-label="文章时效" data-freshness={status || "unmarked"}>
+    <div class="freshness-heading">
+        <Icon name="material-symbols:update-rounded" aria-hidden="true" />
+        <span class="text-90 font-bold">文章时效</span>
+        {state && <span class="freshness-badge"><Icon name={state.icon} aria-hidden="true" />{state.label}</span>}
+    </div>
+    {state && <p class="text-75 freshness-description">{state.description}</p>}
+    <dl class="freshness-meta">
+        {(state || lastVerified) && <div><dt>最近核验</dt><dd>{lastVerified ? <time datetime={lastVerified}>{lastVerified}</time> : "暂未记录"}</dd></div>}
+        {version && <div><dt>适用范围</dt><dd>{version}</dd></div>}
+    </dl>
+    {lines.length > 0 && <details class="freshness-history"><summary>更新记录（{lines.length}）</summary><ul>{lines.map((line) => <li>{line}</li>)}</ul></details>}
+</section>
+)}
+<style>
+.freshness { border: 1px solid var(--line-divider); background: var(--btn-card-bg-hover); border-radius: .85rem; padding: .9rem 1rem; margin-bottom: 1.25rem; }
+.freshness-heading { display:flex; align-items:center; gap:.5rem; color:var(--btn-content); flex-wrap:wrap; font-size:.92rem; }
+.freshness-badge { display:inline-flex; align-items:center;gap:.3rem; margin-left:auto; border-radius:.5rem;padding:.25rem .5rem; font-size:.75rem;font-weight:600; background:var(--btn-regular-bg);color:var(--btn-content); }
+.freshness[data-freshness="review"] .freshness-badge { background: #fff0d7; color:#815309; }
+.freshness[data-freshness="outdated"] .freshness-badge { background: #ffe0e3; color:#a22032; }
+.freshness[data-freshness="current"] .freshness-badge { background: #dff3e8; color:#166534; }
+:global(.dark) .freshness[data-freshness="review"] .freshness-badge { background:#392c16;color:#f8d998;}
+:global(.dark) .freshness[data-freshness="outdated"] .freshness-badge {background:#422128;color:#ffc4cc;}
+:global(.dark) .freshness[data-freshness="current"] .freshness-badge {background:#17362a;color:#adf0ca;}
+.freshness-description { font-size:.83rem; line-height:1.65; margin-top:.5rem; }
+.freshness-meta { display:flex; flex-wrap:wrap; column-gap:1.5rem; row-gap:.4rem; margin-top:.65rem; font-size:.8rem;}
+.freshness-meta div { display:flex; gap:.45rem; align-items:baseline; min-width:0;}
+.freshness-meta dt { color:var(--btn-content); font-weight:600; flex-shrink:0; }
+.freshness-meta dd { opacity:.76; color: var(--deep-text); overflow-wrap:anywhere;}
+.freshness-history { margin-top:.7rem; padding-top:.7rem; border-top:1px solid var(--line-divider); font-size:.82rem; }
+.freshness-history summary { cursor:pointer; color:var(--btn-content);font-weight:600;}
+.freshness-history ul { margin:.45rem 0 .2rem; list-style:disc; padding-left:1.3rem; line-height:1.75; }
+</style>

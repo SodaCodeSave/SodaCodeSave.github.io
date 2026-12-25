@@ -1,0 +1,84 @@
+---
+import MainGridLayout from "@layouts/MainGridLayout.astro";
+import { getLobeIconUrl } from "@utils/lobe-icon.mjs";
+import { Icon } from "astro-icon/components";
+import { toolbox, toolboxConfig, toolboxGroups } from "@/data/toolbox";
+
+export function getStaticPaths() {
+	return toolboxConfig.enabled ? [{ params: { toolboxPage: "toolbox" } }] : [];
+}
+
+const filters = [{ id: "all", label: "全部" }, ...toolboxGroups];
+---
+<MainGridLayout seoTitle="我的工具箱 - 苏打苏打水" description="AI 编程、开发写作、NAS 网络和 Windows 实用软件收藏。">
+    <toolbox-directory data-pagefind-body>
+        <header class="card-base p-5 md:p-7 mb-4">
+            <div class="toolbox-kicker"><span><Icon name="material-symbols:build-outline-rounded" aria-hidden="true" /></span> 软件与服务收藏</div>
+            <h1 data-pagefind-meta="title" class="text-90 text-3xl font-bold mb-2">我的工具箱</h1>
+            <p class="text-75 leading-relaxed">整理一些开发、网络与日常使用的工具。按用途快速找到官网或项目，看看它们能做什么。</p>
+            <div class="toolbox-search"><Icon name="material-symbols:search" aria-hidden="true" /><input type="search" placeholder="搜索工具或关键词…" aria-label="搜索工具" data-tool-search /></div>
+        </header>
+        <div class="filter-row" role="group" aria-label="按用途筛选">
+            {filters.map(filter => <button type="button" data-tool-filter={filter.id} aria-pressed={filter.id === "all" ? "true" : "false"}>{filter.label}</button>)}
+        </div>
+        <p class="text-50 text-xs px-1 mb-3" data-tool-count aria-live="polite">共 {toolbox.length} 个工具</p>
+        {toolboxGroups.map(group => (
+            <section class="toolbox-group" data-tool-group aria-label={group.label}>
+                <h2 class="text-90"><Icon name={group.icon} aria-hidden="true" />{group.label}</h2>
+                <div class="tool-grid">
+                    {toolbox.filter(item => item.group === group.id).map(item => (
+                        <a href={item.href} target="_blank" rel="noopener noreferrer" data-no-swup class="card-base tool-card" data-tool-card data-group={item.group} data-search={[item.name,item.description,...item.tags].join(" ").toLowerCase()}>
+                            <div class="tool-row">
+                                <span class="tool-icon">
+                                    {typeof item.icon === "string" ? <Icon name={item.icon} aria-hidden="true" /> :
+                                        getLobeIconUrl(item.icon.name) ? <>
+                                            <img src={getLobeIconUrl(item.icon.name)} data-tool-lobe alt="" decoding="async" loading="lazy" data-pagefind-ignore />
+                                            <span class="tool-lobe-fallback"><Icon name="material-symbols:build-outline-rounded" aria-hidden="true" /></span>
+                                        </> : <Icon name="material-symbols:build-outline-rounded" aria-hidden="true" />}
+                                </span>
+                                <span class="tool-name text-90">{item.name}</span>
+                                <Icon name="material-symbols:arrow-outward-rounded" class="tool-arrow" aria-hidden="true" />
+                            </div>
+                            <p class="text-75">{item.description}</p>
+                            <ul class="tool-tags" aria-label="用途">{item.tags.map(tag => <li>{tag}</li>)}</ul>
+                        </a>
+                    ))}
+                </div>
+            </section>
+        ))}
+        <div class="card-base empty-tools" data-tool-empty hidden={toolbox.length > 0}><Icon name="material-symbols:search-off-rounded" class="text-2xl" aria-hidden="true" />{toolbox.length ? "没有找到匹配的工具，试试别的关键词。" : "暂时还没有收藏的工具。"}</div>
+        <p class="text-50 text-xs px-1 my-6 leading-relaxed">链接指向工具官方站点或项目仓库；这个列表是用途整理，不代表每款软件都经过完整测评。</p>
+    </toolbox-directory>
+</MainGridLayout>
+<style>
+toolbox-directory {display:block;container-type:inline-size;}
+.toolbox-kicker { display:inline-flex;align-items:center;gap:.5rem;color:var(--btn-content);font-size:.78rem;font-weight:650;margin-bottom:1rem; }
+.toolbox-kicker span { display:grid;place-items:center;width:2rem;height:2rem;background:var(--btn-regular-bg);border-radius:.65rem;font-size:1.1rem; }
+.toolbox-search { display:flex;align-items:center;gap:.6rem;margin-top:1.2rem;background:var(--page-bg);border:1px solid var(--line-divider);border-radius:.7rem;padding:.7rem .85rem;color:var(--btn-content); }
+.toolbox-search input{width:100%;min-width:0;background:transparent;font-size:.9rem;outline:none;color:var(--deep-text);}
+.toolbox-search:focus-within {outline:2px solid var(--primary);outline-offset:1px;}
+.filter-row {display:flex;flex-wrap:wrap;gap:.4rem;padding:0 .2rem .7rem;}
+.filter-row button {border:1px solid transparent;border-radius:.65rem;padding:.5rem .75rem;font-size:.82rem;color:var(--btn-content);font-weight:600;line-height:1.25rem;}
+.filter-row button:hover,.filter-row button[aria-pressed="true"] {background:var(--btn-regular-bg);border-color:var(--line-divider);}
+.filter-row button:focus-visible {outline:2px solid var(--primary);}
+.toolbox-group {margin-bottom:1.35rem;}
+.toolbox-group h2 {display:flex;align-items:center;gap:.5rem;padding:.3rem .15rem .65rem;font-size:1rem;font-weight:700;}
+.toolbox-group h2 :global(svg){color:var(--btn-content);}
+.tool-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem;}
+.tool-card {display:flex;flex-direction:column;min-width:0;padding:1rem;transition:transform .16s ease,background .16s ease;}
+.tool-card:hover {background:var(--btn-card-bg-hover);transform:translateY(-2px);}
+.tool-card:focus-visible {outline:2px solid var(--primary);}
+.tool-row{display:flex;align-items:center;gap:.60rem;margin-bottom:.65rem;}
+.tool-icon{display:grid;place-items:center;background:var(--btn-regular-bg);color:var(--btn-content);height:2.35rem;width:2.35rem;flex-shrink:0;font-size:1.15rem;border-radius:.7rem;}
+.tool-icon img[data-tool-lobe]{width:1.45rem;height:1.45rem;object-fit:contain;}
+.tool-icon img[data-tool-lobe]:not([hidden]) + .tool-lobe-fallback{display:none;}
+.tool-name{font-size:.95rem;font-weight:700;overflow-wrap:anywhere;min-width:0;}
+.tool-arrow{margin-left:auto;flex-shrink:0;color:var(--btn-content);opacity:.6;}
+.tool-card p{font-size:.82rem;line-height:1.65;margin-bottom:.75rem;overflow-wrap:anywhere;}
+.tool-tags{display:flex;gap:.35rem;flex-wrap:wrap;margin-top:auto;}
+.tool-tags li{font-size:.7rem;background:var(--page-bg);color:var(--btn-content);border-radius:.35rem;padding:.18rem .4rem;}
+.empty-tools{padding:2rem;text-align:center;color:var(--btn-content);display:flex;flex-direction:column;align-items:center;gap:.65rem;}
+[hidden]{display:none!important}
+@container (max-width:33rem){.tool-grid{grid-template-columns:minmax(0,1fr);}}
+@media(prefers-reduced-motion:reduce){.tool-card{transition:none;}.tool-card:hover{transform:none;}}
+</style>

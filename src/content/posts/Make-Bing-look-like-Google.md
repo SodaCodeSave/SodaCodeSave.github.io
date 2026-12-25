@@ -8,6 +8,12 @@ tags: ['Tampermonkey', 'Bing', 'Google']
 category: '美化'
 draft: false
 lang: 'zh_CN'
+freshness: current
+lastVerified: '2026-12-25'
+applicableVersion: 'Bingoo 2.6.0 + Tampermonkey；Bing 搜索页及首页'
+updateHistory: |
+  2026-12-25 Greasy Fork 脚本记录和原安装链接均可访问，发布版本及源码版本均为 2.6.0，源码仍有接口设置与 chat/completions；确认 Tampermonkey 官网可访问，未重新在 Bing 页面实测外观及模型 API。
+  2026-12-24 补充 2.6.0 的安装、AI 概览接口配置与故障排查。
 ---
 
 又让 DeepSeek 给我写了个小玩具，把 Bing cosplay 成 Google，然后就可以在国内访问 Google 了（雾）。

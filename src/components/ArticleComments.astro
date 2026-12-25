@@ -1,0 +1,48 @@
+---
+import { Icon } from "astro-icon/components";
+import { commentsConfig } from "@/data/comments";
+
+interface Props {
+	pathname: string;
+}
+const { pathname } = Astro.props;
+const ready =
+	commentsConfig.enabled &&
+	Boolean(commentsConfig.repoId) &&
+	Boolean(commentsConfig.categoryId);
+---
+<article-comments class="card-base comments-card" data-pagefind-ignore id="comments" data-enabled={String(ready)} data-repo={commentsConfig.repo} data-repo-id={commentsConfig.repoId} data-category={commentsConfig.category} data-category-id={commentsConfig.categoryId} data-path={pathname}>
+    <header class="comments-heading">
+        <span class="comments-icon"><Icon name="material-symbols:forum-outline-rounded" aria-hidden="true" /></span>
+        <div><h2 class="text-90 font-bold text-lg">评论与讨论</h2><p class="text-50 text-sm">评论、交流和补充文章内容</p></div>
+        <span class="comments-provider"><Icon name="fa6-brands:github" aria-hidden="true" /> Giscus</span>
+    </header>
+    {ready ? (
+        <div class="comment-frame-wrap">
+            <div data-comment-status role="status" class="comment-placeholder">
+                <p data-comment-message>评论区将在进入视野后加载。</p>
+                <button type="button" data-comment-load class="btn-regular rounded-lg px-3 py-2 text-sm">加载评论</button>
+            </div>
+            <div data-comment-frame></div>
+            <noscript>启用 JavaScript 后即可加载评论。</noscript>
+            <a href={`https://github.com/${commentsConfig.repo}/discussions`} target="_blank" rel="noopener noreferrer" data-no-swup class="comment-link">前往 GitHub Discussions <Icon name="material-symbols:arrow-outward-rounded" aria-hidden="true" /></a>
+        </div>
+    ) : (
+        <div class="comment-placeholder">
+            <Icon name="material-symbols:chat-bubble-outline-rounded" aria-hidden="true" class="text-2xl" />
+            <p class="text-90 font-semibold">评论尚未开放</p>
+            <p class="text-50">启用 GitHub Discussions 后，就可以用 GitHub 账号留言和点赞。</p>
+        </div>
+    )}
+</article-comments>
+<style>
+.comments-card{display:block;padding:1.25rem;margin:0 0 1rem;scroll-margin:5rem;}
+.comments-heading{display:flex;align-items:center;gap:.75rem;margin-bottom:1rem;}
+.comments-icon{display:grid;place-items:center;width:2.55rem;height:2.55rem;flex-shrink:0;border-radius:.75rem;background:var(--btn-regular-bg);color:var(--btn-content);font-size:1.35rem;}
+.comments-provider{margin-left:auto;font-size:.75rem;display:inline-flex;align-items:center;gap:.32rem;color:var(--btn-content);white-space:nowrap;}
+.comment-placeholder{display:flex;flex-direction:column;align-items:center;gap:.6rem;padding:1.45rem 1rem;border:1px dashed var(--line-divider);border-radius:.75rem;background:var(--btn-card-bg-hover);font-size:.84rem;text-align:center;line-height:1.6;color:var(--btn-content);}
+.comment-placeholder[hidden]{display:none;}
+.comment-link{display:flex;align-items:center;justify-content:flex-end;gap:.3rem;color:var(--btn-content);font-size:.75rem;margin-top:.65rem;}
+[data-comment-frame] :global(iframe){border:0;width:100%;min-height:150px;display:block;color-scheme:light dark;}
+@media(max-width:420px){.comments-card{padding:1rem;}.comments-provider{font-size:.68rem;}.comments-heading{gap:.55rem;}}
+</style>

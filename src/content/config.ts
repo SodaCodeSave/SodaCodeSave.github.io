@@ -11,6 +11,33 @@ const postsCollection = defineCollection({
 		tags: z.array(z.string()).optional().default([]),
 		category: z.string().optional().nullable().default(""),
 		lang: z.string().optional().default(""),
+		// Optional editorial metadata. An empty value means no status was assigned.
+		freshness: z
+			.enum(["", "current", "review", "outdated"])
+			.optional()
+			.default(""),
+		lastVerified: z
+			.union([z.string(), z.date()])
+			.optional()
+			.transform((value) =>
+				value instanceof Date
+					? value.toISOString().slice(0, 10)
+					: (value ?? ""),
+			)
+			.pipe(
+				z
+					.string()
+					.refine(
+						(value) =>
+							value === "" ||
+							(/^\d{4}-\d{2}-\d{2}$/.test(value) &&
+								!Number.isNaN(Date.parse(value)) &&
+								new Date(value).toISOString().slice(0, 10) === value),
+						"Use YYYY-MM-DD",
+					),
+			),
+		applicableVersion: z.string().optional().default(""),
+		updateHistory: z.string().optional().default(""),
 
 		/* For internal use */
 		prevTitle: z.string().default(""),
@@ -19,10 +46,21 @@ const postsCollection = defineCollection({
 		nextSlug: z.string().default(""),
 	}),
 });
+const notesCollection = defineCollection({
+	schema: z.object({
+		title: z.string().optional().default(""),
+		published: z.date(),
+		draft: z.boolean().optional().default(true),
+		tags: z.array(z.string()).optional().default([]),
+		image: z.string().optional().default(""),
+		imageAlt: z.string().optional().default(""),
+	}),
+});
 const specCollection = defineCollection({
 	schema: z.object({}),
 });
 export const collections = {
 	posts: postsCollection,
 	spec: specCollection,
+	notes: notesCollection,
 };

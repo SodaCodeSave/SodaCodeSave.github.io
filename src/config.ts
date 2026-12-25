@@ -1,3 +1,4 @@
+import { toolboxConfig } from "./data/toolbox";
 import type {
 	ExpressiveCodeConfig,
 	LicenseConfig,
@@ -46,6 +47,8 @@ export const navBarConfig: NavBarConfig = {
 		LinkPreset.Home,
 		LinkPreset.Archive,
 		{ name: "项目", url: "/projects/" },
+		{ name: "碎碎念", url: "/notes/" },
+		...(toolboxConfig.enabled ? [{ name: "工具箱", url: "/toolbox/" }] : []),
 		LinkPreset.About,
 		{
 			name: "国模价格速查",

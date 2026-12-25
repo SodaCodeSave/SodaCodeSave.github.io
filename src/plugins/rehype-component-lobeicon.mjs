@@ -1,8 +1,7 @@
 /// <reference types="mdast" />
 import { h } from "hastscript";
 
-const LOBE_ICON_CDN =
-	"https://unpkg.com/@lobehub/icons-static-svg@latest/icons";
+import { getLobeIconUrl } from "../utils/lobe-icon.mjs";
 
 /**
  * 提取指令标签内的文本，作为图片替代文本。
@@ -25,8 +24,8 @@ function getAltFromChildren(children) {
  */
 export function LobeIconComponent(properties, children) {
 	const rawIcon = properties?.icon ?? properties?.name;
-	const slug = typeof rawIcon === "string" ? rawIcon.trim() : "";
-	if (!/^[a-zA-Z0-9][a-zA-Z0-9_-]*$/.test(slug)) {
+	const src = getLobeIconUrl(rawIcon);
+	if (!src) {
 		return h(
 			"span",
 			{ class: "inline-icon-error" },
@@ -50,7 +49,7 @@ export function LobeIconComponent(properties, children) {
 			: [];
 
 	return h("img", {
-		src: `${LOBE_ICON_CDN}/${slug}.svg`,
+		src,
 		alt,
 		title,
 		class: ["inline-icon", "lobe-icon", ...extraClasses],

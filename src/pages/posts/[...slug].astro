@@ -1,6 +1,8 @@
 ---
 import type { CollectionEntry } from "astro:content";
 import path from "node:path";
+import ArticleComments from "@components/ArticleComments.astro";
+import ArticleFreshness from "@components/ArticleFreshness.astro";
 import ArticleShare from "@components/ArticleShare.astro";
 import License from "@components/misc/License.astro";
 import Markdown from "@components/misc/Markdown.astro";
@@ -158,6 +160,7 @@ const jsonLd = {
                 {!entry.data.image && <div class="border-[var(--line-divider)] border-dashed border-b-[1px] mb-5"></div>}
             </div>
 
+            <ArticleFreshness status={entry.data.freshness} lastVerified={entry.data.lastVerified} version={entry.data.applicableVersion} history={entry.data.updateHistory} />
             {siteConfig.toc.enable && headings.length > 0 && (
                 <CompactArticleTOC headings={headings} />
             )}
@@ -172,5 +175,6 @@ const jsonLd = {
     </div>
 
     <RelatedArticles entry={entry} related={related} adjacent={adjacent} />
+    <ArticleComments pathname={Astro.url.pathname} />
 
 </MainGridLayout>
