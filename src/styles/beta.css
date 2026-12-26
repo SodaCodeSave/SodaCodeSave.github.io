@@ -66,24 +66,34 @@
 /* Long inline API URLs must wrap with prose; preserve whitespace only in code blocks. */
 .beta-prose code:not(pre code){white-space:normal;overflow-wrap:anywhere;word-break:break-word}
 
-/* ANSI half-block cells: a square source pixel is half a monospaced line. */
-.ascii-art{font-family:"DejaVu Sans Mono",monospace;font-weight:400;line-height:1.205;letter-spacing:0;text-rendering:geometricPrecision}
-.avatar-art{font-size:3.6px;line-height:1.205}
-.cover-art{font-size:3.65px;line-height:1.205}
-.logo-art{font-size:3px;line-height:1.205;width:60px}
-@media(max-width:900px){.avatar-art{font-size:3.2px}.cover-art{font-size:2.85px}}
-@media(max-width:650px){.avatar-art{font-size:2.3px}.cover-art{font-size:3.1px}.logo-art{font-size:3px}}
-@media(max-width:350px){.avatar-art{font-size:2.1px}}
-
-/* Character-only viewport sweep. The overlay never captures input or focus.
-   An independent CSS failsafe reveals content even if the module cannot load. */
-.beta-transition{position:fixed;inset:0;z-index:10000;display:none;pointer-events:none;color:var(--line);background:var(--bg);overflow:hidden;clip-path:inset(0 0 calc(100% - var(--sweep,100%)) 0)}
+/* Original geometric half-block font: 1000 advance / 2000 em, exact
+   upper/lower/full rectangles. Inline font is immune to system fallback. */
+@font-face{font-family:"Beta Blocks";src:url("data:font/woff;base64,d09GRgABAAAAAALMAAoAAAAAA5wAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAABPUy8yAAABYAAAACwAAABgWOdwhGNtYXAAAAGYAAAAOwAAAExwhgC2Z2x5ZgAAAeAAAAA0AAAASpLadmBoZWFkAAAA9AAAADYAAAA2MajrxmhoZWEAAAEsAAAAGQAAACQLuQPqaG10eAAAAYwAAAAMAAAADAPoAABsb2NhAAAB1AAAAAwAAAAMABkAMm1heHAAAAFIAAAAGAAAACAABwAGbmFtZQAAAhQAAACQAAABIwXN6Wtwb3N0AAACpAAAACcAAAA+RDlJwwABAAAAAQAA1iaEpl8PPPUAAwfQAAAAAOdVT5cAAAAA51VPlwAAAAAD6AfQAAAAAwACAAAAAAAAeJxjYGRgYL/AAATML6AkIwMqYAQAQtMCsQAAAHicY2BkYGBgZWBhANEMDEwMaAAAAWMADnicY2BmfsE4gYGVgYWBMGBkYBCAc+yBAEgpqHawXwDxISQKUGBgAAD1AQUxA+gAAAAAAAAAAAAAeJxjYGBgYmBgYAZiESDJCKZZGCyANBcDB1COiUFBtUG1RbXj/3+gGJz9/+Gtplv1t2rAOqAAAHKHDqIAAAAAAAAAAA0AGQAleJxjYGRgYH7B/IL9AgMzA4OgoKIgiMf84o8EA1AGIgeSMYTKIMQhOiDi7Bd+GAAAYfoRN3icdYyxCoMwEEBfjFjaQocWOmeQbs7ds3dx7RREHBSEqmv7673oQXXoHRwvj0eAA28McQzH+cZJ2MlrYctZduGUC7lyNnuLSfdirtyVE048lK3UT+WUGx/lLHpfj8H5rq/aoaybqQuvaBZRrIw2ThWempGAE+roqWgZKMU2TGICv2ZdFH+a7T9uW30BtMgtDHicY2BiwA9YgZiZkYmRmZGFtbSgILWINSe/HEgm5eQnZwMAPW8GhgA=") format("woff");font-style:normal;font-weight:400;font-display:block;unicode-range:U+0020,U+2580,U+2584,U+2588}
+/* The grid owns geometry; text font metrics never determine layout. */
+.ascii-art{--art-width:210px;display:grid;grid-template-columns:repeat(var(--art-cols),minmax(0,1fr));grid-template-rows:repeat(var(--art-rows),minmax(0,1fr));width:min(var(--art-width),100%);max-width:100%;min-width:0;min-height:0;aspect-ratio:var(--art-cols)/calc(var(--art-rows)*2);overflow:hidden;container-type:inline-size;white-space:normal;align-content:stretch;font-size:11px;line-height:1}
+.ascii-art:not([data-ready]){display:flex;align-items:center;justify-content:center;color:var(--muted)}
+.ascii-art .ascii-cell{display:block;min-width:0;min-height:0;width:100%;height:100%;overflow:hidden;white-space:nowrap;font:400 calc(200cqw / var(--art-cols))/1 "Beta Blocks",monospace;font-synthesis:none;letter-spacing:0;text-rendering:geometricPrecision}
+.profile-art>a{display:block;min-width:0;max-width:100%}
+.avatar-art{--art-width:218px}
+.cover-art{--art-width:210px}
+.logo-art{--art-width:57px;flex:none}
+.beta-detail-art{--art-width:310px}
+.beta-project-icon{--art-width:74px}
+@media(max-width:900px){.avatar-art{--art-width:192px}.cover-art{--art-width:158px}}
+@media(max-width:650px){.avatar-art{--art-width:135px}.cover-art{--art-width:176px}.logo-art{--art-width:59px}.beta-detail-art{--art-width:250px}}
+@media(max-width:350px){.avatar-art{--art-width:126px}}
+/* Random ASCII diffusion starts at the clicked element/pointer, not a fixed scan line. */
+.beta-transition{position:fixed;inset:0;z-index:10000;display:none;pointer-events:none;color:var(--accent);background:var(--bg);overflow:hidden;--x:50%;--y:50%;--radius:0px}
 html[data-beta-entry] .beta-transition,html[data-beta-sweep] .beta-transition{display:block}
 html[data-beta-entry] .beta-transition{animation:beta-entry-failsafe .5s step-end forwards}
-.beta-transition-glyphs,.beta-transition-edge{margin:0;position:absolute;inset:0;white-space:pre;overflow:hidden;user-select:none;font:400 15px/15px "DejaVu Sans Mono",monospace}
-.beta-transition-glyphs{color:var(--line);opacity:.55}
-.beta-transition-edge{top:calc(var(--sweep,100%) - 15px);bottom:auto;height:15px;color:var(--accent)}
+html[data-beta-sweep="out"] .beta-transition{clip-path:circle(var(--radius) at var(--x) var(--y))}
+html[data-beta-sweep="in"] .beta-transition{mask-image:radial-gradient(circle at var(--x) var(--y),transparent max(0px,calc(var(--radius) - 10px)),#000 var(--radius))}
+.beta-transition-glyphs{margin:0;position:absolute;inset:0;white-space:pre;overflow:hidden;user-select:none;font:400 15px/16px "JetBrains Mono Variable",monospace;color:var(--accent);opacity:.62}
 @keyframes beta-entry-failsafe{to{visibility:hidden}}
 @media(prefers-reduced-motion:reduce){.beta-transition{display:none!important}}
-
-.ascii-art span{display:inline-block;vertical-align:top;height:1lh;line-height:inherit}
+/* Containment removes intrinsic width; provide an explicit size to the avatar
+   link so its flex parent cannot collapse a percentage-based character grid. */
+.profile-art>a{width:218px}
+@media(max-width:900px){.profile-art>a{width:192px}}
+@media(max-width:650px){.profile-art>a{width:135px}}
+@media(max-width:350px){.profile-art>a{width:126px}}

@@ -52,6 +52,11 @@ const avatarPath = profileConfig.avatar || "assets/images/avatar.jpg";
 const avatar = avatarFiles["/src/" + avatarPath] || avatarPath;
 
 const separator = "· ".repeat(110);
+// Static character field avoids a blank flash before the client animation.
+const bootPattern = " .·:;+=*#@01/[]{}<>░▒▓ ";
+const bootGlyphs = Array.from({ length: 80 }, (_, y) =>
+	bootPattern.repeat(16).slice((y * 7) % bootPattern.length, 320),
+).join("\n");
 ---
 <!doctype html>
 <html lang="zh-CN" class="dark beta-root">
@@ -76,7 +81,7 @@ const separator = "· ".repeat(110);
   </script>
 </head>
 <body data-no-swup data-pagefind-ignore>
-  <div class="beta-transition" aria-hidden="true"><pre class="beta-transition-glyphs"></pre><pre class="beta-transition-edge"></pre></div>
+  <div class="beta-transition" aria-hidden="true"><pre class="beta-transition-glyphs">{bootGlyphs}</pre></div>
   <a class="beta-skip" href="#beta-content">跳到正文</a>
   <div class="shell">
     <BetaFrame title="Beta 站点" class="top">

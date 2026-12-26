@@ -23,32 +23,17 @@ function renderArt(element: HTMLElement) {
 	const fragment = document.createDocumentFragment();
 	let glyphs = 0;
 	for (let y = 0; y < rows; y++) {
-		let color: string | undefined;
-		let background: string | undefined;
-		let run = "";
-		const flush = () => {
-			if (!run) return;
-			if (color || background) {
-				const span = document.createElement("span");
-				if (color) span.style.color = color;
-				if (background) span.style.backgroundColor = background;
-				span.textContent = run;
-				fragment.append(span);
-			} else fragment.append(document.createTextNode(run));
-			run = "";
-		};
 		for (let x = 0; x < cols; x++) {
 			const upper = (y * 2 * cols + x) * 4;
 			const cell = betaTextCell(pixels, upper, upper + cols * 4, kind);
+			const span = document.createElement("span");
+			span.className = "ascii-cell";
+			if (cell.color) span.style.color = cell.color;
+			if (cell.background) span.style.backgroundColor = cell.background;
 			if (cell.char !== " ") glyphs++;
-			if (cell.color !== color || cell.background !== background) {
-				flush();
-				color = cell.color;
-				background = cell.background;
-			}
-			run += cell.char;
+			span.textContent = cell.char;
+			fragment.append(span);
 		}
-		flush();
 		if (y < rows - 1) fragment.append(document.createTextNode("\n"));
 	}
 	element.replaceChildren(fragment);
@@ -273,63 +258,92 @@ if (pre && motion) {
 	update();
 }
 
-// Character sweep uses actual glyph rows, not a fade or fake loading log.
-// Only unmodified internal route changes get an exit sweep; ordinary links,
-// same-document anchors, browser history, and external links stay native.
+// Radial diffusion draws real random ASCII characters. Native route loading
+// follows a quick expansion; the incoming page reveals from the same origin.
 const transition = document.querySelector<HTMLElement>(".beta-transition");
 const glyphs = transition?.querySelector<HTMLElement>(
 	".beta-transition-glyphs",
 );
-const edge = transition?.querySelector<HTMLElement>(".beta-transition-edge");
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
-const duration = 210;
+const duration = 300;
+type Origin = { x: number; y: number };
+const center: Origin = { x: 0.5, y: 0.5 };
 let animation: number | undefined;
 let leaving = false;
 let destination: string | undefined;
+let cleanupTimer: ReturnType<typeof setTimeout> | undefined;
 function clearSweep() {
 	if (animation !== undefined) cancelAnimationFrame(animation);
 	animation = undefined;
+	clearTimeout(cleanupTimer);
 	delete root.dataset.betaEntry;
 	delete root.dataset.betaSweep;
-	transition?.style.removeProperty("--sweep");
+	transition?.style.removeProperty("--radius");
 }
-function sweep(enter: boolean, done?: () => void) {
+function incomingOrigin(): Origin {
+	try {
+		const value = sessionStorage.getItem("beta-transition-origin");
+		sessionStorage.removeItem("beta-transition-origin");
+		if (value) {
+			const data = JSON.parse(value);
+			if (
+				data.url === location.href &&
+				Date.now() - data.time < 10000 &&
+				Number.isFinite(data.x) &&
+				Number.isFinite(data.y)
+			)
+				return {
+					x: Math.max(0, Math.min(1, data.x)),
+					y: Math.max(0, Math.min(1, data.y)),
+				};
+		}
+	} catch {
+		/* browser storage disabled */
+	}
+	return center;
+}
+function sweep(enter: boolean, origin = center, done?: () => void) {
 	clearSweep();
-	if (
-		!transition ||
-		!glyphs ||
-		!edge ||
-		reduceMotion.matches ||
-		document.hidden
-	) {
+	if (!transition || !glyphs || reduceMotion.matches || document.hidden) {
 		done?.();
 		return;
 	}
+	const x = origin.x * innerWidth;
+	const y = origin.y * innerHeight;
+	const radius =
+		Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) + 24;
 	const cols = Math.ceil(innerWidth / 9) + 2;
-	const rows = Math.ceil(innerHeight / 15) + 2;
-	const pattern = "·  ░  ·  ▒  ·  ░  ·  ";
-	glyphs.textContent = Array.from({ length: rows }, (_, y) =>
-		pattern
-			.repeat(Math.ceil((cols + (y % 7)) / pattern.length) + 1)
-			.slice(y % 7, cols + (y % 7)),
-	).join("\n");
-	edge.textContent = "═".repeat(cols);
+	const rows = Math.ceil(innerHeight / 16) + 2;
+	const characters = " .·:;+=*#@01/\\[]{}<>░▒▓";
+	const randomize = () => {
+		glyphs.textContent = Array.from({ length: rows }, () =>
+			Array.from(
+				{ length: cols },
+				() => characters[Math.floor(Math.random() * characters.length)],
+			).join(""),
+		).join("\n");
+	};
+	randomize();
 	root.dataset.betaSweep = enter ? "in" : "out";
-	transition.style.setProperty("--sweep", enter ? "100%" : "0%");
+	transition.style.setProperty("--x", `${origin.x * 100}%`);
+	transition.style.setProperty("--y", `${origin.y * 100}%`);
+	transition.style.setProperty("--radius", "0px");
 	const start = performance.now();
+	let lastUpdate = 0;
 	const render = (now: number) => {
 		const progress = Math.min(1, (now - start) / duration);
-		const step = Math.floor(progress * rows) / rows;
-		transition.style.setProperty(
-			"--sweep",
-			`${(enter ? 1 - step : step) * 100}%`,
-		);
+		const ease = 1 - (1 - progress) ** 1.5;
+		transition.style.setProperty("--radius", `${ease * radius}px`);
+		if (now - lastUpdate > 48) {
+			randomize();
+			lastUpdate = now;
+		}
 		if (progress < 1) animation = requestAnimationFrame(render);
 		else {
 			if (enter) clearSweep();
 			else {
-				transition.style.setProperty("--sweep", "100%");
-				setTimeout(clearSweep, 700);
+				transition.style.setProperty("--radius", `${radius}px`);
+				cleanupTimer = setTimeout(clearSweep, 700);
 			}
 			done?.();
 		}
@@ -341,7 +355,7 @@ function navigate() {
 	destination = undefined;
 	if (url) location.assign(url);
 }
-if (root.dataset.betaEntry) sweep(true);
+if (root.dataset.betaEntry) sweep(true, incomingOrigin());
 document.addEventListener("click", (event) => {
 	if (
 		event.defaultPrevented ||
@@ -373,7 +387,34 @@ document.addEventListener("click", (event) => {
 	if (leaving) return;
 	leaving = true;
 	destination = url.href;
-	sweep(false, navigate);
+	const rect = anchor.getBoundingClientRect();
+	const origin = {
+		x: Math.max(
+			0,
+			Math.min(
+				1,
+				(event.detail === 0 ? rect.left + rect.width / 2 : event.clientX) /
+					innerWidth,
+			),
+		),
+		y: Math.max(
+			0,
+			Math.min(
+				1,
+				(event.detail === 0 ? rect.top + rect.height / 2 : event.clientY) /
+					innerHeight,
+			),
+		),
+	};
+	try {
+		sessionStorage.setItem(
+			"beta-transition-origin",
+			JSON.stringify({ ...origin, url: url.href, time: Date.now() }),
+		);
+	} catch {
+		/* storage disabled */
+	}
+	sweep(false, origin, navigate);
 });
 document.addEventListener("visibilitychange", () => {
 	if (document.hidden) {
