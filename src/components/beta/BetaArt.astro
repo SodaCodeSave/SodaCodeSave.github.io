@@ -1,0 +1,50 @@
+---
+import { getImage } from "astro:assets";
+import type { ImageMetadata } from "astro";
+
+interface Props {
+	src: string | ImageMetadata;
+	alt: string;
+	kind?: "avatar" | "logo" | "cover";
+	cols?: number;
+	rows?: number;
+	class?: string;
+}
+const {
+	src,
+	alt,
+	kind = "cover",
+	cols = 48,
+	rows = 18,
+	class: extraClass,
+} = Astro.props;
+let source = "";
+if (typeof src !== "string") {
+	if (src.format === "svg") source = src.src;
+	else {
+		const width = Math.min(
+			kind === "avatar" ? 256 : kind === "logo" ? 128 : 512,
+			src.width,
+		);
+		const result = await getImage({ src, width, format: "webp", quality: 90 });
+		source = result.src;
+	}
+} else if (src.startsWith("/") && !src.startsWith("//")) {
+	source = src;
+} else {
+	try {
+		const candidate = new URL(src, Astro.site);
+		if (
+			candidate.origin === Astro.site?.origin &&
+			candidate.protocol === "https:"
+		)
+			source = candidate.pathname;
+	} catch {
+		/* Remote or invalid images retain their text alternative. */
+	}
+}
+// Bounds keep the character grid small and predictable on every route.
+const width = Math.max(8, Math.min(64, Math.floor(cols)));
+const height = Math.max(4, Math.min(32, Math.floor(rows)));
+---
+<pre class:list={["ascii-art", kind === "avatar" ? "avatar-art" : kind === "logo" ? "logo-art" : "cover-art", extraClass]} data-src={source || undefined} data-cols={width} data-rows={height} data-kind={kind} style={`--art-rows:${height};--art-cols:${width}`} role="img" aria-label={alt}>{source ? "[载入字符画…]" : "[原图见原站]"}</pre>

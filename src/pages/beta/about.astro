@@ -1,0 +1,51 @@
+---
+import { getEntry, render } from "astro:content";
+import BetaFrame from "@components/beta/BetaFrame.astro";
+import BetaLayout from "@layouts/BetaLayout.astro";
+import { profileConfig } from "../../config";
+import { url } from "../../utils/url-utils";
+
+const about = await getEntry("spec", "about");
+if (!about) throw new Error("About page content not found");
+const { Content } = await render(about);
+
+// 与原站关于页使用相同的作者介绍及真实联系方式。
+const links = [
+	{ label: "GitHub", href: "https://github.com/SodaCodeSave" },
+	{ label: "哔哩哔哩", href: "https://space.bilibili.com/695791514" },
+	{ label: "Gitee", href: "https://gitee.com/suda_code/" },
+	{ label: "联系我", href: "mailto:soda_code@outlook.com" },
+];
+---
+<BetaLayout title="关于我" originalPath="/about/" description="学生、AI 魔怔人苏打的个人主页与友情链接。">
+  <h1>你好，我是苏打。</h1>
+  <BetaFrame title="个人简介">
+    <p>{profileConfig.name} · <a href="https://github.com/SodaCodeSave" data-no-swup>@SodaCodeSave</a></p>
+    <p>学生，AI 魔怔人，不熟练掌握 Codex, DSH 等 Vibe Coding 工具，会做一些自己感兴趣的项目，但可能并没有精力长期维护</p>
+    <p>电脑在自己 pr！？</p>
+    <div class="beta-about-links">
+      {links.map(link => <a href={link.href} data-no-swup>[{link.label} ↗]</a>)}
+    </div>
+  </BetaFrame>
+  <section class="beta-about-section">
+    <BetaFrame title="最近在折腾">
+      <ul>
+        <li>AI 与 Vibe Coding：Codex、DSH，以及 AI 角色聊天和模型工具。</li>
+        <li>开源工具与插件：给自己用的软件做点扩展，从 WorkBuddy 换肤到图片去重。</li>
+        <li>折腾与记录：把遇到的问题写下来，顺手做些网页和实用脚本。</li>
+      </ul>
+      <a href={url("/beta/projects/")} data-no-swup>[看看我的项目 →]</a>
+      <p><a href={url("/about/")} data-no-swup>[在原站查看 GitHub 动态与数据 ↗]</a></p>
+    </BetaFrame>
+  </section>
+  <section class="beta-about-section">
+    <BetaFrame title="站点与友情链接">
+      <div class="beta-prose custom-md"><Content /></div>
+    </BetaFrame>
+  </section>
+</BetaLayout>
+<style>
+  .beta-about-section {margin-block:1rem}
+  .beta-about-links {display:flex;flex-wrap:wrap;gap:.4rem .8rem}
+  li {margin-block:.45rem}
+</style>

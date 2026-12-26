@@ -1,0 +1,57 @@
+---
+import { getCollection } from "astro:content";
+import BetaArt from "@components/beta/BetaArt.astro";
+import BetaFrame from "@components/beta/BetaFrame.astro";
+import BetaLayout from "@layouts/BetaLayout.astro";
+import { formatDateToYYYYMMDD } from "../../utils/date-utils";
+import { url } from "../../utils/url-utils";
+
+const noteFiles = import.meta.glob("/src/content/notes/**/*.md");
+const all = Object.keys(noteFiles).length
+	? await getCollection("notes", ({ data }) => !data.draft)
+	: [];
+all.sort(
+	(a, b) =>
+		b.data.published.getTime() - a.data.published.getTime() ||
+		b.slug.localeCompare(a.slug),
+);
+const entries = await Promise.all(
+	all.map(async (entry) => ({ entry, ...(await entry.render()) })),
+);
+---
+<BetaLayout title="碎碎念" originalPath="/notes/" description="简短的折腾记录、灵感和日常小事。">
+  <h1>碎碎念</h1>
+  <p>随手记下折腾过程中的小事和灵感，不一定要写成一整篇文章。</p>
+  <p class="meta">{entries.length} 条记录 · 按时间排列</p>
+  {entries.length === 0 ? (
+    <BetaFrame title="暂无记录">
+      <p>暂时还没有碎碎念，这里留给以后灵光一闪的时刻。</p>
+      <a href={url("/beta/archive/")} data-no-swup>[浏览文章 →]</a>
+    </BetaFrame>
+  ) : (
+    entries.map(({entry,Content}) => {
+      const date = formatDateToYYYYMMDD(entry.data.published);
+      const image = entry.data.image.startsWith("/") ? url(entry.data.image) : entry.data.image;
+      return (
+        <section id={entry.slug} class="beta-note">
+          <BetaFrame title={date}>
+            {entry.data.title && <h2>{entry.data.title}</h2>}
+            <a class="meta" href={"#" + entry.slug} data-no-swup>[此条记录的链接]</a>
+            <div class="beta-prose custom-md"><Content /></div>
+            {image && (
+              <div>
+                {(/^https?:\/\//i.test(image) || image.startsWith("/")) && <BetaArt src={image} alt={entry.data.imageAlt || "碎碎念配图"} kind="cover" cols={42} rows={18} />}
+                <a href={url(`/notes/#${entry.slug}`)} data-no-swup>[在原站查看配图 ↗]</a>
+              </div>
+            )}
+            {entry.data.tags.length > 0 && <p class="meta">{entry.data.tags.map(tag => <span>#{tag} </span>)}</p>}
+          </BetaFrame>
+        </section>
+      );
+    })
+  )}
+</BetaLayout>
+<style>
+  .beta-note {margin-block:1rem;scroll-margin-top:1rem;overflow-wrap:anywhere}
+  h2 {font-size:1rem}
+</style>

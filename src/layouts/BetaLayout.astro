@@ -1,0 +1,129 @@
+---
+import "@fontsource-variable/jetbrains-mono";
+import "katex/dist/katex.css";
+import "../styles/variables.styl";
+import "../styles/markdown-extend.styl";
+import "../styles/beta.css";
+import BetaArt from "@components/beta/BetaArt.astro";
+import BetaFrame from "@components/beta/BetaFrame.astro";
+import { getSortedPostsList } from "@utils/content-utils";
+import { formatDateToYYYYMMDD } from "@utils/date-utils";
+import type { ImageMetadata } from "astro";
+import { profileConfig, siteConfig } from "@/config";
+import { featuredProjects, projectBrandIcon, projects } from "@/data/projects";
+import { toolboxConfig } from "@/data/toolbox";
+
+interface Props {
+	title: string;
+	originalPath: string;
+	description?: string;
+}
+const {
+	title,
+	originalPath,
+	description = siteConfig.description,
+} = Astro.props;
+const canonical = new URL(originalPath, Astro.site);
+const posts = await getSortedPostsList();
+const lastUpdated = posts.length
+	? formatDateToYYYYMMDD(
+			new Date(
+				Math.max(
+					...posts.map((p) => (p.data.updated || p.data.published).getTime()),
+				),
+			),
+		)
+	: "暂无";
+const nav = [
+	{ name: "主页", href: "/beta/" },
+	{ name: "项目", href: "/beta/projects/" },
+	{ name: "碎碎念", href: "/beta/notes/" },
+	...(toolboxConfig.enabled
+		? [{ name: "工具箱·原站", href: "/toolbox/" }]
+		: []),
+	{ name: "关于", href: "/beta/about/" },
+];
+const path = Astro.url.pathname;
+const avatarFiles = import.meta.glob<ImageMetadata>(
+	"/src/assets/images/**/*.{png,jpg,jpeg,webp,avif,gif,svg}",
+	{ eager: true, import: "default" },
+);
+const avatarPath = profileConfig.avatar || "assets/images/avatar.jpg";
+const avatar = avatarFiles["/src/" + avatarPath] || avatarPath;
+
+const separator = "· ".repeat(110);
+---
+<!doctype html>
+<html lang="zh-CN" class="dark beta-root">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>{title} | {siteConfig.title} · Beta</title>
+  <meta name="description" content={description} />
+  <meta name="robots" content="noindex, follow" />
+  <link rel="canonical" href={canonical.href} />
+  <link rel="alternate" type="application/rss+xml" title={siteConfig.title} href="/rss.xml" />
+  <script is:inline>
+    try {
+      const light = localStorage.getItem("beta-theme") === "light";
+      document.documentElement.classList.toggle("light",light);
+      document.documentElement.classList.toggle("dark",!light);
+    } catch { /* default dark, separate from the original site */ }
+  </script>
+</head>
+<body data-no-swup data-pagefind-ignore>
+  <a class="beta-skip" href="#beta-content">跳到正文</a>
+  <div class="shell">
+    <BetaFrame title="Beta 站点" class="top">
+      <header class="head">
+        <a href="/beta/" class="brand">:: {siteConfig.title}</a>
+        <nav id="beta-nav" aria-label="站点导航">
+          {nav.map(link => <a href={link.href} aria-current={path === link.href ? "page" : undefined}>[{link.name}]</a>)}
+        </nav>
+        <div class="actions">
+          <button id="theme" type="button" aria-label="切换主题">[<span class="theme-label">深色</span>]</button>
+          <a class="return-site" href={originalPath}>[返回原站]</a>
+          <button class="mobile-menu" aria-label="菜单" aria-expanded="false" aria-controls="beta-nav">[菜单]</button>
+        </div>
+      </header>
+    </BetaFrame>
+    <div class="breadcrumb"><span>&gt; ~/ {title}</span><span>最近更新 {lastUpdated}</span></div>
+    <main class="grid" id="beta-content">
+      <aside class="rail" aria-label="站点信息">
+        <BetaFrame title="关于我" class="profile-pane">
+          <div class="profile-art"><a href="/beta/about/"><BetaArt src={avatar} alt={profileConfig.name + "的字符头像"} kind="avatar" cols={50} rows={26} /></a></div>
+          <div class="profile-info"><a href="/beta/about/">{profileConfig.name}</a><small>{profileConfig.bio}</small><div class="profile-links"><a href="/beta/about/">[关于]</a> <a href="https://github.com/SodaCodeSave">[GitHub]</a> <a href="/rss.xml">[RSS]</a></div></div>
+        </BetaFrame>
+        <BetaFrame title="精选项目" class="project-pane">
+          {featuredProjects.map((project, index) => {
+            const brand = projectBrandIcon(project);
+            return <Fragment>
+              <a class="project" href={"/beta/projects/#" + project.id}>
+                {brand ? <BetaArt src={brand.src} alt={project.name + "的字符图标"} kind="logo" cols={16} rows={8} /> : <span class="project-placeholder">[+]</span>}
+                <div><strong>{project.name}</strong><small>{project.tags.slice(0,2).join(" · ")}</small></div><span class="arrow">-&gt;</span>
+              </a>
+              {index < featuredProjects.length-1 && <div class="dashed" aria-hidden="true">{separator}</div>}
+            </Fragment>;
+          })}
+          <a class="all" href="/beta/projects/">[全部项目 →]</a>
+        </BetaFrame>
+        <BetaFrame title="快捷入口" class="shortcut-pane">
+          <div class="shortcuts">
+            <a href="/beta/archive/">[文章归档 →]</a>
+            <a href="/llm-price-radar/">[国模价格速查·原站 →]</a>
+            {toolboxConfig.enabled && <a href="/toolbox/">[工具箱·原站 →]</a>}
+            <a href="/beta/notes/">[碎碎念 →]</a>
+          </div>
+        </BetaFrame>
+      </aside>
+      <div class:list={["content", path === "/beta/" && "beta-home-content"]}><slot /></div>
+    </main>
+    <BetaFrame title="站点信息" class="bottom">
+      <footer class="status"><span>{posts.length} 篇文章 │ {projects.length} 个项目 │ 更新于 {lastUpdated}</span><span>© {new Date().getFullYear()} <a href="/beta/about/">{profileConfig.name}</a></span></footer>
+    </BetaFrame>
+  </div>
+  <script>
+    import "../components/beta/beta-client";
+  </script>
+</body>
+</html>

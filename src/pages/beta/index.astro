@@ -1,0 +1,60 @@
+---
+import BetaArt from "@components/beta/BetaArt.astro";
+import BetaFrame from "@components/beta/BetaFrame.astro";
+import BetaLayout from "@layouts/BetaLayout.astro";
+import { getSortedPosts } from "@utils/content-utils";
+import { formatDateToYYYYMMDD } from "@utils/date-utils";
+import { getPostSocialImage } from "@utils/social-image";
+import { PAGE_SIZE } from "@/constants/constants";
+
+const posts = await getSortedPosts();
+const entries = await Promise.all(
+	posts.slice(0, PAGE_SIZE).map(async (entry) => ({
+		entry,
+		rendered: await entry.render(),
+		cover: entry.data.image
+			? await getPostSocialImage(entry.data.image, entry.id, entry.data.title)
+			: undefined,
+	})),
+);
+const labels = {
+	current: "当前有效",
+	review: "待复核",
+	outdated: "已失效",
+} as const;
+const separator = "· ".repeat(110);
+---
+<BetaLayout title="首页" originalPath="/">
+  <section class="welcome">
+    <div><h1><span>&gt;</span> 你好，我是苏打<span class="cursor" aria-hidden="true">▉</span></h1><p>一个喜欢折腾 AI、做小工具的学生。这里记录我最近做的项目和各种实用小发现。</p></div>
+    <div class="art">
+      <pre id="ascii" role="img" aria-label="ASCII 旋转气泡环"></pre>
+      <div class="art-caption"><span>气泡环</span><button id="motion" aria-label="暂停动画" type="button">[暂停]</button></div>
+    </div>
+  </section>
+  <BetaFrame title="最近文章" class="feed">
+    <div class="feed-head"><span>{posts.length} 篇文章</span><a href="/beta/archive/">[归档 →]</a></div>
+    <div class="dashed" aria-hidden="true">{separator}</div>
+    {entries.map(({entry, rendered, cover}) => (
+      <Fragment>
+        <article class:list={["entry", !cover && "entry-no-art"]}>
+          <div class="entry-text">
+            <div class="meta">
+              <time datetime={formatDateToYYYYMMDD(entry.data.published)}>{formatDateToYYYYMMDD(entry.data.published)}</time><span>│</span>
+              {entry.data.category && <Fragment><a href={"/beta/archive/?category="+encodeURIComponent(entry.data.category)}>{entry.data.category}</a><span>│</span></Fragment>}
+              {rendered.remarkPluginFrontmatter.minutes} 分钟
+              {entry.data.freshness && <span class={entry.data.freshness}>[{entry.data.freshness === "current" ? "✓" : "!"} {labels[entry.data.freshness]}]</span>}
+            </div>
+            <h3><a href={"/beta/posts/"+entry.slug+"/"}><span class="leading">&gt;</span> {entry.data.title}</a></h3>
+            <p>{entry.data.description || rendered.remarkPluginFrontmatter.excerpt}</p>
+            <a class="more" href={"/beta/posts/"+entry.slug+"/"}>[阅读全文 →]</a>
+          </div>
+          {cover && <a class="art-link" href={"/beta/posts/"+entry.slug+"/"} aria-label={"阅读 " + entry.data.title}><BetaArt src={cover.src} alt={cover.alt + "，字符画"} kind="cover" cols={48} rows={18}/></a>}
+        </article>
+        <div class="dashed" aria-hidden="true">{separator}</div>
+      </Fragment>
+    ))}
+    {entries.length === 0 && <p>暂无文章。</p>}
+    <div class="feed-foot"><span>已显示 {entries.length} 篇文章</span><a href="/beta/archive/">[查看归档 →]</a></div>
+  </BetaFrame>
+</BetaLayout>

@@ -49,6 +49,7 @@ export const navBarConfig: NavBarConfig = {
 		{ name: "碎碎念", url: "/notes/" },
 		...(toolboxConfig.enabled ? [{ name: "工具箱", url: "/toolbox/" }] : []),
 		LinkPreset.About,
+		{ name: "前往 Beta 站点", url: "/beta/" },
 	],
 };
 

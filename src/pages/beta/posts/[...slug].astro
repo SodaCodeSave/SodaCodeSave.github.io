@@ -1,0 +1,255 @@
+---
+import type { CollectionEntry } from "astro:content";
+import BetaArt from "@components/beta/BetaArt.astro";
+import BetaFrame from "@components/beta/BetaFrame.astro";
+import BetaLayout from "@layouts/BetaLayout.astro";
+import { getSortedPosts } from "@utils/content-utils";
+import { formatDateToYYYYMMDD } from "@utils/date-utils";
+import { getPostSocialImage } from "@utils/social-image";
+import { url } from "@utils/url-utils";
+import { licenseConfig, profileConfig, siteConfig } from "@/config";
+
+type Post = CollectionEntry<"posts">;
+interface Props {
+	entry: Post;
+	adjacent: Post[];
+	related: Post[];
+}
+
+export async function getStaticPaths() {
+	const entries = await getSortedPosts();
+	return entries.map((entry) => {
+		const adjacent = entries.filter(
+			(post) =>
+				post.slug === entry.data.prevSlug || post.slug === entry.data.nextSlug,
+		);
+		const tags = new Set(entry.data.tags.map((tag) => tag.toLowerCase()));
+		const related = entries
+			.filter(
+				(post) =>
+					post.slug !== entry.slug &&
+					!adjacent.some((p) => p.slug === post.slug),
+			)
+			.map((post) => ({
+				post,
+				score:
+					post.data.tags.filter((tag) => tags.has(tag.toLowerCase())).length *
+						2 +
+					Number(
+						Boolean(
+							entry.data.category && post.data.category === entry.data.category,
+						),
+					),
+			}))
+			.filter(({ score }) => score > 0)
+			.sort(
+				(a, b) =>
+					b.score - a.score ||
+					b.post.data.published.getTime() - a.post.data.published.getTime(),
+			)
+			.slice(0, 3)
+			.map(({ post }) => post);
+		return {
+			params: { slug: entry.slug },
+			props: { entry, adjacent, related },
+		};
+	});
+}
+
+const { entry, adjacent, related } = Astro.props;
+const { Content, headings, remarkPluginFrontmatter } = await entry.render();
+const originalPath = url(`/posts/${entry.slug}/`);
+const originalUrl = new URL(originalPath, Astro.site || Astro.url.origin).href;
+const cover = entry.data.image
+	? await getPostSocialImage(entry.data.image, entry.id, entry.data.title)
+	: null;
+const published = formatDateToYYYYMMDD(entry.data.published);
+const updated = entry.data.updated
+	? formatDateToYYYYMMDD(entry.data.updated)
+	: "";
+const minDepth = Math.min(...headings.map((heading) => heading.depth));
+const visibleHeadings = headings.filter(
+	(heading) => heading.depth < minDepth + siteConfig.toc.depth,
+);
+const freshnessStates = {
+	current: { label: "当前有效", symbol: "✓" },
+	review: { label: "待复核", symbol: "!" },
+	outdated: { label: "已失效", symbol: "×" },
+};
+const freshness = entry.data.freshness
+	? freshnessStates[entry.data.freshness]
+	: null;
+const history = entry.data.updateHistory
+	.split(/\r?\n/)
+	.map((line) => line.trim())
+	.filter(Boolean);
+const hasFreshness = Boolean(
+	freshness ||
+		entry.data.lastVerified ||
+		entry.data.applicableVersion ||
+		history.length,
+);
+const betaPost = (slug: string) => url(`/beta/posts/${slug}/`);
+const betaArchive = url("/beta/archive/");
+---
+
+<BetaLayout title={entry.data.title} originalPath={originalPath} description={entry.data.description}>
+	<article class="beta-article" data-pagefind-ignore aria-labelledby="beta-article-title">
+		<div class="beta-article-back">
+			<a data-no-swup href={betaArchive}>[返回归档 ←]</a>
+			<a data-no-swup href={originalPath}>[查看原站文章 ↗]</a>
+		</div>
+		<BetaFrame title="阅读文章" class="beta-article-frame">
+			<header class="beta-article-header">
+				{cover && <div class="beta-article-cover">
+					<BetaArt src={cover.src} alt={cover.alt} kind="cover" cols={56} rows={18} class="beta-detail-art" />
+				</div>}
+				<h1 id="beta-article-title"><span aria-hidden="true">&gt; </span>{entry.data.title}</h1>
+				<div class="beta-article-meta meta">
+					<time datetime={published}>{published}</time>
+					{updated && updated !== published && <span>│ 更新于 <time datetime={updated}>{updated}</time></span>}
+					{entry.data.category && <a data-no-swup href={`${betaArchive}?category=${encodeURIComponent(entry.data.category)}`}>[ {entry.data.category} ]</a>}
+					{remarkPluginFrontmatter.words != null && <span>{remarkPluginFrontmatter.words} 字</span>}
+					{remarkPluginFrontmatter.minutes != null && <span>{remarkPluginFrontmatter.minutes} 分钟阅读</span>}
+				</div>
+				{entry.data.tags.length > 0 && <ul class="beta-article-tags" aria-label="文章标签">
+					{entry.data.tags.map((tag) => <li><a data-no-swup href={`${betaArchive}?tag=${encodeURIComponent(tag)}`}>[#{tag}]</a></li>)}
+				</ul>}
+			</header>
+
+			{hasFreshness && <section class="beta-article-freshness" aria-label="文章时效" data-freshness={entry.data.freshness || "unmarked"}>
+				<h2>── 文章时效 {freshness && <span class:list={["beta-status", entry.data.freshness]}>[{freshness.symbol} {freshness.label}]</span>}</h2>
+				{entry.data.lastVerified && <p>最近核验：<time datetime={entry.data.lastVerified}>{entry.data.lastVerified}</time></p>}
+				{entry.data.applicableVersion && <p>适用范围：{entry.data.applicableVersion}</p>}
+				{history.length > 0 && <details><summary>[展开更新记录 ({history.length})]</summary><ul>{history.map((line) => <li>{line}</li>)}</ul></details>}
+			</section>}
+
+			{siteConfig.toc.enable && visibleHeadings.length > 0 && <details class="beta-article-toc">
+				<summary>[文章目录 · {visibleHeadings.length} 节]</summary>
+				<nav aria-label="文章目录">
+					{visibleHeadings.map((heading) => <a
+						data-no-swup
+						href={`#${heading.slug}`}
+						style={`--toc-indent:${Math.max(0, heading.depth - minDepth)}`}
+					>› {heading.text.replace(/#$/, "").trim()}</a>)}
+				</nav>
+			</details>}
+
+			<div class="beta-prose custom-md" data-pagefind-ignore>
+				<Content />
+			</div>
+
+			{licenseConfig.enable && <section class="beta-article-license">
+				<h2>── 版权信息</h2>
+				<p>{profileConfig.name} · {published} · <a data-no-swup href={licenseConfig.url}>{licenseConfig.name}</a></p>
+				<p>原文链接：<a data-no-swup href={originalPath}>{originalUrl}</a></p>
+			</section>}
+		</BetaFrame>
+
+		{adjacent.length > 0 && <BetaFrame title="相邻文章">
+			<nav class="beta-article-neighbors" aria-label="相邻文章">
+				{adjacent.map((post) => <a data-no-swup href={betaPost(post.slug)}>
+					<span>{post.slug === entry.data.prevSlug ? "← 较早" : "较新 →"}</span>
+					{post.data.title}
+				</a>)}
+			</nav>
+		</BetaFrame>}
+		{related.length > 0 && <BetaFrame title="相关阅读">
+			<ul class="beta-article-related">{related.map((post) => <li><a data-no-swup href={betaPost(post.slug)}>› {post.data.title}</a></li>)}</ul>
+		</BetaFrame>}
+		<BetaFrame title="评论与讨论">
+			<p>Beta 与原站共用文章讨论，不创建重复评论区。</p>
+			<a data-no-swup href={`${originalPath}#comments`}>[前往原站评论区 ↗]</a>
+		</BetaFrame>
+	</article>
+</BetaLayout>
+
+<style>
+	.beta-article { min-width: 0; display: grid; gap: 1rem; overflow-wrap: anywhere; }
+	.beta-article-back { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 1rem; }
+	.beta-article-header { display: grid; gap: .75rem; }
+	.beta-article-cover { display: flex; justify-content: center; min-width: 0; overflow: hidden; }
+	.beta-article-cover :global(.beta-detail-art) { margin: 0 auto; max-width: 100%; font-size: clamp(5px, 1.6vw, 9px); }
+	.beta-article-header h1 { font-size: clamp(20px, 3vw, 30px); line-height: 1.45; margin: 0; font-weight: 650; }
+	.beta-article-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .7rem; font-size: 12px; }
+	.beta-article-tags { display: flex; flex-wrap: wrap; gap: .35rem .7rem; list-style: none; margin: 0; padding: 0; font-size: 12px; }
+	.beta-article-freshness, .beta-article-toc, .beta-article-license { margin: 1.1rem 0; line-height: 1.7; }
+	.beta-article-freshness h2, .beta-article-license h2 { font-size: 14px; font-weight: 650; margin: 0 0 .45rem; }
+	.beta-article-freshness p, .beta-article-license p { margin: .25rem 0; font-size: 12px; }
+	.beta-article-freshness summary, .beta-article-toc summary { cursor: pointer; font-size: 13px; }
+	.beta-article-freshness ul { margin: .5rem 0; padding-inline-start: 1.4rem; font-size: 12px; }
+	.beta-article-toc nav { display: grid; gap: .2rem; margin-top: .5rem; }
+	.beta-article-toc nav a { padding-inline-start: calc(var(--toc-indent, 0) * 1rem); font-size: 12px; }
+	.beta-article-neighbors { display: grid; gap: .65rem; }
+	.beta-article-neighbors a { display: flex; flex-wrap: wrap; gap: .25rem .75rem; }
+	.beta-article-neighbors a span { flex: none; font-size: 12px; }
+	.beta-article-related { list-style: none; margin: 0; padding: 0; display: grid; gap: .65rem; }
+	.beta-article :global(.beta-prose) { min-width: 0; }
+	.beta-article :global(.beta-prose .copy-btn) {
+		all: revert; display: inline-block; position: absolute; inset: .35rem .45rem auto auto;
+		z-index: 2; font: inherit; font-size: 11px; color: inherit; background: transparent;
+		cursor: pointer; padding: .2rem .35rem; border: none;
+	}
+	.beta-article :global(.beta-prose .copy-btn-icon) { display: none; }
+	.beta-article :global(.beta-prose .copy-btn:empty::before) { content: "[复制]"; }
+	.beta-article :global(.beta-prose .copy-btn:focus-visible) { outline: 2px dashed currentColor; outline-offset: 3px; }
+</style>
+
+<script>
+	// The shared Markdown wrapper marks its contents for Pagefind. Beta deliberately
+	// renders Content directly to avoid indexing duplicates, but retains its
+	// code-copy and spoiler behavior.
+	const article = document.querySelector<HTMLElement>(".beta-article");
+	if (article) {
+		for (const button of article.querySelectorAll<HTMLButtonElement>(".beta-prose .copy-btn")) {
+			button.type = "button";
+			button.textContent = "[复制]";
+			button.setAttribute("aria-label", "复制代码");
+			button.addEventListener("click", async () => {
+				const code = button.closest("pre")?.querySelector("code");
+				if (!code) return;
+				const lines = [...code.querySelectorAll(".code:not(summary *)")].map(
+					(line) => line.textContent === "\n" ? "" : (line.textContent ?? ""),
+				);
+				try {
+					await navigator.clipboard.writeText(lines.length ? lines.join("\n") : (code.textContent ?? ""));
+					button.textContent = "[已复制]";
+				} catch {
+					button.textContent = "[复制失败]";
+				}
+				window.setTimeout(() => { button.textContent = "[复制]"; }, 1200);
+			});
+		}
+
+		for (const spoiler of article.querySelectorAll<HTMLElement>(".beta-prose spoiler")) {
+			spoiler.tabIndex = 0;
+			spoiler.setAttribute("role", "button");
+			spoiler.setAttribute("aria-expanded", "false");
+			const reveal = () => {
+				spoiler.classList.add("is-revealed");
+				spoiler.setAttribute("aria-expanded", "true");
+			};
+			spoiler.addEventListener("click", reveal);
+			spoiler.addEventListener("keydown", (event) => {
+				if (event.key === "Enter" || event.key === " ") {
+					event.preventDefault();
+					reveal();
+				}
+			});
+		}
+		// Instructional Markdown screenshots stay unchanged; users can view
+		// an unlinked image at its full size without affecting inline icons.
+		for (const image of article.querySelectorAll<HTMLImageElement>(".beta-prose img:not(.inline-icon)")) {
+			if (!image.closest("a")) {
+				const link = document.createElement("a");
+				link.href = image.currentSrc || image.src;
+				link.setAttribute("data-no-swup", "");
+				link.setAttribute("aria-label", image.alt ? `查看原图：${image.alt}` : "查看原图");
+				link.target = "_blank";
+				link.rel = "noopener noreferrer";
+				image.before(link);
+				link.append(image);
+			}
+		}
+	}
+</script>

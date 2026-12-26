@@ -1,0 +1,90 @@
+---
+import BetaFrame from "@components/beta/BetaFrame.astro";
+import BetaLayout from "@layouts/BetaLayout.astro";
+import { getSortedPostsList } from "../../utils/content-utils";
+import { formatDateToYYYYMMDD } from "../../utils/date-utils";
+import { url } from "../../utils/url-utils";
+
+const posts = (await getSortedPostsList()).filter((post) => !post.data.draft);
+const categories = [
+	...new Set(posts.map((post) => post.data.category?.trim() || "")),
+].sort();
+const tags = [
+	...new Set(
+		posts.flatMap((post) =>
+			post.data.tags.map((tag) => tag.trim()).filter(Boolean),
+		),
+	),
+].sort();
+const years = [
+	...new Set(
+		posts.map((post) => formatDateToYYYYMMDD(post.data.published).slice(0, 4)),
+	),
+];
+const archiveHref = (key: string, value: string) =>
+	url(`/beta/archive/?${key}=${encodeURIComponent(value)}`);
+---
+<BetaLayout title="文章归档" originalPath="/archive/" description="按发布时间浏览苏打苏打水博客的全部文章。">
+  <h1>文章归档</h1>
+  <p class="meta" id="beta-archive-summary" aria-live="polite">共 {posts.length} 篇文章，按发布时间浏览。</p>
+  <BetaFrame title="分类与标签">
+    <div class="beta-filter-links">
+      <a href={url("/beta/archive/")} data-no-swup>[全部]</a>
+      {categories.map(category => (
+        <a href={category ? archiveHref("category", category) : archiveHref("uncategorized", "true")} data-no-swup>[{category || "未分类"}]</a>
+      ))}
+    </div>
+    {tags.length > 0 && <div class="beta-filter-links">
+      {tags.map(tag => <a href={archiveHref("tag", tag)} data-no-swup>[#{tag}]</a>)}
+    </div>}
+  </BetaFrame>
+  {years.map(year => (
+    <section class="beta-archive-year" data-archive-year>
+      <BetaFrame title={year}>
+        {posts.filter(post => formatDateToYYYYMMDD(post.data.published).startsWith(year)).map(post => (
+          <article class="beta-archive-post" data-archive-post data-category={post.data.category?.trim() || ""} data-tags={JSON.stringify(post.data.tags.map(tag => tag.trim()))}>
+            <time class="meta" datetime={formatDateToYYYYMMDD(post.data.published)}>{formatDateToYYYYMMDD(post.data.published)}</time>
+            <h2><a href={url(`/beta/posts/${post.slug}/`)} data-no-swup>&gt; {post.data.title}</a></h2>
+            <div class="meta">
+              {post.data.category && <a href={archiveHref("category", post.data.category)} data-no-swup>{post.data.category}</a>}
+              {post.data.tags.map(tag => <a href={archiveHref("tag", tag)} data-no-swup>#{tag}</a>)}
+            </div>
+          </article>
+        ))}
+      </BetaFrame>
+    </section>
+  ))}
+  <p id="beta-archive-empty" hidden>没有匹配的文章。 <a href={url("/beta/archive/")} data-no-swup>[显示全部]</a></p>
+</BetaLayout>
+<script>
+  const params = new URLSearchParams(location.search);
+  const category = params.get("category")?.trim();
+  const tag = params.get("tag")?.trim();
+  const uncategorized = params.get("uncategorized") === "true";
+  let shown = 0;
+  const posts = document.querySelectorAll<HTMLElement>("[data-archive-post]");
+  for (const post of posts) {
+    const matchesCategory = !category || post.dataset.category === category;
+    const matchesUncategorized = !uncategorized || !post.dataset.category;
+    const tags: string[] = JSON.parse(post.dataset.tags || "[]");
+    const matchesTag = !tag || tags.includes(tag);
+    post.hidden = !(matchesCategory && matchesUncategorized && matchesTag);
+    if (!post.hidden) shown++;
+  }
+  for (const group of document.querySelectorAll<HTMLElement>("[data-archive-year]")) {
+    group.hidden = !group.querySelector("[data-archive-post]:not([hidden])");
+  }
+  const summary = document.querySelector("#beta-archive-summary");
+  if (summary && (category || tag || uncategorized)) summary.textContent = `筛选结果：${shown} / ${posts.length} 篇文章`;
+  const empty = document.querySelector<HTMLElement>("#beta-archive-empty");
+  if (empty) empty.hidden = shown !== 0;
+</script>
+<style>
+  .beta-filter-links {display:flex;flex-wrap:wrap;gap:.4rem .8rem;padding:.35rem 0}
+  .beta-archive-year {margin-block:1rem}
+  .beta-archive-post {padding:.55rem 0;overflow-wrap:anywhere}
+  .beta-archive-post + .beta-archive-post {border-top:1px dashed var(--line,#555)}
+  .beta-archive-post h2 {font-size:1rem;margin:.25rem 0}
+  .beta-archive-post .meta {display:flex;gap:.5rem;flex-wrap:wrap}
+  [hidden] {display:none !important}
+</style>

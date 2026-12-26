@@ -1,0 +1,16 @@
+---
+interface Props {
+	title: string;
+	class?: string;
+}
+const { title, class: extraClass } = Astro.props;
+const horizontal = "─".repeat(180);
+const vertical = "│\n".repeat(120);
+---
+<section class:list={["beta-frame", extraClass]} aria-label={title}>
+  <div class="frame-line frame-top" aria-hidden="true"><span>┌─</span><span class="frame-label">{title}</span><span class="fill">{horizontal}</span><span>┐</span></div>
+  <div class="vertical left" data-beta-vertical aria-hidden="true">{vertical}</div>
+  <div class="vertical right" data-beta-vertical aria-hidden="true">{vertical}</div>
+  <div class="frame-body"><slot /></div>
+  <div class="frame-line frame-bottom" aria-hidden="true"><span>└</span><span class="fill">{horizontal}</span><span>┘</span></div>
+</section>

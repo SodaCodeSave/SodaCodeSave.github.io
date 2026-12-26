@@ -1,0 +1,72 @@
+---
+import BetaArt from "@components/beta/BetaArt.astro";
+import BetaFrame from "@components/beta/BetaFrame.astro";
+import BetaLayout from "@layouts/BetaLayout.astro";
+import { projectBrandIcon, projectGroups, projects } from "../../data/projects";
+import { url } from "../../utils/url-utils";
+
+const groups = projectGroups
+	.map((group) => ({
+		...group,
+		items: projects.filter((project) => project.group === group.id),
+	}))
+	.filter((group) => group.items.length);
+const activeCount = projects.filter((project) =>
+	["活跃开发", "定期更新", "共同开发"].includes(project.status),
+).length;
+const separator = "· ".repeat(100);
+---
+
+<BetaLayout title="我的项目" originalPath="/projects/" description="苏打自己开发或长期共同维护的公开应用、在线工具和插件。">
+  <h1>我的项目</h1>
+  <p>想做什么就折腾什么！这里收录了我自己开发或长期共同维护的公开应用、在线工具和插件。</p>
+  <p class="meta">公开项目 {projects.length}　开发 / 更新中 {activeCount}　<a href="https://github.com/SodaCodeSave?tab=repositories" data-no-swup>[全部 GitHub 仓库 ↗]</a></p>
+  <nav class="section-list beta-jump" aria-label="项目分类">
+    {groups.map(group => <a href={"#" + group.id} data-no-swup>[{group.title} {group.items.length}]</a>)}
+  </nav>
+  {groups.map(group => (
+    <section id={group.id}>
+      <BetaFrame title={group.title}>
+        {group.items.map((project, index) => {
+          const logo = projectBrandIcon(project);
+          const owner = project.owner ?? "SodaCodeSave";
+          const repoUrl = `https://github.com/${owner}/${project.repo}`;
+          return (
+            <article id={project.id} class="beta-project-item">
+              <div class="beta-project-main">
+                {logo && <BetaArt src={logo.src} alt={logo.alt} kind="logo" cols={18} rows={9} class="beta-project-icon" />}
+                <div class="beta-project-detail">
+                  <h2><a href={repoUrl} data-no-swup>{project.name}</a> <span class="meta">[{project.status}]</span></h2>
+                  <div class="meta">{owner}/{project.repo}</div>
+                  <p>{project.description}</p>
+                  <p class="meta">{project.tags.map(tag => <span>#{tag} </span>)}</p>
+                  {project.forkOf && <p class="meta">Fork 自 <a href={`https://github.com/${project.forkOf}`} data-no-swup>{project.forkOf} ↗</a></p>}
+                  <div class="shortcuts beta-project-links">
+                    <a href={repoUrl} data-no-swup>[GitHub ↗]</a>
+                    {project.action && <a href={project.action.url.startsWith("/") ? url(project.action.url) : project.action.url} data-no-swup>[{project.action.label} ↗]</a>}
+                    {logo && <a href={logo.source} data-no-swup>[图标来源 ↗]</a>}
+                  </div>
+                </div>
+              </div>
+              {index < group.items.length - 1 && <div class="beta-separator" aria-hidden="true">{separator}</div>}
+            </article>
+          );
+        })}
+      </BetaFrame>
+    </section>
+  ))}
+  <p class="meta">项目状态随我的更新节奏变化。<a href={url("/projects/")} data-no-swup>[在原站查看实时 Star 与项目详情 ↗]</a></p>
+</BetaLayout>
+
+<style>
+  .beta-jump,.beta-project-links {display:flex;gap:.35rem .8rem;flex-wrap:wrap;margin-block:.5rem}
+  section {margin-block:1rem;scroll-margin-top:1rem}
+  .beta-project-item {min-width:0;scroll-margin-top:1rem}
+  .beta-project-main {display:flex;gap:1rem;align-items:flex-start;padding-block:.65rem}
+  .beta-project-detail {min-width:0;flex:1;overflow-wrap:anywhere}
+  h2 {font-size:1rem;margin:.1rem 0 .35rem}
+  .beta-project-detail p {margin:.6rem 0}
+  .beta-project-item :global(.beta-project-icon) {flex:none;max-width:100%;font-size:.48rem;line-height:1.05}
+  .beta-separator {overflow:hidden;white-space:nowrap;color:var(--line,#555)}
+  @media(max-width:480px){.beta-project-main {gap:.6rem}.beta-project-item :global(.beta-project-icon){font-size:.38rem}}
+</style>
