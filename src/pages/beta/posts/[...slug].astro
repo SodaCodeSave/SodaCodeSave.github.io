@@ -185,6 +185,50 @@ const betaArchive = url("/beta/archive/");
 	.beta-article-neighbors a span { flex: none; font-size: 12px; }
 	.beta-article-related { list-style: none; margin: 0; padding: 0; display: grid; gap: .65rem; }
 	.beta-article :global(.beta-prose) { min-width: 0; }
+	/* The shared extension stylesheet rounds ordinary article pictures; model
+	   provider icons must retain their native aspect ratio and silhouette. */
+	.beta-article :global(.beta-prose img.inline-icon) {
+		display: inline; height: 1em; width: auto; max-width: none;
+		margin: 0 .15em; vertical-align: -.125em; object-fit: contain;
+		border-radius: 0; cursor: default;
+	}
+	.beta-article :global(.beta-prose a.card-github) {
+		display: block; color: var(--ink); background: transparent;
+		border: 1px dashed var(--line); border-radius: 0;
+		padding: .75rem; text-decoration: none; overflow-wrap: anywhere;
+		pointer-events: auto; opacity: 1;
+	}
+	.beta-article :global(.beta-prose a.card-github:hover) {
+		background: transparent; color: var(--accent);
+	}
+	.beta-article :global(.beta-prose a.card-github:active) { scale: none; }
+	.beta-article :global(.beta-prose .gc-titlebar) {
+		color: var(--accent); font-size: 1rem; gap: .5rem; flex-wrap: wrap;
+	}
+	.beta-article :global(.beta-prose .gc-titlebar-left) { flex-wrap: wrap; min-width: 0; }
+	.beta-article :global(.beta-prose .gc-avatar),
+	.beta-article :global(.beta-prose .github-logo) { display: none; }
+	.beta-article :global(.beta-prose .gc-description) {
+		color: var(--muted); font-size: .85rem; line-height: 1.7; margin: .4rem 0;
+	}
+	.beta-article :global(.beta-prose .gc-infobar) {
+		color: var(--ink); width: auto; gap: .35rem 1rem; flex-wrap: wrap;
+	}
+	.beta-article :global(.beta-prose .gc-language) { display: inline; font-size: .85rem; }
+	.beta-article :global(.beta-prose .gc-infobar > *::before) { display: none; }
+	.beta-article :global(.beta-prose .gc-infobar [hidden]),
+	.beta-article :global(.beta-prose a.card-github .gc-infobar[hidden]),
+	.beta-article :global(.beta-prose a.card-github.fetch-waiting .gc-infobar) { display: none; }
+	.beta-article :global(.beta-prose a.card-github.fetch-waiting .gc-description) {
+		color: var(--muted); background: transparent; opacity: 1;
+		animation: none; border-radius: 0; user-select: auto;
+	}
+	/* Before hydration (or with JavaScript disabled), the repository remains a
+	   real clickable link with no fabricated placeholder counts. */
+	.beta-article :global(.beta-prose a.card-github.fetch-waiting:not([data-beta-github-state]) .gc-description) { font-size: 0; }
+	.beta-article :global(.beta-prose a.card-github.fetch-waiting:not([data-beta-github-state]) .gc-description::after) {
+		content: "GitHub 仓库，点击查看。"; font-size: .85rem;
+	}
 	.beta-article :global(.beta-prose .copy-btn) {
 		all: revert; display: inline-block; position: absolute; inset: .35rem .45rem auto auto;
 		z-index: 2; font: inherit; font-size: 11px; color: inherit; background: transparent;
@@ -196,11 +240,14 @@ const betaArchive = url("/beta/archive/");
 </style>
 
 <script>
+	import { hydrateBetaGithubCards } from "@components/beta/beta-article-github";
+
 	// The shared Markdown wrapper marks its contents for Pagefind. Beta deliberately
 	// renders Content directly to avoid indexing duplicates, but retains its
 	// code-copy and spoiler behavior.
 	const article = document.querySelector<HTMLElement>(".beta-article");
 	if (article) {
+		hydrateBetaGithubCards(article);
 		for (const button of article.querySelectorAll<HTMLButtonElement>(".beta-prose .copy-btn")) {
 			button.type = "button";
 			button.textContent = "[复制]";

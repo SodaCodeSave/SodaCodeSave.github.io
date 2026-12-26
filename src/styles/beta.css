@@ -86,9 +86,8 @@
 .beta-transition{position:fixed;inset:0;z-index:10000;display:none;pointer-events:none;color:var(--accent);background:var(--bg);overflow:hidden;--x:50%;--y:50%;--radius:0px}
 html[data-beta-entry] .beta-transition,html[data-beta-sweep] .beta-transition{display:block}
 html[data-beta-entry] .beta-transition{animation:beta-entry-failsafe .5s step-end forwards}
-html[data-beta-sweep="out"] .beta-transition{clip-path:circle(var(--radius) at var(--x) var(--y))}
-html[data-beta-sweep="in"] .beta-transition{mask-image:radial-gradient(circle at var(--x) var(--y),transparent max(0px,calc(var(--radius) - 10px)),#000 var(--radius))}
-.beta-transition-glyphs{margin:0;position:absolute;inset:0;white-space:pre;overflow:hidden;user-select:none;font:400 15px/16px "JetBrains Mono Variable",monospace;color:var(--accent);opacity:.62}
+html[data-beta-sweep] .beta-transition{will-change:clip-path;contain:paint}
+.beta-transition-glyphs{margin:0;position:absolute;inset:0;white-space:pre;overflow:hidden;user-select:none;font:400 15px/16px "JetBrains Mono Variable",monospace;color:var(--accent);opacity:.50}
 @keyframes beta-entry-failsafe{to{visibility:hidden}}
 @media(prefers-reduced-motion:reduce){.beta-transition{display:none!important}}
 /* Containment removes intrinsic width; provide an explicit size to the avatar
@@ -97,3 +96,15 @@ html[data-beta-sweep="in"] .beta-transition{mask-image:radial-gradient(circle at
 @media(max-width:900px){.profile-art>a{width:192px}}
 @media(max-width:650px){.profile-art>a{width:135px}}
 @media(max-width:350px){.profile-art>a{width:126px}}
+
+/* All real hyperlinks use the theme color and a persistent underline.
+   Buttons and non-link metadata keep their existing visual roles. */
+:root.beta-root a[href]{color:var(--accent)!important;text-decoration-line:underline!important;text-decoration-thickness:1px;text-underline-offset:3px}
+
+/* The title remains the semantic link; its hit area fills the article row.
+   Text selection and the category, cover and explicit read links stay above it. */
+.entry{position:relative;cursor:pointer}
+.entry-title-link::after{content:"";position:absolute;inset:0;z-index:1}
+.entry :is(.meta,.entry-text p,.more,.art-link){position:relative;z-index:2}
+.entry :is(.meta,.entry-text p){cursor:text;user-select:text}
+.entry:focus-within .entry-title-link{outline-offset:3px}

@@ -142,3 +142,21 @@ export function renderBubbleRing(frame: number): string {
 		chars.slice(y * width, (y + 1) * width).join(""),
 	).join("\n");
 }
+
+/** Stable, equal-weight terminal strokes: no dense blocks or thin punctuation
+ * and no regenerated noise while a transition is moving. */
+export const betaFieldPalette = "+=x~/\\<>-  ";
+export function renderBetaField(
+	cols: number,
+	rows: number,
+	seed: number,
+): string {
+	let state = seed >>> 0 || 1;
+	const next = () => {
+		state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+		return betaFieldPalette[(state >>> 16) % betaFieldPalette.length];
+	};
+	return Array.from({ length: rows }, () =>
+		Array.from({ length: cols }, next).join(""),
+	).join("\n");
+}

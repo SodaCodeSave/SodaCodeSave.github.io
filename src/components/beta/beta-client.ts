@@ -2,6 +2,7 @@ import {
 	type BetaArtKind,
 	betaTextCell,
 	findBetaArtBounds,
+	renderBetaField,
 	renderBubbleRing,
 } from "@/utils/beta-art";
 
@@ -265,20 +266,21 @@ const glyphs = transition?.querySelector<HTMLElement>(
 	".beta-transition-glyphs",
 );
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
-const duration = 300;
-type Origin = { x: number; y: number };
+const duration = 280;
+const easing = "cubic-bezier(.22,.72,.32,1)";
+type Origin = { x: number; y: number; seed?: number };
 const center: Origin = { x: 0.5, y: 0.5 };
-let animation: number | undefined;
+let sweepAnimation: Animation | undefined;
 let leaving = false;
 let destination: string | undefined;
 let cleanupTimer: ReturnType<typeof setTimeout> | undefined;
 function clearSweep() {
-	if (animation !== undefined) cancelAnimationFrame(animation);
-	animation = undefined;
+	sweepAnimation?.cancel();
+	sweepAnimation = undefined;
 	clearTimeout(cleanupTimer);
 	delete root.dataset.betaEntry;
 	delete root.dataset.betaSweep;
-	transition?.style.removeProperty("--radius");
+	transition?.style.removeProperty("clip-path");
 }
 function incomingOrigin(): Origin {
 	try {
@@ -295,6 +297,7 @@ function incomingOrigin(): Origin {
 				return {
 					x: Math.max(0, Math.min(1, data.x)),
 					y: Math.max(0, Math.min(1, data.y)),
+					seed: Number.isFinite(data.seed) ? data.seed : undefined,
 				};
 		}
 	} catch {
@@ -312,43 +315,45 @@ function sweep(enter: boolean, origin = center, done?: () => void) {
 	const y = origin.y * innerHeight;
 	const radius =
 		Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) + 24;
-	const cols = Math.ceil(innerWidth / 9) + 2;
-	const rows = Math.ceil(innerHeight / 16) + 2;
-	const characters = " .·:;+=*#@01/\\[]{}<>░▒▓";
-	const randomize = () => {
-		glyphs.textContent = Array.from({ length: rows }, () =>
-			Array.from(
-				{ length: cols },
-				() => characters[Math.floor(Math.random() * characters.length)],
-			).join(""),
-		).join("\n");
-	};
-	randomize();
+	const cols = Math.min(400, Math.ceil(innerWidth / 9) + 2);
+	const rows = Math.min(180, Math.ceil(innerHeight / 16) + 2);
+	const seed = origin.seed ?? Math.floor(Math.random() * 0xffffffff);
+	// Generate once per transition; only the clipping geometry animates.
+	glyphs.textContent = renderBetaField(cols, rows, seed);
 	root.dataset.betaSweep = enter ? "in" : "out";
+	const at = `${origin.x * 100}% ${origin.y * 100}%`;
+	const collapsed = `circle(0px at ${at})`;
+	const expanded = `circle(${radius}px at ${at})`;
 	transition.style.setProperty("--x", `${origin.x * 100}%`);
 	transition.style.setProperty("--y", `${origin.y * 100}%`);
-	transition.style.setProperty("--radius", "0px");
-	const start = performance.now();
-	let lastUpdate = 0;
-	const render = (now: number) => {
-		const progress = Math.min(1, (now - start) / duration);
-		const ease = 1 - (1 - progress) ** 1.5;
-		transition.style.setProperty("--radius", `${ease * radius}px`);
-		if (now - lastUpdate > 48) {
-			randomize();
-			lastUpdate = now;
-		}
-		if (progress < 1) animation = requestAnimationFrame(render);
+	const finish = () => {
+		if (enter) clearSweep();
 		else {
-			if (enter) clearSweep();
-			else {
-				transition.style.setProperty("--radius", `${radius}px`);
-				cleanupTimer = setTimeout(clearSweep, 700);
-			}
-			done?.();
+			transition.style.clipPath = expanded;
+			cleanupTimer = setTimeout(clearSweep, 700);
 		}
+		done?.();
 	};
-	animation = requestAnimationFrame(render);
+	// Native WAAPI animates a single layer without layout or DOM writes per frame.
+	if (typeof transition.animate !== "function") {
+		finish();
+		return;
+	}
+	const running = transition.animate(
+		[
+			{ clipPath: enter ? expanded : collapsed },
+			{ clipPath: enter ? collapsed : expanded },
+		],
+		{ duration, easing, fill: "both" },
+	);
+	sweepAnimation = running;
+	void running.finished
+		.then(() => {
+			if (sweepAnimation === running) finish();
+		})
+		.catch(() => {
+			/* interrupted by pagehide/reduced motion */
+		});
 }
 function navigate() {
 	const url = destination;
@@ -368,7 +373,19 @@ document.addEventListener("click", (event) => {
 	)
 		return;
 	const target = event.target;
-	const anchor = target instanceof Element ? target.closest("a[href]") : null;
+	let anchor = target instanceof Element ? target.closest("a[href]") : null;
+	// Text and metadata remain selectable above the stretched title link. A
+	// normal click on them still opens the article unless text was selected.
+	const entry = target instanceof Element ? target.closest(".entry") : null;
+	if (
+		!anchor &&
+		entry &&
+		target instanceof Element &&
+		!target.closest("button,input,select,textarea")
+	) {
+		if (!window.getSelection()?.isCollapsed) return;
+		anchor = entry.querySelector(".entry-title-link");
+	}
 	if (
 		!(anchor instanceof HTMLAnchorElement) ||
 		anchor.hasAttribute("download") ||
@@ -389,6 +406,7 @@ document.addEventListener("click", (event) => {
 	destination = url.href;
 	const rect = anchor.getBoundingClientRect();
 	const origin = {
+		seed: Math.floor(Math.random() * 0xffffffff),
 		x: Math.max(
 			0,
 			Math.min(

@@ -4,6 +4,8 @@ import {
 	betaTextCell,
 	findBetaArtBounds,
 	renderBubbleRing,
+	renderBetaField,
+	betaFieldPalette,
 } from "../src/utils/beta-art.ts";
 
 test("half-blocks preserve independent samples, transparency and theme-adaptive ink", () => {
@@ -31,4 +33,13 @@ test("bubble ring uses a fixed-width ASCII grid, moves, and loops deterministica
 	assert.match(first, /^[\x20-\x7e\n]+$/);
 	assert.notEqual(first, next);
 	assert.equal(first, renderBubbleRing(64));
+});
+
+test("transition field is seeded, rectangular, and uses only balanced strokes", () => {
+	const first = renderBetaField(24, 12, 41);
+	assert.equal(first, renderBetaField(24, 12, 41));
+	assert.notEqual(first, renderBetaField(24, 12, 42));
+	assert.equal(first.split("\n").length, 12);
+	assert.ok(first.split("\n").every(row => row.length === 24));
+	assert.ok([...first].every(glyph => glyph === "\n" || betaFieldPalette.includes(glyph)));
 });

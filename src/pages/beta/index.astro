@@ -45,7 +45,7 @@ const separator = "· ".repeat(110);
               {rendered.remarkPluginFrontmatter.minutes} 分钟
               {entry.data.freshness && <span class={entry.data.freshness}>[{entry.data.freshness === "current" ? "✓" : "!"} {labels[entry.data.freshness]}]</span>}
             </div>
-            <h3><a href={"/beta/posts/"+entry.slug+"/"}><span class="leading">&gt;</span> {entry.data.title}</a></h3>
+            <h3><a class="entry-title-link" href={"/beta/posts/"+entry.slug+"/"}><span class="leading">&gt;</span> {entry.data.title}</a></h3>
             <p>{entry.data.description || rendered.remarkPluginFrontmatter.excerpt}</p>
             <a class="more" href={"/beta/posts/"+entry.slug+"/"}>[阅读全文 →]</a>
           </div>

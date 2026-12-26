@@ -12,6 +12,7 @@ import type { ImageMetadata } from "astro";
 import { profileConfig, siteConfig } from "@/config";
 import { featuredProjects, projectBrandIcon, projects } from "@/data/projects";
 import { toolboxConfig } from "@/data/toolbox";
+import { renderBetaField } from "@/utils/beta-art";
 
 interface Props {
 	title: string;
@@ -53,10 +54,7 @@ const avatar = avatarFiles["/src/" + avatarPath] || avatarPath;
 
 const separator = "· ".repeat(110);
 // Static character field avoids a blank flash before the client animation.
-const bootPattern = " .·:;+=*#@01/[]{}<>░▒▓ ";
-const bootGlyphs = Array.from({ length: 80 }, (_, y) =>
-	bootPattern.repeat(16).slice((y * 7) % bootPattern.length, 320),
-).join("\n");
+const bootGlyphs = renderBetaField(320, 80, 4731);
 ---
 <!doctype html>
 <html lang="zh-CN" class="dark beta-root">
@@ -104,7 +102,7 @@ const bootGlyphs = Array.from({ length: 80 }, (_, y) =>
           <div class="profile-art"><a href="/beta/about/"><BetaArt src={avatar} alt={profileConfig.name + "的字符头像"} kind="avatar" cols={50} rows={26} /></a></div>
           <div class="profile-info"><a href="/beta/about/">{profileConfig.name}</a><small>{profileConfig.bio}</small><div class="profile-links"><a href="/beta/about/">[关于]</a> <a href="https://github.com/SodaCodeSave">[GitHub]</a> <a href="/rss.xml">[RSS]</a></div></div>
         </BetaFrame>
-        <BetaFrame title="精选项目" class="project-pane">
+        {path !== "/beta/projects/" && <BetaFrame title="精选项目" class="project-pane">
           {featuredProjects.map((project, index) => {
             const brand = projectBrandIcon(project);
             return <Fragment>
@@ -116,7 +114,7 @@ const bootGlyphs = Array.from({ length: 80 }, (_, y) =>
             </Fragment>;
           })}
           <a class="all" href="/beta/projects/">[全部项目 →]</a>
-        </BetaFrame>
+        </BetaFrame>}
         <BetaFrame title="快捷入口" class="shortcut-pane">
           <div class="shortcuts">
             <a href="/beta/archive/">[文章归档 →]</a>
@@ -129,7 +127,7 @@ const bootGlyphs = Array.from({ length: 80 }, (_, y) =>
       <div class:list={["content", path === "/beta/" && "beta-home-content"]}><slot /></div>
     </main>
     <BetaFrame title="站点信息" class="bottom">
-      <footer class="status"><span>{posts.length} 篇文章 │ {projects.length} 个项目 │ 更新于 {lastUpdated}</span><span>© {new Date().getFullYear()} <a href="/beta/about/">{profileConfig.name}</a></span></footer>
+      <footer class="status"><span>{posts.length} 篇文章 │ {projects.length} 个项目 │ 更新于 {lastUpdated}</span><span>© {new Date().getFullYear()} <a href="/beta/about/">{profileConfig.name}</a> · Powered by <a href="https://astro.build/"><strong>Astro</strong></a> &amp; <a href="https://github.com/saicaca/fuwari"><strong>Fuwari</strong></a></span></footer>
     </BetaFrame>
   </div>
   <script>
