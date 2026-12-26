@@ -149,12 +149,72 @@ function updateFrame(frame: Element) {
 		}
 	}
 }
+// Sticky position is native; only the character frame's inline margins animate.
+let syncSticky = () => {};
+function initSticky(signal: AbortSignal) {
+	const shell = document.querySelector<HTMLElement>(".shell");
+	const header = shell?.querySelector<HTMLElement>(":scope > .top");
+	if (!shell || !header) return;
+	let height = 0;
+	let width = 0;
+	let footerSpace = 0;
+	const footer = shell.querySelector<HTMLElement>(":scope > .bottom");
+	let frame = 0;
+	const sync = () => {
+		frame = 0;
+		if (signal.aborted) return;
+		const viewport = document.documentElement.clientWidth;
+		const headerHeight = header.offsetHeight;
+		if (viewport !== width) {
+			width = viewport;
+			root.style.setProperty("--beta-viewport", `${viewport}px`);
+		}
+		if (headerHeight !== height) {
+			height = headerHeight;
+			root.style.setProperty("--beta-header-height", `${headerHeight}px`);
+		}
+		const reserve = footer
+			? Math.ceil(
+					footer.offsetHeight +
+						Number.parseFloat(getComputedStyle(footer).marginTop) +
+						Number.parseFloat(getComputedStyle(shell).marginBottom),
+				)
+			: 100;
+		if (reserve !== footerSpace) {
+			footerSpace = reserve;
+			root.style.setProperty("--beta-footer-space", `${reserve}px`);
+		}
+		header.classList.toggle(
+			"is-docked",
+			shell.getBoundingClientRect().top <= 0,
+		);
+	};
+	const queue = () => {
+		if (!frame) frame = requestAnimationFrame(sync);
+	};
+	syncSticky = sync;
+	sync();
+	window.addEventListener("scroll", queue, { passive: true, signal });
+	window.addEventListener("resize", queue, { passive: true, signal });
+	const observer = new ResizeObserver(queue);
+	observer.observe(header);
+	if (footer) observer.observe(footer);
+	signal.addEventListener(
+		"abort",
+		() => {
+			cancelAnimationFrame(frame);
+			observer.disconnect();
+		},
+		{ once: true },
+	);
+}
 let pageScope: AbortController | undefined;
 function initPage(fromNavigation = false) {
 	pageScope?.abort();
 	pageScope = new AbortController();
 	const { signal } = pageScope;
 	const options = { signal };
+	initSticky(signal);
 	setTheme(root.classList.contains("light"), false);
 	const themeButton = document.querySelector<HTMLButtonElement>("#theme");
 	themeButton?.addEventListener(
@@ -516,6 +576,7 @@ async function navigateBeta(
 		previous.replaceWith(next.shell);
 		initPage(true);
 		restoreScroll(url, scroll);
+		syncSticky();
 		if (!pop) {
 			const main = document.getElementById("beta-content");
 			if (main) {
@@ -581,6 +642,7 @@ window.addEventListener("popstate", (event) => {
 		pending?.abort();
 		clearSweep();
 		restoreScroll(url, scroll);
+		syncSticky();
 		renderedUrl = url;
 		return;
 	}

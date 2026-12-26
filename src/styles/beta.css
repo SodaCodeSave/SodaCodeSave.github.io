@@ -108,3 +108,23 @@ html[data-beta-sweep] .beta-transition{will-change:clip-path;contain:paint}
 .entry :is(.meta,.entry-text p,.more,.art-link){position:relative;z-index:2}
 .entry :is(.meta,.entry-text p){cursor:text;user-select:text}
 .entry:focus-within .entry-title-link{outline-offset:3px}
+
+
+/* Sticky terminal chrome. The header stays in normal flow so expanding its
+   character borders never moves the reading column or changes scroll height. */
+.beta-root{--beta-header-height:72px;--beta-dock-gutter:12px;scroll-padding-top:calc(var(--beta-header-height) + 12px)}
+.shell>.top{position:sticky;top:0;z-index:30;background:var(--bg);margin-inline:0;transition:margin-inline 260ms cubic-bezier(.22,.72,.32,1)}
+.shell>.top.is-docked{margin-inline:min(0px,calc((100% - var(--beta-viewport,100%) + var(--beta-dock-gutter)*2)/2))}
+.shell>.top:focus-within{z-index:31}
+@media(min-width:651px){
+  .grid>.rail{position:sticky;top:calc(var(--beta-header-height) + 12px);align-self:start;max-height:max(100px,calc(100dvh - var(--beta-header-height) - 12px - var(--beta-footer-space,100px)));overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+  .grid>.rail>.beta-frame{flex-shrink:0}
+}
+@media(max-width:650px){
+  .beta-root{--beta-dock-gutter:0px;--beta-header-height:48px}
+  .shell>.top{top:env(safe-area-inset-top,0px)}
+}
+@media(prefers-reduced-motion:reduce){.shell>.top{transition:none}}
+/* History restores the correct docked geometry under the character overlay,
+   so the incoming reveal never exposes an intermediate header width. */
+.beta-root[data-beta-sweep] .shell>.top{transition:none}

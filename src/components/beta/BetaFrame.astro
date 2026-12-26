@@ -4,7 +4,8 @@ interface Props {
 	class?: string;
 }
 const { title, class: extraClass } = Astro.props;
-const horizontal = "─".repeat(180);
+// Long top-frame text is clipped progressively as the header expands.
+const horizontal = "─".repeat(extraClass === "top" ? 600 : 180);
 const vertical = "│\n".repeat(120);
 ---
 <section class:list={["beta-frame", extraClass]} aria-label={title}>
