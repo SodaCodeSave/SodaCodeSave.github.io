@@ -33,7 +33,7 @@ let links: NavBarLink[] = navBarConfig.links.map(
         </a>
         <div class="hidden xl:flex gap-0">
             {links.map((l) => {
-                return <a aria-label={l.name} href={l.external ? l.url : url(l.url)} data-no-swup={l.url === "/beta/" ? "" : undefined} target={l.external ? "_blank" : null}
+                return <a data-site-nav aria-label={l.name} href={l.external ? l.url : url(l.url)} data-no-swup={l.url === "/beta/" ? "" : undefined} target={l.external ? "_blank" : null}
                           class="btn-plain scale-animation rounded-lg h-11 font-bold px-2 xl:px-2.5 active:scale-95 whitespace-nowrap"
                 >
                     <div class="flex items-center">
@@ -109,6 +109,23 @@ function loadButtonScript() {
 }
 
 loadButtonScript();
+
+// The navbar persists on Swup navigation. Update the active route indicator.
+function updateCurrentNav() {
+    const current = location.pathname.replace(/\/$/, "") || "/";
+    document.querySelectorAll<HTMLAnchorElement>("[data-site-nav]").forEach((link) => {
+        const target = new URL(link.href, location.href);
+        const targetPath = target.pathname.replace(/\/$/, "") || "/";
+        const active = target.origin === location.origin && (
+            targetPath === current || (targetPath !== "/" && current.startsWith(targetPath + "/"))
+        );
+        if (active) link.setAttribute("aria-current", targetPath === current ? "page" : "location");
+        else link.removeAttribute("aria-current");
+    });
+}
+updateCurrentNav();
+document.addEventListener("swup:page:view", updateCurrentNav);
+
 </script>
 
 {import.meta.env.PROD && <script is:inline define:vars={{scriptUrl: url('/pagefind/pagefind.js')}}>

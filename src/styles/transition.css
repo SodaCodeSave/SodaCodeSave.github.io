@@ -51,3 +51,18 @@ html.is-animating .transition-swup-fade {
 #post-container :nth-child(5) { animation-delay: calc(var(--content-delay) + 250ms) }
 #post-container :nth-child(6) { animation-delay: calc(var(--content-delay) + 325ms) }
 
+
+/* Honour the visitor's system setting without changing the normal animations. */
+@media (prefers-reduced-motion: reduce) {
+    .onload-animation {
+        animation: none;
+        opacity: 1;
+        transform: none;
+    }
+    html.is-changing .transition-swup-fade,
+    html.is-animating .transition-swup-fade {
+        transition: none;
+        opacity: 1;
+        transform: none;
+    }
+}

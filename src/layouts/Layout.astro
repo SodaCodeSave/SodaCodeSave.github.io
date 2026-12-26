@@ -2,6 +2,7 @@
 import "@fontsource/roboto/400.css";
 import "@fontsource/roboto/500.css";
 import "@fontsource/roboto/700.css";
+import "../styles/ui-polish.css";
 
 import ConfigCarrier from "@components/ConfigCarrier.astro";
 import ReadingProgress from "@components/ReadingProgress.astro";
@@ -235,12 +236,16 @@ const bannerOffset =
 
 <script>
 import 'overlayscrollbars/overlayscrollbars.css';
-import "../components/toolbox-directory";
 import { toolboxConfig } from "../data/toolbox";
-if (toolboxConfig.enabled) {
-	void import("../components/local-tool");
-	void import("../components/text-tool");
+// These custom elements are only needed on the toolbox routes. On Swup
+// navigation, newly inserted elements are upgraded when the module loads.
+function loadToolboxWidgets() {
+	if (!toolboxConfig.enabled) return;
+	if (document.querySelector("toolbox-directory")) void import("../components/toolbox-directory");
+	if (document.querySelector("local-tool")) void import("../components/local-tool");
+	if (document.querySelector("text-tool")) void import("../components/text-tool");
 }
+loadToolboxWidgets();
 import "../components/article-comments";
 import "../components/adaptive-cover";
 import {
@@ -316,12 +321,27 @@ function setClickOutsideToClose(panel: string, ignores: string[]) {
 				return;
 			}
 		}
-		panelDom!.classList.add("float-panel-closed");
+		panelDom?.classList.add("float-panel-closed");
 	});
 }
 setClickOutsideToClose("display-setting", ["display-setting", "display-settings-switch"])
 setClickOutsideToClose("nav-menu-panel", ["nav-menu-panel", "nav-menu-switch"])
 setClickOutsideToClose("search-panel", ["search-panel", "search-bar", "search-switch"])
+
+document.addEventListener("keydown", (event) => {
+	if (event.key !== "Escape" || event.defaultPrevented) return;
+	for (const [panelId, triggerId] of [
+		["nav-menu-panel", "nav-menu-switch"],
+		["display-setting", "display-settings-switch"],
+		["light-dark-panel", "scheme-switch"],
+	]) {
+		const panel = document.getElementById(panelId);
+		if (!panel || panel.classList.contains("float-panel-closed") || !panel.getClientRects().length) continue;
+		panel.classList.add("float-panel-closed");
+		if (panel.contains(document.activeElement)) document.getElementById(triggerId)?.focus();
+		event.preventDefault();
+	}
+});
 
 
 function loadTheme() {
@@ -473,7 +493,7 @@ const setup = () => {
 			navbar.classList.add('navbar-hidden')
 		}
 	})
-	window.swup.hooks.on('content:replace', () => { persistIconSymbols(); initCustomScrollbar(); })
+	window.swup.hooks.on('content:replace', () => { persistIconSymbols(); initCustomScrollbar(); loadToolboxWidgets(); })
 	window.swup.hooks.on('visit:start', (visit: {to: {url: string}}) => {
 		// change banner height immediately when a link is clicked
 		const bodyElement = document.querySelector('body')

@@ -5,22 +5,22 @@ import { featuredProjects, projectBrandIcon } from "../../data/projects";
 import { url } from "../../utils/url-utils";
 ---
 
-<section aria-labelledby="home-title" class="card-base p-6 md:px-9 md:py-7 mb-4">
-    <p class="text-[var(--btn-content)] text-sm font-medium mb-2">你好，我是苏打 👋</p>
+<section aria-labelledby="home-title" class="home-intro card-base p-6 md:px-9 md:py-7 mb-4">
+    <p class="home-kicker text-[var(--btn-content)] text-sm font-medium mb-2">你好，我是苏打 👋</p>
     <h1 id="home-title" class="text-3xl md:text-[2rem] font-bold text-90 leading-tight mb-2">苏打苏打水的个人主页</h1>
-    <p class="text-75 leading-relaxed mb-5">一个喜欢折腾 AI、做小工具的学生。这里记录我最近做的项目和各种实用小发现。</p>
-    <div class="flex items-center justify-between gap-3 mb-3">
+    <p class="home-description text-75 leading-relaxed mb-5">一个喜欢折腾 AI、做小工具的学生。这里记录我最近做的项目和各种实用小发现。</p>
+    <div class="featured-heading flex items-center justify-between gap-3 mb-3">
         <h2 class="text-base font-bold text-90">精选项目</h2>
         <a href={url("/projects/")} class="text-sm font-medium text-[var(--btn-content)] hover:text-[var(--primary)] inline-flex items-center gap-1 py-1 rounded-md">
             全部项目
             <Icon name="material-symbols:chevron-right-rounded" class="text-lg" aria-hidden="true" />
         </a>
     </div>
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+    <div class="featured-grid grid grid-cols-1 sm:grid-cols-3 gap-2.5">
         {featuredProjects.map((project) => {
             const brand = projectBrandIcon(project);
             return (
-            <a href={url(`/projects/#${project.id}`)} class="featured-item rounded-xl p-3 flex items-center sm:flex-col sm:items-start gap-3 min-w-0">
+            <a href={url(`/projects/#${project.id}`)} class="featured-item rounded-xl p-3 flex items-center gap-3 min-w-0">
                 <span class:list={["featured-icon shrink-0 flex items-center justify-center rounded-lg w-10 h-10 overflow-hidden", !brand && "text-[var(--btn-content)] bg-[var(--btn-regular-bg)]"]}>{brand ? (<Image src={brand.src} width={40} height={40} alt="" class="w-full h-full object-contain" />) : (<Icon name={project.icon} class="text-base" aria-hidden="true" />)}</span>
                 <span class="min-w-0 flex-1">
                     <span class="block font-semibold leading-snug text-90 break-words">{project.name}</span>

@@ -5,11 +5,12 @@ import Icon from "@iconify/svelte";
 import { url } from "@utils/url-utils.ts";
 import { onMount } from "svelte";
 import type { SearchResult } from "@/global";
+import { navbarIcons } from "./navbar-icons";
 
 let keywordDesktop = "";
 let keywordMobile = "";
 let result: SearchResult[] = [];
-let isSearching = false;
+let searchVersion = 0;
 let pagefindLoaded = false;
 let initialized = false;
 
@@ -33,7 +34,30 @@ const fakeResult: SearchResult[] = [
 
 const togglePanel = () => {
 	const panel = document.getElementById("search-panel");
-	panel?.classList.toggle("float-panel-closed");
+	if (!panel) return;
+	if (panel.classList.toggle("float-panel-closed")) {
+		searchVersion++;
+	} else {
+		const input = document.querySelector<HTMLInputElement>(
+			"#search-bar-inside input",
+		);
+		input?.focus();
+		// A newly visible panel can still be mid-transition on this frame.
+		if (document.activeElement !== input) {
+			requestAnimationFrame(() => {
+				if (!panel.classList.contains("float-panel-closed")) input?.focus();
+			});
+		}
+	}
+};
+
+const closePanel = () => {
+	searchVersion++;
+	document.getElementById("search-panel")?.classList.add("float-panel-closed");
+	keywordDesktop = "";
+	keywordMobile = "";
+	result = [];
+	(document.activeElement as HTMLElement | null)?.blur();
 };
 
 const setPanelVisibility = (show: boolean, isDesktop: boolean): void => {
@@ -47,7 +71,12 @@ const setPanelVisibility = (show: boolean, isDesktop: boolean): void => {
 	}
 };
 
-const search = async (keyword: string, isDesktop: boolean): Promise<void> => {
+const search = async (
+	rawKeyword: string,
+	isDesktop: boolean,
+): Promise<void> => {
+	const version = ++searchVersion;
+	const keyword = rawKeyword.trim();
 	if (!keyword) {
 		setPanelVisibility(false, isDesktop);
 		result = [];
@@ -57,8 +86,6 @@ const search = async (keyword: string, isDesktop: boolean): Promise<void> => {
 	if (!initialized) {
 		return;
 	}
-
-	isSearching = true;
 
 	try {
 		let searchResults: SearchResult[] = [];
@@ -75,14 +102,18 @@ const search = async (keyword: string, isDesktop: boolean): Promise<void> => {
 			console.error("Pagefind is not available in production environment.");
 		}
 
+		if (version !== searchVersion) return;
 		result = searchResults;
-		setPanelVisibility(result.length > 0, isDesktop);
+		// A result arriving after focus left the search must not reopen its panel.
+		const desktopFocused = document
+			.getElementById("search-bar")
+			?.contains(document.activeElement);
+		setPanelVisibility(result.length > 0 && !!desktopFocused, isDesktop);
 	} catch (error) {
+		if (version !== searchVersion) return;
 		console.error("Search error:", error);
 		result = [];
 		setPanelVisibility(false, isDesktop);
-	} finally {
-		isSearching = false;
 	}
 };
 
@@ -125,26 +156,33 @@ onMount(() => {
 	}
 });
 
-$: if (initialized && keywordDesktop) {
-	(async () => {
-		await search(keywordDesktop, true);
-	})();
-}
-
-$: if (initialized && keywordMobile) {
-	(async () => {
-		await search(keywordMobile, false);
-	})();
+function dismissOnEscape(event: KeyboardEvent) {
+	if (event.key !== "Escape" || event.defaultPrevented) return;
+	const panel = document.getElementById("search-panel");
+	if (!panel || panel.classList.contains("float-panel-closed")) return;
+	event.preventDefault();
+	searchVersion++;
+	keywordDesktop = "";
+	keywordMobile = "";
+	result = [];
+	panel.classList.add("float-panel-closed");
+	if (panel.contains(document.activeElement)) {
+		const mobile = document.getElementById("search-switch");
+		if (mobile?.getClientRects().length) mobile.focus();
+		else document.querySelector<HTMLInputElement>("#search-bar input")?.focus();
+	}
 }
 </script>
+
+<svelte:window on:keydown={dismissOnEscape} />
 
 <!-- search bar for desktop view -->
 <div id="search-bar" class="hidden lg:flex transition-all items-center h-11 mr-2 rounded-lg
       bg-black/[0.04] hover:bg-black/[0.06] focus-within:bg-black/[0.06]
       dark:bg-white/5 dark:hover:bg-white/10 dark:focus-within:bg-white/10
 ">
-    <Icon icon="material-symbols:search" class="absolute text-[1.25rem] pointer-events-none ml-3 transition my-auto text-black/30 dark:text-white/30"></Icon>
-    <input placeholder="{i18n(I18nKey.search)}" bind:value={keywordDesktop} on:focus={() => search(keywordDesktop, true)}
+    <Icon icon={navbarIcons.search} class="absolute text-[1.25rem] pointer-events-none ml-3 transition my-auto text-black/30 dark:text-white/30"></Icon>
+    <input placeholder="{i18n(I18nKey.search)}" bind:value={keywordDesktop} on:input={(event) => search(event.currentTarget.value, true)} on:focus={() => search(keywordDesktop, true)}
            class="transition-all pl-10 text-sm bg-transparent outline-0
          h-full w-40 active:w-60 focus:w-60 text-black/50 dark:text-white/50"
     >
@@ -153,7 +191,7 @@ $: if (initialized && keywordMobile) {
 <!-- toggle btn for phone/tablet view -->
 <button on:click={togglePanel} aria-label="Search Panel" id="search-switch"
         class="btn-plain scale-animation lg:!hidden rounded-lg w-11 h-11 active:scale-90">
-    <Icon icon="material-symbols:search" class="text-[1.25rem]"></Icon>
+    <Icon icon={navbarIcons.search} class="text-[1.25rem]"></Icon>
 </button>
 
 <!-- search panel -->
@@ -165,20 +203,20 @@ top-20 left-4 md:left-[unset] right-4 shadow-2xl rounded-2xl p-2">
       bg-black/[0.04] hover:bg-black/[0.06] focus-within:bg-black/[0.06]
       dark:bg-white/5 dark:hover:bg-white/10 dark:focus-within:bg-white/10
   ">
-        <Icon icon="material-symbols:search" class="absolute text-[1.25rem] pointer-events-none ml-3 transition my-auto text-black/30 dark:text-white/30"></Icon>
-        <input placeholder="Search" bind:value={keywordMobile}
+        <Icon icon={navbarIcons.search} class="absolute text-[1.25rem] pointer-events-none ml-3 transition my-auto text-black/30 dark:text-white/30"></Icon>
+        <input placeholder={i18n(I18nKey.search)} bind:value={keywordMobile} on:input={(event) => search(event.currentTarget.value, false)}
                class="pl-10 absolute inset-0 text-sm bg-transparent outline-0
-               focus:w-60 text-black/50 dark:text-white/50"
+               text-black/50 dark:text-white/50"
         >
     </div>
 
     <!-- search results -->
     {#each result as item}
-        <a href={item.url}
+        <a href={item.url} on:click={closePanel}
            class="transition first-of-type:mt-2 lg:first-of-type:mt-0 group block
        rounded-xl text-lg px-3 py-2 hover:bg-[var(--btn-plain-bg-hover)] active:bg-[var(--btn-plain-bg-active)]">
             <div class="transition text-90 inline-flex font-bold group-hover:text-[var(--primary)]">
-                {item.meta.title}<Icon icon="fa6-solid:chevron-right" class="transition text-[0.75rem] translate-x-1 my-auto text-[var(--primary)]"></Icon>
+                {item.meta.title}<Icon icon={navbarIcons.chevron} class="transition text-[0.75rem] translate-x-1 my-auto text-[var(--primary)]"></Icon>
             </div>
             <div class="transition text-sm text-50">
                 {@html item.excerpt}
@@ -191,8 +229,16 @@ top-20 left-4 md:left-[unset] right-4 shadow-2xl rounded-2xl p-2">
   input:focus {
     outline: 0;
   }
+  /* Visibility inherited by the animated search wrapper may lag by 150ms.
+     The actual input must become focusable in the opening click. */
+  #search-panel:not(.float-panel-closed) #search-bar-inside input {
+    visibility: visible;
+  }
   .search-panel {
     max-height: calc(100vh - 100px);
+    max-height: calc(100dvh - 100px);
+    overscroll-behavior: contain;
+    transition-property: opacity, transform, background-color;
     overflow-y: auto;
   }
 </style>

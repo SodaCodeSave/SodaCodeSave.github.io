@@ -77,3 +77,5 @@ class ToolboxDirectory extends HTMLElement {
 }
 if (!customElements.get("toolbox-directory"))
 	customElements.define("toolbox-directory", ToolboxDirectory);
+
+export {};
