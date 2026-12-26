@@ -160,3 +160,29 @@ export function renderBetaField(
 		Array.from({ length: cols }, next).join(""),
 	).join("\n");
 }
+
+/** A viewport-sized even-odd polygon with a circular transparent hole.
+ * Matching point counts let native clip-path animation interpolate the hole. */
+export function betaRevealClip(
+	width: number,
+	height: number,
+	x: number,
+	y: number,
+	radius: number,
+): string {
+	const points = [
+		"0px 0px",
+		`${width}px 0px`,
+		`${width}px ${height}px`,
+		`0px ${height}px`,
+		"0px 0px",
+	];
+	for (let i = 0; i <= 64; i++) {
+		const angle = (i * Math.PI * 2) / 64;
+		points.push(
+			`${(x + Math.cos(angle) * radius).toFixed(2)}px ${(y + Math.sin(angle) * radius).toFixed(2)}px`,
+		);
+	}
+	points.push("0px 0px");
+	return `polygon(evenodd, ${points.join(", ")})`;
+}

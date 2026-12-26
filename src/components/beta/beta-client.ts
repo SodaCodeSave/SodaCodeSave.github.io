@@ -1,25 +1,22 @@
 import {
 	type BetaArtKind,
+	betaRevealClip,
 	betaTextCell,
 	findBetaArtBounds,
 	renderBetaField,
 	renderBubbleRing,
 } from "@/utils/beta-art";
+import { initBetaArticlePage } from "./beta-article-page";
+import { prepareBetaPage, reuseCharacterArt } from "./beta-router";
 
 const root = document.documentElement;
-const themeButton = document.querySelector<HTMLButtonElement>("#theme");
-const themeLabel = themeButton?.querySelector(".theme-label");
 type Sample = {
 	cols: number;
 	rows: number;
 	kind: BetaArtKind;
 	pixels: Uint8ClampedArray;
 };
-const cached = new Map<HTMLElement, Sample>();
-
-function renderArt(element: HTMLElement) {
-	const sample = cached.get(element);
-	if (!sample) return;
+function renderArt(element: HTMLElement, sample: Sample) {
 	const { cols, rows, kind, pixels } = sample;
 	const fragment = document.createDocumentFragment();
 	let glyphs = 0;
@@ -42,9 +39,14 @@ function renderArt(element: HTMLElement) {
 	element.dataset.glyphs = String(glyphs);
 }
 
-async function loadArt(element: HTMLElement) {
+async function loadArt(
+	element: HTMLElement,
+	signal: AbortSignal,
+	detached = false,
+) {
 	const source = element.dataset.src;
-	if (!source) return;
+	if (!source || element.dataset.loading || element.dataset.ready) return;
+	element.dataset.loading = "true";
 	try {
 		// Only same-origin images are allowed in character art. Remote artwork
 		// falls back to the accessible description / original-page link.
@@ -53,6 +55,7 @@ async function loadArt(element: HTMLElement) {
 		const img = new Image();
 		img.src = url.href;
 		await img.decode();
+		if (signal.aborted || (!detached && !element.isConnected)) return;
 		const cols = Math.min(112, Math.max(8, Number(element.dataset.cols) || 48));
 		const rows = Math.min(56, Math.max(4, Number(element.dataset.rows) || 18));
 		const kind = (element.dataset.kind || "cover") as BetaArtKind;
@@ -99,19 +102,22 @@ async function loadArt(element: HTMLElement) {
 			dw,
 			dh,
 		);
-		cached.set(element, {
+		renderArt(element, {
 			cols,
 			rows,
 			kind,
 			pixels: ctx.getImageData(0, 0, cols, rows * 2).data,
 		});
-		renderArt(element);
 	} catch {
-		element.textContent = "[字符画不可用 · 原图见原站]";
+		if (!signal.aborted) element.textContent = "[字符画不可用 · 原图见原站]";
+	} finally {
+		delete element.dataset.loading;
 	}
 }
 
 function setTheme(light: boolean, save = true) {
+	const themeButton = document.querySelector<HTMLButtonElement>("#theme");
+	const themeLabel = themeButton?.querySelector(".theme-label");
 	root.classList.toggle("light", light);
 	root.classList.toggle("dark", !light);
 	if (themeLabel) themeLabel.textContent = light ? "浅色" : "深色";
@@ -124,31 +130,6 @@ function setTheme(light: boolean, save = true) {
 		}
 	}
 }
-setTheme(root.classList.contains("light"), false);
-themeButton?.addEventListener("click", () =>
-	setTheme(!root.classList.contains("light")),
-);
-
-const images = document.querySelectorAll<HTMLElement>(".ascii-art[data-src]");
-if ("IntersectionObserver" in window) {
-	const observer = new IntersectionObserver(
-		(entries) => {
-			for (const entry of entries) {
-				if (!entry.isIntersecting) continue;
-				observer.unobserve(entry.target);
-				void loadArt(entry.target as HTMLElement);
-			}
-		},
-		{ rootMargin: "180px" },
-	);
-	images.forEach((el) => {
-		observer.observe(el);
-	});
-} else
-	images.forEach((el) => {
-		void loadArt(el);
-	});
-
 // Render a real vertical │ chain long enough for the current frame. Repeating
 // only as many rows as are visible also works for long articles, without
 // duplicating thousands of glyphs in every generated HTML file.
@@ -168,99 +149,191 @@ function updateFrame(frame: Element) {
 		}
 	}
 }
-const frames = document.querySelectorAll(".beta-frame");
-if ("ResizeObserver" in window) {
-	const observer = new ResizeObserver((entries) => {
-		entries.forEach((entry) => {
-			updateFrame(entry.target);
-		});
-	});
-	frames.forEach((frame) => {
-		observer.observe(frame);
-	});
-}
-frames.forEach(updateFrame);
+let pageScope: AbortController | undefined;
+function initPage(fromNavigation = false) {
+	pageScope?.abort();
+	pageScope = new AbortController();
+	const { signal } = pageScope;
+	const options = { signal };
+	setTheme(root.classList.contains("light"), false);
+	const themeButton = document.querySelector<HTMLButtonElement>("#theme");
+	themeButton?.addEventListener(
+		"click",
+		() => setTheme(!root.classList.contains("light")),
+		options,
+	);
 
-const menuButton = document.querySelector<HTMLButtonElement>(".mobile-menu");
-const nav = document.getElementById("beta-nav");
-function closeMenu(restore = false) {
-	document.body.classList.remove("nav-open");
-	menuButton?.setAttribute("aria-expanded", "false");
-	if (restore) menuButton?.focus();
-}
-menuButton?.addEventListener("click", () => {
-	const opened = document.body.classList.toggle("nav-open");
-	menuButton.setAttribute("aria-expanded", String(opened));
-});
-document.addEventListener("keydown", (event) => {
-	if (event.key === "Escape" && document.body.classList.contains("nav-open"))
-		closeMenu(true);
-});
-document.addEventListener("click", (event) => {
-	const target = event.target;
-	if (
-		target instanceof Node &&
-		!nav?.contains(target) &&
-		!menuButton?.contains(target)
-	)
-		closeMenu();
-});
-
-const pre = document.getElementById("ascii");
-const motion = document.querySelector<HTMLButtonElement>("#motion");
-if (pre && motion) {
-	const reduce = matchMedia("(prefers-reduced-motion: reduce)");
-	let paused = false;
-	let frame = 0;
-	let timer: ReturnType<typeof setInterval> | undefined;
-	const render = () => {
-		pre.textContent = renderBubbleRing(frame);
-		pre.dataset.frame = String(frame);
-	};
-	const stopTimer = () => {
-		clearInterval(timer);
-		timer = undefined;
-	};
-	const update = () => {
-		stopTimer();
-		const stop = reduce.matches || paused || document.hidden;
-		if (!stop)
-			timer = setInterval(() => {
-				frame = (frame + 1) % 64;
-				render();
-			}, 125);
-		motion.textContent = reduce.matches
-			? "[已减少动效]"
-			: stop
-				? "[播放]"
-				: "[暂停]";
-		motion.disabled = reduce.matches;
-		motion.setAttribute(
-			"aria-label",
-			stop ? "播放 ASCII 动画" : "暂停 ASCII 动画",
+	const images = document.querySelectorAll<HTMLElement>(
+		".ascii-art[data-src]:not([data-ready]):not([data-loading])",
+	);
+	if ("IntersectionObserver" in window) {
+		const observer = new IntersectionObserver(
+			(entries) => {
+				for (const entry of entries) {
+					if (!entry.isIntersecting) continue;
+					observer.unobserve(entry.target);
+					void loadArt(entry.target as HTMLElement, signal);
+				}
+			},
+			{ rootMargin: "180px" },
 		);
-		motion.setAttribute("aria-pressed", String(paused));
-	};
-	motion.addEventListener("click", () => {
-		paused = !paused;
-		update();
-	});
-	reduce.addEventListener("change", () => {
-		if (reduce.matches) {
-			frame = 0;
-			render();
-		}
-		update();
-	});
-	document.addEventListener("visibilitychange", update);
-	window.addEventListener("pagehide", stopTimer);
-	window.addEventListener("pageshow", update);
-	render();
-	update();
-}
+		for (const el of images) observer.observe(el);
+		signal.addEventListener("abort", () => observer.disconnect(), {
+			once: true,
+		});
+	} else
+		images.forEach((el) => {
+			void loadArt(el, signal);
+		});
 
-// Radial diffusion draws real random ASCII characters. Native route loading
-// follows a quick expansion; the incoming page reveals from the same origin.
+	const frames = document.querySelectorAll(".beta-frame");
+	if ("ResizeObserver" in window) {
+		const observer = new ResizeObserver((entries) => {
+			for (const entry of entries) updateFrame(entry.target);
+		});
+		for (const frame of frames) observer.observe(frame);
+		signal.addEventListener("abort", () => observer.disconnect(), {
+			once: true,
+		});
+	}
+	frames.forEach(updateFrame);
+
+	const menuButton = document.querySelector<HTMLButtonElement>(".mobile-menu");
+	const nav = document.getElementById("beta-nav");
+	document.body.classList.remove("nav-open");
+	const closeMenu = (restore = false) => {
+		document.body.classList.remove("nav-open");
+		menuButton?.setAttribute("aria-expanded", "false");
+		if (restore) menuButton?.focus();
+	};
+	menuButton?.addEventListener(
+		"click",
+		() => {
+			const open = document.body.classList.toggle("nav-open");
+			menuButton.setAttribute("aria-expanded", String(open));
+		},
+		options,
+	);
+	document.addEventListener(
+		"keydown",
+		(event) => {
+			if (
+				event.key === "Escape" &&
+				document.body.classList.contains("nav-open")
+			)
+				closeMenu(true);
+		},
+		options,
+	);
+	document.addEventListener(
+		"click",
+		(event) => {
+			const target = event.target;
+			if (
+				target instanceof Node &&
+				!nav?.contains(target) &&
+				!menuButton?.contains(target)
+			)
+				closeMenu();
+		},
+		options,
+	);
+
+	const pre = document.getElementById("ascii");
+	const motion = document.querySelector<HTMLButtonElement>("#motion");
+	if (pre && motion) {
+		const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+		let paused = false;
+		let frame = 0;
+		let timer: ReturnType<typeof setInterval> | undefined;
+		const render = () => {
+			pre.textContent = renderBubbleRing(frame);
+			pre.dataset.frame = String(frame);
+		};
+		const stopTimer = () => {
+			clearInterval(timer);
+			timer = undefined;
+		};
+		const update = () => {
+			stopTimer();
+			const stop = reduce.matches || paused || document.hidden;
+			if (!stop)
+				timer = setInterval(() => {
+					frame = (frame + 1) % 64;
+					render();
+				}, 125);
+			motion.textContent = reduce.matches
+				? "[已减少动效]"
+				: stop
+					? "[播放]"
+					: "[暂停]";
+			motion.disabled = reduce.matches;
+			motion.setAttribute(
+				"aria-label",
+				stop ? "播放 ASCII 动画" : "暂停 ASCII 动画",
+			);
+			motion.setAttribute("aria-pressed", String(paused));
+		};
+		motion.addEventListener(
+			"click",
+			() => {
+				paused = !paused;
+				update();
+			},
+			options,
+		);
+		reduce.addEventListener(
+			"change",
+			() => {
+				if (reduce.matches) {
+					frame = 0;
+					render();
+				}
+				update();
+			},
+			options,
+		);
+		document.addEventListener("visibilitychange", update, options);
+		window.addEventListener("pagehide", stopTimer, options);
+		window.addEventListener("pageshow", update, options);
+		signal.addEventListener("abort", stopTimer, { once: true });
+		render();
+		update();
+	}
+
+	const article = document.querySelector<HTMLElement>(".beta-article");
+	if (article) initBetaArticlePage(article, signal, fromNavigation);
+	initArchive();
+}
+function initArchive() {
+	const posts = document.querySelectorAll<HTMLElement>("[data-archive-post]");
+	if (!posts.length) return;
+	const params = new URLSearchParams(location.search);
+	const category = params.get("category")?.trim();
+	const tag = params.get("tag")?.trim();
+	const uncategorized = params.get("uncategorized") === "true";
+	let shown = 0;
+	for (const post of posts) {
+		const tags: string[] = JSON.parse(post.dataset.tags || "[]");
+		post.hidden = !(
+			(!category || post.dataset.category === category) &&
+			(!uncategorized || !post.dataset.category) &&
+			(!tag || tags.includes(tag))
+		);
+		if (!post.hidden) shown++;
+	}
+	for (const group of document.querySelectorAll<HTMLElement>(
+		"[data-archive-year]",
+	))
+		group.hidden = !group.querySelector("[data-archive-post]:not([hidden])");
+	const summary = document.querySelector("#beta-archive-summary");
+	if (summary && (category || tag || uncategorized))
+		summary.textContent = `筛选结果：${shown} / ${posts.length} 篇文章`;
+	const empty = document.querySelector<HTMLElement>("#beta-archive-empty");
+	if (empty) empty.hidden = shown === 0;
+}
+// Beta-only seamless navigation. The old page remains mounted until both the
+// custom exit animation and the destination's static HTML/styles are ready.
 const transition = document.querySelector<HTMLElement>(".beta-transition");
 const glyphs = transition?.querySelector<HTMLElement>(
 	".beta-transition-glyphs",
@@ -269,98 +342,250 @@ const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const duration = 280;
 const easing = "cubic-bezier(.22,.72,.32,1)";
 type Origin = { x: number; y: number; seed?: number };
+type Scroll = { x: number; y: number };
 const center: Origin = { x: 0.5, y: 0.5 };
 let sweepAnimation: Animation | undefined;
-let leaving = false;
-let destination: string | undefined;
-let cleanupTimer: ReturnType<typeof setTimeout> | undefined;
+let request: AbortController | undefined;
+let renderedUrl = new URL(location.href);
+let scrollTimer: ReturnType<typeof setTimeout> | undefined;
+let transitioning = false;
 function clearSweep() {
 	sweepAnimation?.cancel();
 	sweepAnimation = undefined;
-	clearTimeout(cleanupTimer);
 	delete root.dataset.betaEntry;
 	delete root.dataset.betaSweep;
 	transition?.style.removeProperty("clip-path");
 }
-function incomingOrigin(): Origin {
-	try {
-		const value = sessionStorage.getItem("beta-transition-origin");
-		sessionStorage.removeItem("beta-transition-origin");
-		if (value) {
-			const data = JSON.parse(value);
-			if (
-				data.url === location.href &&
-				Date.now() - data.time < 10000 &&
-				Number.isFinite(data.x) &&
-				Number.isFinite(data.y)
-			)
-				return {
-					x: Math.max(0, Math.min(1, data.x)),
-					y: Math.max(0, Math.min(1, data.y)),
-					seed: Number.isFinite(data.seed) ? data.seed : undefined,
-				};
-		}
-	} catch {
-		/* browser storage disabled */
-	}
-	return center;
-}
-function sweep(enter: boolean, origin = center, done?: () => void) {
-	clearSweep();
+function sweep(
+	enter: boolean,
+	origin = center,
+	reuseField = false,
+): Promise<void> {
+	sweepAnimation?.cancel();
+	sweepAnimation = undefined;
+	delete root.dataset.betaEntry;
 	if (!transition || !glyphs || reduceMotion.matches || document.hidden) {
-		done?.();
-		return;
+		clearSweep();
+		return Promise.resolve();
 	}
-	const x = origin.x * innerWidth;
-	const y = origin.y * innerHeight;
+	const width = innerWidth;
+	const height = innerHeight;
+	const x = origin.x * width;
+	const y = origin.y * height;
 	const radius =
-		Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) + 24;
-	const cols = Math.min(400, Math.ceil(innerWidth / 9) + 2);
-	const rows = Math.min(180, Math.ceil(innerHeight / 16) + 2);
-	const seed = origin.seed ?? Math.floor(Math.random() * 0xffffffff);
-	// Generate once per transition; only the clipping geometry animates.
-	glyphs.textContent = renderBetaField(cols, rows, seed);
+		Math.hypot(Math.max(x, width - x), Math.max(y, height - y)) + 32;
+	const cols = Math.min(400, Math.ceil(width / 9) + 2);
+	const rows = Math.min(180, Math.ceil(height / 16) + 2);
+	if (!reuseField)
+		glyphs.textContent = renderBetaField(
+			cols,
+			rows,
+			origin.seed ?? Math.floor(Math.random() * 0xffffffff),
+		);
 	root.dataset.betaSweep = enter ? "in" : "out";
-	const at = `${origin.x * 100}% ${origin.y * 100}%`;
-	const collapsed = `circle(0px at ${at})`;
-	const expanded = `circle(${radius}px at ${at})`;
 	transition.style.setProperty("--x", `${origin.x * 100}%`);
 	transition.style.setProperty("--y", `${origin.y * 100}%`);
-	const finish = () => {
-		if (enter) clearSweep();
-		else {
-			transition.style.clipPath = expanded;
-			cleanupTimer = setTimeout(clearSweep, 700);
-		}
-		done?.();
-	};
-	// Native WAAPI animates a single layer without layout or DOM writes per frame.
+	const at = `${origin.x * 100}% ${origin.y * 100}%`;
+	const start = enter
+		? betaRevealClip(width, height, x, y, 0)
+		: `circle(0px at ${at})`;
+	const end = enter
+		? betaRevealClip(width, height, x, y, radius)
+		: `circle(${radius}px at ${at})`;
+	transition.style.clipPath = start;
 	if (typeof transition.animate !== "function") {
-		finish();
-		return;
+		if (enter) clearSweep();
+		else transition.style.clipPath = end;
+		return Promise.resolve();
 	}
-	const running = transition.animate(
-		[
-			{ clipPath: enter ? expanded : collapsed },
-			{ clipPath: enter ? collapsed : expanded },
-		],
+	const animation = transition.animate(
+		[{ clipPath: start }, { clipPath: end }],
 		{ duration, easing, fill: "both" },
 	);
-	sweepAnimation = running;
-	void running.finished
+	sweepAnimation = animation;
+	return animation.finished
 		.then(() => {
-			if (sweepAnimation === running) finish();
+			if (sweepAnimation !== animation) return;
+			if (enter) clearSweep();
+			else {
+				transition.style.clipPath = end;
+				animation.cancel();
+				sweepAnimation = undefined;
+			}
 		})
 		.catch(() => {
-			/* interrupted by pagehide/reduced motion */
+			/* interrupted by newer navigation/reduced motion */
 		});
 }
-function navigate() {
-	const url = destination;
-	destination = undefined;
-	if (url) location.assign(url);
+function saveScroll() {
+	if (
+		transitioning ||
+		location.pathname !== renderedUrl.pathname ||
+		location.search !== renderedUrl.search
+	)
+		return;
+	history.replaceState(
+		{ ...history.state, betaScroll: { x: scrollX, y: scrollY } },
+		"",
+	);
 }
-if (root.dataset.betaEntry) sweep(true, incomingOrigin());
+function restoreScroll(url: URL, scroll?: Scroll) {
+	if (scroll) {
+		window.scrollTo({ left: scroll.x, top: scroll.y, behavior: "instant" });
+		return;
+	}
+	if (url.hash) {
+		let id = url.hash.slice(1);
+		try {
+			id = decodeURIComponent(id);
+		} catch {
+			/* malformed anchor */
+		}
+		const target = document.getElementById(id);
+		if (target) {
+			target.scrollIntoView({ behavior: "instant" });
+			return;
+		}
+	}
+	window.scrollTo({ left: 0, top: 0, behavior: "instant" });
+}
+async function navigateBeta(
+	url: URL,
+	origin = center,
+	pop = false,
+	scroll?: Scroll,
+) {
+	if (transitioning && !pop) return;
+	if (!pop) saveScroll();
+	request?.abort();
+	const controller = new AbortController();
+	request = controller;
+	transitioning = true;
+	let prepared: Awaited<ReturnType<typeof prepareBetaPage>> | undefined;
+	let applied = false;
+	const timeout = setTimeout(() => controller.abort(), 12000);
+	try {
+		// Start both at once; a fast page never waits for an avoidable network gap.
+		const fetchPage = prepareBetaPage(url, controller.signal).then(
+			async (result) => {
+				prepared = result;
+				if (controller.signal.aborted) {
+					result.discard();
+					throw new Error("Cancelled");
+				}
+				// Prepare the first editorial image while the old page is still covered.
+				// Never wait more than a short budget for slow image hosts.
+				const critical = [
+					...result.shell.querySelectorAll<HTMLElement>(
+						".beta-detail-art[data-src],.entry .cover-art[data-src]",
+					),
+				].slice(0, 2);
+				if (critical.length) {
+					const prewarm = new AbortController();
+					const abort = () => prewarm.abort();
+					controller.signal.addEventListener("abort", abort, { once: true });
+					let timer: ReturnType<typeof setTimeout> | undefined;
+					await Promise.race([
+						Promise.all(
+							critical.map((art) => loadArt(art, prewarm.signal, true)),
+						),
+						new Promise<void>((resolve) => {
+							timer = setTimeout(() => {
+								prewarm.abort();
+								resolve();
+							}, 350);
+						}),
+					]);
+					clearTimeout(timer);
+					controller.signal.removeEventListener("abort", abort);
+					for (const art of critical) delete art.dataset.loading;
+				}
+				return result;
+			},
+		);
+		const [next] = await Promise.all([fetchPage, sweep(false, origin)]);
+		if (controller.signal.aborted || request !== controller) return;
+		const previous = document.querySelector<HTMLElement>(".shell");
+		if (!previous) throw new Error("Beta shell missing");
+		pageScope?.abort();
+		reuseCharacterArt(previous, next.shell);
+		next.applyHead();
+		applied = true;
+		if (!pop) history.pushState({ betaScroll: { x: 0, y: 0 } }, "", url.href);
+		renderedUrl = new URL(location.href);
+		previous.replaceWith(next.shell);
+		initPage(true);
+		restoreScroll(url, scroll);
+		if (!pop) {
+			const main = document.getElementById("beta-content");
+			if (main) {
+				main.tabIndex = -1;
+				main.focus({ preventScroll: true });
+			}
+		}
+		// Let the new layout paint under the still-complete character field.
+		if (!document.hidden)
+			await new Promise<void>((resolve) => {
+				const fallback = setTimeout(resolve, 100);
+				requestAnimationFrame(() => {
+					clearTimeout(fallback);
+					resolve();
+				});
+			});
+		if (request !== controller) return;
+		await sweep(true, origin, true);
+	} catch {
+		if (request !== controller) return;
+		clearSweep();
+		// Network/unexpected static document: normal browser navigation remains
+		// available instead of trapping the visitor behind the character field.
+		if (pop) location.reload();
+		else location.assign(url.href);
+	} finally {
+		clearTimeout(timeout);
+		if (!applied) prepared?.discard();
+		if (request === controller) {
+			request = undefined;
+			transitioning = false;
+			clearSweep();
+			saveScroll();
+		}
+	}
+}
+history.scrollRestoration = "manual";
+initPage();
+if (root.dataset.betaEntry) void sweep(true);
+window.addEventListener(
+	"scroll",
+	() => {
+		if (transitioning) return;
+		clearTimeout(scrollTimer);
+		scrollTimer = setTimeout(saveScroll, 80);
+	},
+	{ passive: true },
+);
+window.addEventListener("popstate", (event) => {
+	const url = new URL(location.href);
+	if (!url.pathname.startsWith("/beta/")) {
+		location.reload();
+		return;
+	}
+	const scroll = event.state?.betaScroll;
+	if (
+		url.pathname === renderedUrl.pathname &&
+		url.search === renderedUrl.search
+	) {
+		const pending = request;
+		request = undefined;
+		transitioning = false;
+		pending?.abort();
+		clearSweep();
+		restoreScroll(url, scroll);
+		renderedUrl = url;
+		return;
+	}
+	void navigateBeta(url, center, true, scroll);
+});
 document.addEventListener("click", (event) => {
 	if (
 		event.defaultPrevented ||
@@ -368,14 +593,11 @@ document.addEventListener("click", (event) => {
 		event.ctrlKey ||
 		event.metaKey ||
 		event.shiftKey ||
-		event.altKey ||
-		reduceMotion.matches
+		event.altKey
 	)
 		return;
 	const target = event.target;
 	let anchor = target instanceof Element ? target.closest("a[href]") : null;
-	// Text and metadata remain selectable above the stretched title link. A
-	// normal click on them still opens the article unless text was selected.
 	const entry = target instanceof Element ? target.closest(".entry") : null;
 	if (
 		!anchor &&
@@ -401,9 +623,6 @@ document.addEventListener("click", (event) => {
 		return;
 	if (document.hidden) return;
 	event.preventDefault();
-	if (leaving) return;
-	leaving = true;
-	destination = url.href;
 	const rect = anchor.getBoundingClientRect();
 	const origin = {
 		seed: Math.floor(Math.random() * 0xffffffff),
@@ -424,31 +643,25 @@ document.addEventListener("click", (event) => {
 			),
 		),
 	};
-	try {
-		sessionStorage.setItem(
-			"beta-transition-origin",
-			JSON.stringify({ ...origin, url: url.href, time: Date.now() }),
-		);
-	} catch {
-		/* storage disabled */
-	}
-	sweep(false, origin, navigate);
+	void navigateBeta(url, origin);
 });
 document.addEventListener("visibilitychange", () => {
-	if (document.hidden) {
-		clearSweep();
-		if (leaving) navigate();
-	}
+	if (document.hidden) clearSweep();
 });
 reduceMotion.addEventListener("change", () => {
-	if (reduceMotion.matches) {
-		clearSweep();
-		if (leaving) navigate();
-	}
+	if (reduceMotion.matches) clearSweep();
 });
-window.addEventListener("pagehide", clearSweep);
+window.addEventListener("pagehide", () => {
+	saveScroll();
+	const pending = request;
+	request = undefined;
+	pending?.abort();
+	clearSweep();
+});
 window.addEventListener("pageshow", (event) => {
-	leaving = false;
-	destination = undefined;
-	if (event.persisted) sweep(true);
+	if (event.persisted) {
+		request = undefined;
+		transitioning = false;
+		clearSweep();
+	}
 });

@@ -56,29 +56,7 @@ const archiveHref = (key: string, value: string) =>
   ))}
   <p id="beta-archive-empty" hidden>没有匹配的文章。 <a href={url("/beta/archive/")} data-no-swup>[显示全部]</a></p>
 </BetaLayout>
-<script>
-  const params = new URLSearchParams(location.search);
-  const category = params.get("category")?.trim();
-  const tag = params.get("tag")?.trim();
-  const uncategorized = params.get("uncategorized") === "true";
-  let shown = 0;
-  const posts = document.querySelectorAll<HTMLElement>("[data-archive-post]");
-  for (const post of posts) {
-    const matchesCategory = !category || post.dataset.category === category;
-    const matchesUncategorized = !uncategorized || !post.dataset.category;
-    const tags: string[] = JSON.parse(post.dataset.tags || "[]");
-    const matchesTag = !tag || tags.includes(tag);
-    post.hidden = !(matchesCategory && matchesUncategorized && matchesTag);
-    if (!post.hidden) shown++;
-  }
-  for (const group of document.querySelectorAll<HTMLElement>("[data-archive-year]")) {
-    group.hidden = !group.querySelector("[data-archive-post]:not([hidden])");
-  }
-  const summary = document.querySelector("#beta-archive-summary");
-  if (summary && (category || tag || uncategorized)) summary.textContent = `筛选结果：${shown} / ${posts.length} 篇文章`;
-  const empty = document.querySelector<HTMLElement>("#beta-archive-empty");
-  if (empty) empty.hidden = shown !== 0;
-</script>
+
 <style>
   .beta-filter-links {display:flex;flex-wrap:wrap;gap:.4rem .8rem;padding:.35rem 0}
   .beta-archive-year {margin-block:1rem}

@@ -6,6 +6,7 @@ import {
 	renderBubbleRing,
 	renderBetaField,
 	betaFieldPalette,
+	betaRevealClip,
 } from "../src/utils/beta-art.ts";
 
 test("half-blocks preserve independent samples, transparency and theme-adaptive ink", () => {
@@ -42,4 +43,13 @@ test("transition field is seeded, rectangular, and uses only balanced strokes", 
 	assert.equal(first.split("\n").length, 12);
 	assert.ok(first.split("\n").every(row => row.length === 24));
 	assert.ok([...first].every(glyph => glyph === "\n" || betaFieldPalette.includes(glyph)));
+});
+
+test("incoming path is an even-odd expanding hole retaining the same point count", () => {
+	const initial = betaRevealClip(1280,800,380,407,0);
+	const expanded = betaRevealClip(1280,800,380,407,1000);
+	assert.match(initial,/^polygon\(evenodd,/);
+	assert.equal(initial.split(",").length,expanded.split(",").length);
+	assert.ok(initial.includes("380.00px 407.00px"));
+	assert.ok(expanded.includes("1380.00px 407.00px"));
 });
