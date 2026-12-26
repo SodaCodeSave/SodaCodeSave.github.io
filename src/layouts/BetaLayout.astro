@@ -82,6 +82,7 @@ const bootGlyphs = renderBetaField(320, 80, 4731);
   <div class="beta-transition" aria-hidden="true"><pre class="beta-transition-glyphs">{bootGlyphs}</pre></div>
   <a class="beta-skip" href="#beta-content">跳到正文</a>
   <div class="shell">
+    <div class="beta-header-slot">
     <BetaFrame title="Beta 站点" class="top">
       <header class="head">
         <a href="/beta/" class="brand">:: {siteConfig.title}</a>
@@ -95,6 +96,7 @@ const bootGlyphs = renderBetaField(320, 80, 4731);
         </div>
       </header>
     </BetaFrame>
+    </div>
     <div class="breadcrumb"><span>&gt; ~/ {title}</span><span>最近更新 {lastUpdated}</span></div>
     <main class="grid" id="beta-content">
       <aside class="rail" aria-label="站点信息">

@@ -149,44 +149,54 @@ function updateFrame(frame: Element) {
 		}
 	}
 }
-// Sticky position is native; only the character frame's inline margins animate.
+// The sticky slot reserves the full header's space while its frame contracts.
+// A rail that cannot fit in the viewport stays in normal document flow.
 let syncSticky = () => {};
 function initSticky(signal: AbortSignal) {
 	const shell = document.querySelector<HTMLElement>(".shell");
-	const header = shell?.querySelector<HTMLElement>(":scope > .top");
-	if (!shell || !header) return;
-	let height = 0;
-	let width = 0;
-	let footerSpace = 0;
+	const slot = shell?.querySelector<HTMLElement>(":scope > .beta-header-slot");
+	const header = slot?.querySelector<HTMLElement>(":scope > .top");
+	const head = header?.querySelector<HTMLElement>(".head");
+	if (!shell || !slot || !header || !head) return;
+	const rail = shell.querySelector<HTMLElement>(".grid>.rail");
 	const footer = shell.querySelector<HTMLElement>(":scope > .bottom");
 	let frame = 0;
+	let reserved = 0;
+	let height = 0;
 	const sync = () => {
 		frame = 0;
 		if (signal.aborted) return;
-		const viewport = document.documentElement.clientWidth;
-		const headerHeight = header.offsetHeight;
-		if (viewport !== width) {
-			width = viewport;
-			root.style.setProperty("--beta-viewport", `${viewport}px`);
+		const padding =
+			Number.parseFloat(
+				getComputedStyle(slot).getPropertyValue("--beta-normal-padding"),
+			) || 50;
+		const normalHeight = head.offsetHeight + padding;
+		if (normalHeight !== reserved) {
+			reserved = normalHeight;
+			slot.style.setProperty("--beta-header-reserved", `${reserved}px`);
 		}
+		header.classList.toggle(
+			"is-docked",
+			shell.getBoundingClientRect().top <= 0,
+		);
+		const headerHeight = header.offsetHeight;
 		if (headerHeight !== height) {
 			height = headerHeight;
-			root.style.setProperty("--beta-header-height", `${headerHeight}px`);
+			root.style.setProperty("--beta-header-height", `${height}px`);
 		}
-		const reserve = footer
+		const footerSpace = footer
 			? Math.ceil(
 					footer.offsetHeight +
 						Number.parseFloat(getComputedStyle(footer).marginTop) +
 						Number.parseFloat(getComputedStyle(shell).marginBottom),
 				)
 			: 100;
-		if (reserve !== footerSpace) {
-			footerSpace = reserve;
-			root.style.setProperty("--beta-footer-space", `${reserve}px`);
-		}
-		header.classList.toggle(
-			"is-docked",
-			shell.getBoundingClientRect().top <= 0,
+		// At the document bottom, the rail must still fit below the header
+		// without overlapping the footer. Otherwise use ordinary page scrolling.
+		rail?.classList.toggle(
+			"rail-fits",
+			rail.offsetHeight > 0 &&
+				rail.offsetHeight + normalHeight + footerSpace + 12 <= innerHeight,
 		);
 	};
 	const queue = () => {
@@ -198,6 +208,8 @@ function initSticky(signal: AbortSignal) {
 	window.addEventListener("resize", queue, { passive: true, signal });
 	const observer = new ResizeObserver(queue);
 	observer.observe(header);
+	observer.observe(head);
+	if (rail) observer.observe(rail);
 	if (footer) observer.observe(footer);
 	signal.addEventListener(
 		"abort",
