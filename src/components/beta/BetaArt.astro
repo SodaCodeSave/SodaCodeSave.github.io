@@ -45,6 +45,9 @@ if (typeof src !== "string") {
 }
 // Bounds keep the character grid small and predictable on every route.
 const width = Math.max(8, Math.min(112, Math.floor(cols * 2)));
-const height = kind === "avatar" ? Math.round(width / 2) : Math.max(4, Math.min(56, Math.floor(rows * 1.6)));
+const height =
+	kind === "avatar"
+		? Math.round(width / 2)
+		: Math.max(4, Math.min(56, Math.floor(rows * 1.6)));
 ---
 <pre class:list={["ascii-art", kind === "avatar" ? "avatar-art" : kind === "logo" ? "logo-art" : "cover-art", extraClass]} data-src={source || undefined} data-cols={width} data-rows={height} data-kind={kind} style={`--art-rows:${height};--art-cols:${width}`} role="img" aria-label={alt}>{source ? "[载入字符画…]" : "[原图见原站]"}</pre>

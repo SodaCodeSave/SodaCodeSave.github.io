@@ -57,8 +57,7 @@ function sampleColor(
 	const lo = Math.min(r, g, b);
 	if (a < 24) return undefined;
 	if (kind !== "avatar" && lo >= 242 && hi - lo < 16) return undefined;
-	if (kind !== "avatar" && hi - lo < 18 && hi < 180)
-		return "var(--art-ink)";
+	if (kind !== "avatar" && hi - lo < 18 && hi < 180) return "var(--art-ink)";
 	return rgb(r, g, b);
 }
 
@@ -72,9 +71,10 @@ export function betaTextCell(
 ): TextCell {
 	const top = sampleColor(pixels, upper, kind);
 	const bottom = sampleColor(pixels, lower, kind);
-	if (top && bottom) return top === bottom
-		? { char: "█", color: top, background: bottom }
-		: { char: "▀", color: top, background: bottom };
+	if (top && bottom)
+		return top === bottom
+			? { char: "█", color: top, background: bottom }
+			: { char: "▀", color: top, background: bottom };
 	if (top) return { char: "▀", color: top };
 	if (bottom) return { char: "▄", color: bottom };
 	return { char: " " };

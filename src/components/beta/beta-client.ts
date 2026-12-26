@@ -277,7 +277,9 @@ if (pre && motion) {
 // Only unmodified internal route changes get an exit sweep; ordinary links,
 // same-document anchors, browser history, and external links stay native.
 const transition = document.querySelector<HTMLElement>(".beta-transition");
-const glyphs = transition?.querySelector<HTMLElement>(".beta-transition-glyphs");
+const glyphs = transition?.querySelector<HTMLElement>(
+	".beta-transition-glyphs",
+);
 const edge = transition?.querySelector<HTMLElement>(".beta-transition-edge");
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const duration = 210;
@@ -293,7 +295,13 @@ function clearSweep() {
 }
 function sweep(enter: boolean, done?: () => void) {
 	clearSweep();
-	if (!transition || !glyphs || !edge || reduceMotion.matches || document.hidden) {
+	if (
+		!transition ||
+		!glyphs ||
+		!edge ||
+		reduceMotion.matches ||
+		document.hidden
+	) {
 		done?.();
 		return;
 	}
@@ -301,7 +309,9 @@ function sweep(enter: boolean, done?: () => void) {
 	const rows = Math.ceil(innerHeight / 15) + 2;
 	const pattern = "·  ░  ·  ▒  ·  ░  ·  ";
 	glyphs.textContent = Array.from({ length: rows }, (_, y) =>
-		pattern.repeat(Math.ceil((cols + y % 7) / pattern.length) + 1).slice(y % 7, cols + y % 7),
+		pattern
+			.repeat(Math.ceil((cols + (y % 7)) / pattern.length) + 1)
+			.slice(y % 7, cols + (y % 7)),
 	).join("\n");
 	edge.textContent = "═".repeat(cols);
 	root.dataset.betaSweep = enter ? "in" : "out";
@@ -310,7 +320,10 @@ function sweep(enter: boolean, done?: () => void) {
 	const render = (now: number) => {
 		const progress = Math.min(1, (now - start) / duration);
 		const step = Math.floor(progress * rows) / rows;
-		transition.style.setProperty("--sweep", `${(enter ? 1 - step : step) * 100}%`);
+		transition.style.setProperty(
+			"--sweep",
+			`${(enter ? 1 - step : step) * 100}%`,
+		);
 		if (progress < 1) animation = requestAnimationFrame(render);
 		else {
 			if (enter) clearSweep();
@@ -330,15 +343,31 @@ function navigate() {
 }
 if (root.dataset.betaEntry) sweep(true);
 document.addEventListener("click", (event) => {
-	if (event.defaultPrevented || event.button !== 0 || event.ctrlKey ||
-		event.metaKey || event.shiftKey || event.altKey || reduceMotion.matches) return;
+	if (
+		event.defaultPrevented ||
+		event.button !== 0 ||
+		event.ctrlKey ||
+		event.metaKey ||
+		event.shiftKey ||
+		event.altKey ||
+		reduceMotion.matches
+	)
+		return;
 	const target = event.target;
 	const anchor = target instanceof Element ? target.closest("a[href]") : null;
-	if (!(anchor instanceof HTMLAnchorElement) || anchor.hasAttribute("download") ||
-		(anchor.target && anchor.target !== "_self")) return;
+	if (
+		!(anchor instanceof HTMLAnchorElement) ||
+		anchor.hasAttribute("download") ||
+		(anchor.target && anchor.target !== "_self")
+	)
+		return;
 	const url = new URL(anchor.href, location.href);
-	if (url.origin !== location.origin || !url.pathname.startsWith("/beta/") ||
-		(url.pathname === location.pathname && url.search === location.search)) return;
+	if (
+		url.origin !== location.origin ||
+		!url.pathname.startsWith("/beta/") ||
+		(url.pathname === location.pathname && url.search === location.search)
+	)
+		return;
 	if (document.hidden) return;
 	event.preventDefault();
 	if (leaving) return;
