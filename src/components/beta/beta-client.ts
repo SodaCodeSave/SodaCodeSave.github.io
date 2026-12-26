@@ -20,36 +20,31 @@ function renderArt(element: HTMLElement) {
 	const sample = cached.get(element);
 	if (!sample) return;
 	const { cols, rows, kind, pixels } = sample;
-	const light = root.classList.contains("light");
 	const fragment = document.createDocumentFragment();
 	let glyphs = 0;
 	for (let y = 0; y < rows; y++) {
 		let color: string | undefined;
+		let background: string | undefined;
 		let run = "";
 		const flush = () => {
 			if (!run) return;
-			if (color) {
+			if (color || background) {
 				const span = document.createElement("span");
-				span.style.color = color;
+				if (color) span.style.color = color;
+				if (background) span.style.backgroundColor = background;
 				span.textContent = run;
 				fragment.append(span);
 			} else fragment.append(document.createTextNode(run));
 			run = "";
 		};
 		for (let x = 0; x < cols; x++) {
-			const i = (y * cols + x) * 4;
-			const cell = betaTextCell(
-				pixels[i],
-				pixels[i + 1],
-				pixels[i + 2],
-				pixels[i + 3],
-				kind,
-				light,
-			);
+			const upper = (y * 2 * cols + x) * 4;
+			const cell = betaTextCell(pixels, upper, upper + cols * 4, kind);
 			if (cell.char !== " ") glyphs++;
-			if (cell.color !== color) {
+			if (cell.color !== color || cell.background !== background) {
 				flush();
 				color = cell.color;
+				background = cell.background;
 			}
 			run += cell.char;
 		}
@@ -72,8 +67,8 @@ async function loadArt(element: HTMLElement) {
 		const img = new Image();
 		img.src = url.href;
 		await img.decode();
-		const cols = Math.min(64, Math.max(8, Number(element.dataset.cols) || 48));
-		const rows = Math.min(32, Math.max(4, Number(element.dataset.rows) || 18));
+		const cols = Math.min(112, Math.max(8, Number(element.dataset.cols) || 48));
+		const rows = Math.min(56, Math.max(4, Number(element.dataset.rows) || 18));
 		const kind = (element.dataset.kind || "cover") as BetaArtKind;
 		const boundedScale = Math.min(
 			1,
@@ -93,19 +88,19 @@ async function loadArt(element: HTMLElement) {
 		);
 		const canvas = document.createElement("canvas");
 		canvas.width = cols;
-		canvas.height = rows;
+		canvas.height = rows * 2;
 		const ctx = canvas.getContext("2d");
 		if (!ctx) throw new Error("No image sampling context");
 		ctx.imageSmoothingEnabled = true;
 		ctx.imageSmoothingQuality = "high";
 		let dw = cols;
-		let dh = rows;
+		let dh = rows * 2;
 		if (kind !== "avatar") {
 			const aspect = sw / sh;
-			const cellRatio = 0.61;
-			if (aspect > (cols * cellRatio) / rows)
+			const cellRatio = 1;
+			if (aspect > (cols * cellRatio) / (rows * 2))
 				dh = Math.max(1, Math.round((cols * cellRatio) / aspect));
-			else dw = Math.max(1, Math.round((rows * aspect) / cellRatio));
+			else dw = Math.max(1, Math.round((rows * 2 * aspect) / cellRatio));
 		}
 		ctx.drawImage(
 			full,
@@ -114,7 +109,7 @@ async function loadArt(element: HTMLElement) {
 			sw,
 			sh,
 			Math.floor((cols - dw) / 2),
-			Math.floor((rows - dh) / 2),
+			Math.floor((rows * 2 - dh) / 2),
 			dw,
 			dh,
 		);
@@ -122,7 +117,7 @@ async function loadArt(element: HTMLElement) {
 			cols,
 			rows,
 			kind,
-			pixels: ctx.getImageData(0, 0, cols, rows).data,
+			pixels: ctx.getImageData(0, 0, cols, rows * 2).data,
 		});
 		renderArt(element);
 	} catch {
@@ -142,7 +137,6 @@ function setTheme(light: boolean, save = true) {
 			/* storage disabled */
 		}
 	}
-	for (const element of cached.keys()) renderArt(element);
 }
 setTheme(root.classList.contains("light"), false);
 themeButton?.addEventListener("click", () =>
@@ -278,3 +272,95 @@ if (pre && motion) {
 	render();
 	update();
 }
+
+// Character sweep uses actual glyph rows, not a fade or fake loading log.
+// Only unmodified internal route changes get an exit sweep; ordinary links,
+// same-document anchors, browser history, and external links stay native.
+const transition = document.querySelector<HTMLElement>(".beta-transition");
+const glyphs = transition?.querySelector<HTMLElement>(".beta-transition-glyphs");
+const edge = transition?.querySelector<HTMLElement>(".beta-transition-edge");
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+const duration = 210;
+let animation: number | undefined;
+let leaving = false;
+let destination: string | undefined;
+function clearSweep() {
+	if (animation !== undefined) cancelAnimationFrame(animation);
+	animation = undefined;
+	delete root.dataset.betaEntry;
+	delete root.dataset.betaSweep;
+	transition?.style.removeProperty("--sweep");
+}
+function sweep(enter: boolean, done?: () => void) {
+	clearSweep();
+	if (!transition || !glyphs || !edge || reduceMotion.matches || document.hidden) {
+		done?.();
+		return;
+	}
+	const cols = Math.ceil(innerWidth / 9) + 2;
+	const rows = Math.ceil(innerHeight / 15) + 2;
+	const pattern = "·  ░  ·  ▒  ·  ░  ·  ";
+	glyphs.textContent = Array.from({ length: rows }, (_, y) =>
+		pattern.repeat(Math.ceil((cols + y % 7) / pattern.length) + 1).slice(y % 7, cols + y % 7),
+	).join("\n");
+	edge.textContent = "═".repeat(cols);
+	root.dataset.betaSweep = enter ? "in" : "out";
+	transition.style.setProperty("--sweep", enter ? "100%" : "0%");
+	const start = performance.now();
+	const render = (now: number) => {
+		const progress = Math.min(1, (now - start) / duration);
+		const step = Math.floor(progress * rows) / rows;
+		transition.style.setProperty("--sweep", `${(enter ? 1 - step : step) * 100}%`);
+		if (progress < 1) animation = requestAnimationFrame(render);
+		else {
+			if (enter) clearSweep();
+			else {
+				transition.style.setProperty("--sweep", "100%");
+				setTimeout(clearSweep, 700);
+			}
+			done?.();
+		}
+	};
+	animation = requestAnimationFrame(render);
+}
+function navigate() {
+	const url = destination;
+	destination = undefined;
+	if (url) location.assign(url);
+}
+if (root.dataset.betaEntry) sweep(true);
+document.addEventListener("click", (event) => {
+	if (event.defaultPrevented || event.button !== 0 || event.ctrlKey ||
+		event.metaKey || event.shiftKey || event.altKey || reduceMotion.matches) return;
+	const target = event.target;
+	const anchor = target instanceof Element ? target.closest("a[href]") : null;
+	if (!(anchor instanceof HTMLAnchorElement) || anchor.hasAttribute("download") ||
+		(anchor.target && anchor.target !== "_self")) return;
+	const url = new URL(anchor.href, location.href);
+	if (url.origin !== location.origin || !url.pathname.startsWith("/beta/") ||
+		(url.pathname === location.pathname && url.search === location.search)) return;
+	if (document.hidden) return;
+	event.preventDefault();
+	if (leaving) return;
+	leaving = true;
+	destination = url.href;
+	sweep(false, navigate);
+});
+document.addEventListener("visibilitychange", () => {
+	if (document.hidden) {
+		clearSweep();
+		if (leaving) navigate();
+	}
+});
+reduceMotion.addEventListener("change", () => {
+	if (reduceMotion.matches) {
+		clearSweep();
+		if (leaving) navigate();
+	}
+});
+window.addEventListener("pagehide", clearSweep);
+window.addEventListener("pageshow", (event) => {
+	leaving = false;
+	destination = undefined;
+	if (event.persisted) sweep(true);
+});

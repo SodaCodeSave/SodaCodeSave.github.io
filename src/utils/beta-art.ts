@@ -1,13 +1,10 @@
 export type BetaArtKind = "avatar" | "logo" | "cover";
-export type TextCell = { char: string; color?: string };
+export type TextCell = { char: string; color?: string; background?: string };
 
-const shades = " ░▒▓█";
 const clamp = (value: number) => Math.max(0, Math.min(255, value));
-const quantize = (value: number) => clamp(Math.round(clamp(value) / 12) * 12);
-const luminance = (r: number, g: number, b: number) =>
-	0.2126 * r + 0.7152 * g + 0.0722 * b;
-const rgb = (r: number, g: number, b: number, mult: number) =>
-	`rgb(${quantize(r * mult)},${quantize(g * mult)},${quantize(b * mult)})`;
+const quantize = (value: number) => clamp(Math.round(clamp(value) / 4) * 4);
+const rgb = (r: number, g: number, b: number) =>
+	`rgb(${quantize(r)},${quantize(g)},${quantize(b)})`;
 
 /** Find the actual marks in simple white/transparent-backed artwork. */
 export function findBetaArtBounds(
@@ -48,44 +45,39 @@ export function findBetaArtBounds(
 	return [x1, y1, x2 - x1 + 1, y2 - y1 + 1];
 }
 
-/** Map a sampled pixel to terminal glyph and ANSI-like color, never HTML. */
-export function betaTextCell(
-	r: number,
-	g: number,
-	b: number,
-	alpha: number,
+/** Map a source sample to terminal color. Transparent or white logo backgrounds
+ * stay transparent; dark neutral artwork adapts to the site theme. */
+function sampleColor(
+	pixels: Uint8ClampedArray,
+	i: number,
 	kind: BetaArtKind,
-	light: boolean,
-): TextCell {
-	const a = alpha / 255;
+): string | undefined {
+	const [r, g, b, a] = [pixels[i], pixels[i + 1], pixels[i + 2], pixels[i + 3]];
 	const hi = Math.max(r, g, b);
 	const lo = Math.min(r, g, b);
-	const chroma = hi - lo;
-	const lum = luminance(r, g, b);
-	if (kind === "avatar" && a > 0.08) {
-		const mult = light
-			? Math.min(1, 235 / Math.max(1, hi))
-			: hi < 60
-				? 60 / Math.max(1, hi)
-				: 1;
-		return { char: lum < 55 ? "▓" : "█", color: rgb(r, g, b, mult) };
-	}
-	if (a <= 0.08 || (lo >= 239 && chroma <= 14)) return { char: " " };
-	const strength = Math.min(1, Math.max((255 - lum) / 255, chroma / 170) * a);
-	let level = Math.max(1, Math.min(4, Math.round(strength * 4.7)));
-	let color: string;
-	if (chroma < 15) color = "var(--art-ink)";
-	else {
-		const mult = light
-			? Math.min(1, 205 / Math.max(1, hi))
-			: hi < 110
-				? 110 / Math.max(1, hi)
-				: 1;
-		color = rgb(r, g, b, mult);
-		if (strength > 0.32) level = Math.max(3, level);
-		else if (strength > 0.08) level = Math.max(2, level);
-	}
-	return { char: shades[level], color };
+	if (a < 24) return undefined;
+	if (kind !== "avatar" && lo >= 242 && hi - lo < 16) return undefined;
+	if (kind !== "avatar" && hi - lo < 18 && hi < 180)
+		return "var(--art-ink)";
+	return rgb(r, g, b);
+}
+
+/** One Unicode half-block encodes two independent source samples. Foreground
+ * is the upper sample, background the lower sample; no raster is displayed. */
+export function betaTextCell(
+	pixels: Uint8ClampedArray,
+	upper: number,
+	lower: number,
+	kind: BetaArtKind,
+): TextCell {
+	const top = sampleColor(pixels, upper, kind);
+	const bottom = sampleColor(pixels, lower, kind);
+	if (top && bottom) return top === bottom
+		? { char: "█", color: top, background: bottom }
+		: { char: "▀", color: top, background: bottom };
+	if (top) return { char: "▀", color: top };
+	if (bottom) return { char: "▄", color: bottom };
+	return { char: " " };
 }
 
 /** A rotating, depth-buffered ASCII bubble ring with three orbiting bubbles. */

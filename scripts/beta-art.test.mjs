@@ -6,19 +6,13 @@ import {
 	renderBubbleRing,
 } from "../src/utils/beta-art.ts";
 
-test("character art keeps blank background, colored marks and theme-adaptive ink", () => {
-	assert.deepEqual(betaTextCell(255, 255, 255, 255, "cover", false), {
-		char: " ",
-	});
-	assert.deepEqual(betaTextCell(40, 50, 60, 0, "logo", false), { char: " " });
-	assert.equal(
-		betaTextCell(0, 0, 0, 255, "cover", false).color,
-		"var(--art-ink)",
-	);
-	const color = betaTextCell(0, 170, 120, 255, "cover", false);
-	assert.match(color.color, /^rgb\(/);
-	assert.match(color.char, /^[░▒▓█]$/);
-	assert.notEqual(betaTextCell(220, 170, 195, 255, "avatar", false).char, " ");
+test("half-blocks preserve independent samples, transparency and theme-adaptive ink", () => {
+	const sample = (a, b, kind = "cover") => betaTextCell(new Uint8ClampedArray([...a, ...b]), 0, 4, kind);
+	assert.deepEqual(sample([255,255,255,255],[0,0,0,0]), {char:" "});
+	assert.deepEqual(sample([0,0,0,255],[0,0,0,255]), {char:"█", color:"var(--art-ink)", background:"var(--art-ink)"});
+	assert.deepEqual(sample([0,170,120,255],[200,30,10,255]), {char:"▀", color:"rgb(0,172,120)",background:"rgb(200,32,12)"});
+	assert.equal(sample([0,0,0,0],[0,0,0,255]).char, "▄");
+	assert.equal(sample([220,170,195,255],[0,0,0,255], "avatar").char, "▀");
 });
 
 test("crop bounds remove white margin without cropping avatar", () => {

@@ -65,3 +65,25 @@
 @media(max-width:650px){.content:not(.beta-home-content){order:0}}
 /* Long inline API URLs must wrap with prose; preserve whitespace only in code blocks. */
 .beta-prose code:not(pre code){white-space:normal;overflow-wrap:anywhere;word-break:break-word}
+
+/* ANSI half-block cells: a square source pixel is half a monospaced line. */
+.ascii-art{font-family:"DejaVu Sans Mono",monospace;font-weight:400;line-height:1.205;letter-spacing:0;text-rendering:geometricPrecision}
+.avatar-art{font-size:3.6px;line-height:1.205}
+.cover-art{font-size:3.65px;line-height:1.205}
+.logo-art{font-size:3px;line-height:1.205;width:60px}
+@media(max-width:900px){.avatar-art{font-size:3.2px}.cover-art{font-size:2.85px}}
+@media(max-width:650px){.avatar-art{font-size:2.3px}.cover-art{font-size:3.1px}.logo-art{font-size:3px}}
+@media(max-width:350px){.avatar-art{font-size:2.1px}}
+
+/* Character-only viewport sweep. The overlay never captures input or focus.
+   An independent CSS failsafe reveals content even if the module cannot load. */
+.beta-transition{position:fixed;inset:0;z-index:10000;display:none;pointer-events:none;color:var(--line);background:var(--bg);overflow:hidden;clip-path:inset(0 0 calc(100% - var(--sweep,100%)) 0)}
+html[data-beta-entry] .beta-transition,html[data-beta-sweep] .beta-transition{display:block}
+html[data-beta-entry] .beta-transition{animation:beta-entry-failsafe .5s step-end forwards}
+.beta-transition-glyphs,.beta-transition-edge{margin:0;position:absolute;inset:0;white-space:pre;overflow:hidden;user-select:none;font:400 15px/15px "DejaVu Sans Mono",monospace}
+.beta-transition-glyphs{color:var(--line);opacity:.55}
+.beta-transition-edge{top:calc(var(--sweep,100%) - 15px);bottom:auto;height:15px;color:var(--accent)}
+@keyframes beta-entry-failsafe{to{visibility:hidden}}
+@media(prefers-reduced-motion:reduce){.beta-transition{display:none!important}}
+
+.ascii-art span{display:inline-block;vertical-align:top;height:1lh;line-height:inherit}

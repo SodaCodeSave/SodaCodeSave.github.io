@@ -70,8 +70,13 @@ const separator = "· ".repeat(110);
       document.documentElement.classList.toggle("dark",!light);
     } catch { /* default dark, separate from the original site */ }
   </script>
+  <script is:inline>
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
+      document.documentElement.dataset.betaEntry = "true";
+  </script>
 </head>
 <body data-no-swup data-pagefind-ignore>
+  <div class="beta-transition" aria-hidden="true"><pre class="beta-transition-glyphs"></pre><pre class="beta-transition-edge"></pre></div>
   <a class="beta-skip" href="#beta-content">跳到正文</a>
   <div class="shell">
     <BetaFrame title="Beta 站点" class="top">
