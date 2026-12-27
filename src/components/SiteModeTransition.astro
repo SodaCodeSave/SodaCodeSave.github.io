@@ -1,0 +1,267 @@
+---
+/* Shared by the two intentionally independent document layouts. */
+---
+<style is:inline>
+  @view-transition { navigation: auto; }
+  @keyframes site-mode-cover {
+    from { clip-path: circle(0px at var(--mode-x,50%) var(--mode-y,50%)); }
+    to { clip-path: circle(var(--mode-r,150vmax) at var(--mode-x,50%) var(--mode-y,50%)); }
+  }
+  @keyframes site-mode-reveal {
+    from { clip-path: circle(0px at var(--mode-x,50%) var(--mode-y,50%)); }
+    to { clip-path: circle(var(--mode-r,150vmax) at var(--mode-x,50%) var(--mode-y,50%)); }
+  }
+  html[data-site-mode-arrive]::view-transition-group(root) {
+    animation-duration: 510ms;
+    animation-timing-function: cubic-bezier(.22,.75,.22,1);
+  }
+  html[data-site-mode-arrive]::view-transition-old(root) {
+    animation: none; mix-blend-mode: normal;
+  }
+  html[data-site-mode-arrive]::view-transition-new(root) {
+    animation: site-mode-reveal 510ms cubic-bezier(.22,.75,.22,1) both;
+    mix-blend-mode: normal;
+  }
+  html[data-site-mode-arrive] .onload-animation {
+    animation: none !important; opacity: 1 !important; transform: none !important;
+  }
+  html[data-site-mode-arrive] .beta-transition { display:none !important; }
+  .site-mode-reader {
+    position:fixed; z-index:75;
+    inset:auto max(.85rem,env(safe-area-inset-right)) max(1rem,env(safe-area-inset-bottom)) auto;
+    min-height:36px; padding:.45rem .7rem; display:inline-flex; align-items:center;
+    background:var(--card-bg); color:var(--btn-content); border:1px solid var(--line-divider);
+    border-radius:.65rem; font:600 .8rem/1.2 ui-monospace,monospace;
+    box-shadow:0 2px 12px #0001; text-decoration:none;
+  }
+  .site-mode-reader[hidden] {display:none!important}
+  .site-mode-reader:hover,.site-mode-reader:focus-visible {color:var(--primary);outline:1px solid currentColor}
+  .site-mode-field {
+    position:fixed; inset:0; z-index:2147483646; overflow:hidden;
+    color:#ef9abe; background:#18171e;
+    pointer-events:none; isolation:isolate; contain:paint;
+    font:400 13px/15px "JetBrains Mono Variable",ui-monospace,monospace;
+    text-align:left; letter-spacing:0;
+  }
+  .site-mode-field pre {
+    position:absolute; inset:0; width:100%; height:100%; margin:0;
+    font:inherit; line-height:inherit; color:inherit; white-space:pre;
+    opacity:.42; user-select:none;
+    mask-image:radial-gradient(circle at var(--mode-x,50%) var(--mode-y,50%),#000, #0009 55%, #0004);
+  }
+  .site-mode-field::after {
+    content:""; position:absolute; inset:0;
+    background:repeating-linear-gradient(0deg,transparent 0 3px,#f4a3c908 3px 4px);
+  }
+  .site-mode-field .site-mode-status {
+    position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+    width:max-content; max-width:90%; padding:14px 20px;
+    background:#18171e; border:1px solid #ec9cbc;
+    color:#f7d6e5; letter-spacing:.08em; text-align:center;
+  }
+  .site-mode-field .site-mode-status::after {
+    content:""; display:block; margin-top:9px; height:2px;
+    background:linear-gradient(90deg,#ed96bf 0 66%,#ed96bf45 66% 100%);
+  }
+  .site-mode-field[data-phase="cover"] {
+    animation:site-mode-cover 260ms cubic-bezier(.45,0,.22,1) both;
+  }
+  html[data-site-mode-arrive="fallback"]:not([data-mode-field-ready])::before {
+    content:"";position:fixed;inset:0;z-index:2147483645;background:#18171e;pointer-events:none;
+  }
+  html[data-site-mode-arrive="fallback"] .site-mode-field {
+    mask-image:radial-gradient(circle at var(--mode-x,50%) var(--mode-y,50%),transparent var(--mode-hole,0px),#000 calc(var(--mode-hole,0px) + 1px));
+  }
+  @media(prefers-reduced-motion:reduce) {
+    .site-mode-field { display:none!important; }
+    html[data-site-mode-arrive]::view-transition-group(root),
+    html[data-site-mode-arrive]::view-transition-old(root),
+    html[data-site-mode-arrive]::view-transition-new(root) { animation:none!important; }
+  }
+</style>
+<script is:inline>
+(() => {
+  const root = document.documentElement;
+  if (window.__siteModeTransitionReady) return;
+  window.__siteModeTransitionReady = true;
+  const key = "soda-site-mode-switch-v1";
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const native = "onpageswap" in window && "onpagereveal" in window && CSS.supports("view-transition-name: root");
+  const isBeta = p => p.startsWith("/beta/");
+  const paired = p => p === "/" || /^\/(?:about|archive|notes|projects|skills)\/?$/.test(p) || /^\/posts\/.+\/$/.test(p);
+  const normalized = p => p.endsWith("/") ? p : p + "/";
+  const clamp = (n, low, high) => Math.max(low, Math.min(high,n));
+  let outgoing, navigating = false, field, restoreDone = false;
+  let incoming, interrupted = false, initialAnimationCleared = false;
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(key) || "null");
+    if (saved && saved.target === location.pathname + location.search + location.hash && Date.now() - saved.at < 20000 && Date.now() >= saved.at) incoming = saved;
+    if (saved) sessionStorage.removeItem(key);
+  } catch {}
+  function setOrigin(state) {
+    const x = clamp(Number(state.x)||0,0,1), y=clamp(Number(state.y)||0,0,1);
+    root.style.setProperty("--mode-x",x*100+"%");
+    root.style.setProperty("--mode-y",y*100+"%");
+    root.style.setProperty("--mode-r",Math.ceil(Math.hypot(Math.max(x,1-x)*innerWidth,Math.max(y,1-y)*innerHeight))+16+"px");
+  }
+  function getTarget() {
+    const here = new URL(location.href);
+    const beta = isBeta(here.pathname);
+    const original = beta ? here.pathname.slice(5) || "/" : here.pathname;
+    const hasMatch = paired(normalized(original));
+    const path = hasMatch ? (beta ? normalized(original) : "/beta"+normalized(original)) : beta ? "/" : "/beta/";
+    return { url: new URL(path+(hasMatch?here.search+here.hash:""),here), paired:hasMatch };
+  }
+  function updateReader() {
+    const reader=document.querySelector(".site-mode-reader");
+    if(reader) reader.hidden=!(scrollY>180 && document.querySelector("article[data-reading-article]"));
+  }
+  function updateLinks() {
+    const {url} = getTarget();
+    document.querySelectorAll("a[data-site-mode-switch]").forEach(a=>a.href=url.href);
+    updateReader();
+  }
+  function sections() {
+    return [...document.querySelectorAll(".markdown-content :is(h2,h3,h4)[id], .beta-article :is(h2,h3,h4)[id]")].filter(e=>e.getClientRects().length);
+  }
+  function scrollState() {
+    const max = Math.max(1,document.documentElement.scrollHeight-innerHeight);
+    const top = scrollY, ref = Math.min(110,innerHeight*.2);
+    const hs = sections();
+    for (let i=hs.length-1;i>=0;i--) {
+      const start=hs[i].getBoundingClientRect().top, end=hs[i+1]?.getBoundingClientRect().top ?? document.querySelector(".markdown-content,.beta-article")?.getBoundingClientRect().bottom ?? start+innerHeight;
+      if(start<=ref && end>start) return {top,ratio:clamp(top/max,0,1),heading:hs[i].id,fraction:clamp((ref-start)/(end-start),0,1)};
+    }
+    return {top,ratio:clamp(top/max,0,1)};
+  }
+  function restore(force = false) {
+    if (!incoming || interrupted || (restoreDone && !force)) return;
+    restoreDone=true;
+    if (!incoming.paired) return;
+    const data=incoming.scroll;
+    // A location already at the top stays at the top, even with a different header.
+    if (!data || data.top < 10) {
+      if (location.hash) { try { const target=document.getElementById(decodeURIComponent(location.hash.slice(1))); if(target) { target.scrollIntoView({behavior:"instant"}); return; } } catch {} }
+      window.scrollTo({top:0,behavior:"instant"}); return;
+    }
+    const hs=sections();
+    const i=data.heading ? hs.findIndex(e=>e.id===data.heading) : -1;
+    let y=(data.ratio||0)*Math.max(0,document.documentElement.scrollHeight-innerHeight);
+    if (i>=0) {
+      const start=hs[i].getBoundingClientRect().top+scrollY;
+      const end=(hs[i+1]?.getBoundingClientRect().top ?? document.querySelector(".markdown-content,.beta-article")?.getBoundingClientRect().bottom ?? start-scrollY+innerHeight)+scrollY;
+      y=start+Math.max(0,end-start)*(data.fraction||0)-Math.min(110,innerHeight*.2);
+    }
+    // Honor hash links when no usable reading location was captured.
+    if (!data.heading && location.hash) {
+      try { const target=document.getElementById(decodeURIComponent(location.hash.slice(1))); if(target) { target.scrollIntoView({behavior:"instant"}); return; } } catch {}
+    }
+    window.scrollTo({top:Math.max(0,y),behavior:"instant"});
+  }
+  function createField(state,cover) {
+    const overlay=document.createElement("div");
+    overlay.className="site-mode-field"; overlay.setAttribute("aria-hidden","true");
+    if(cover) overlay.dataset.phase="cover";
+    const pre=document.createElement("pre"), status=document.createElement("span");
+    const chars="01+:-=·";
+    const cols=Math.min(260,Math.ceil(innerWidth/7)+2), rows=Math.min(180,Math.ceil(innerHeight/15)+2);
+    let random=(state.seed>>>0)||12345, text="";
+    for(let y=0;y<rows;y++){
+      for(let x=0;x<cols;x++){ random=(Math.imul(random,1664525)+1013904223)>>>0; text+=chars[(random>>>16)%chars.length]; }
+      text+="\n";
+    }
+    pre.textContent=text;
+    status.className="site-mode-status";
+    status.textContent=isBeta(new URL(state.target,location.origin).pathname) ? "[ SWITCHING TO BETA ]" : "[ RETURNING TO ORIGINAL ]";
+    overlay.append(pre,status); document.body.append(overlay); return overlay;
+  }
+  function clear() {
+    field?.remove(); field=undefined;
+    if(incoming && !initialAnimationCleared){
+      initialAnimationCleared=true;
+      document.querySelectorAll(".onload-animation").forEach(el=>el.classList.remove("onload-animation"));
+    }
+    delete root.dataset.siteModeArrive;
+    delete root.dataset.modeFieldReady;
+    root.style.removeProperty("--mode-hole");
+    navigating=false;
+  }
+  function revealFallback() {
+    if(!incoming||reduced.matches) { restore(); clear(); return; }
+    root.dataset.siteModeArrive="fallback";
+    if(!field) field=createField(incoming,false);
+    root.dataset.modeFieldReady="true";
+    restore();
+    const radius=parseFloat(root.style.getPropertyValue("--mode-r"))||Math.hypot(innerWidth,innerHeight)*2;
+    const start=performance.now();
+    const draw=(now)=>{
+      const progress=clamp((now-start)/460,0,1);
+      root.style.setProperty("--mode-hole",(radius*(1-Math.pow(1-progress,3)))+"px");
+      if(progress<1) requestAnimationFrame(draw); else {restore(true); clear();}
+    };
+    requestAnimationFrame(draw);
+    setTimeout(clear,900);
+  }
+  if(incoming) {
+    setOrigin(incoming);
+    root.dataset.siteModeArrive=native?"native":"fallback";
+    if(reduced.matches) root.dataset.siteModeArrive="reduced";
+    for(const type of ["wheel","touchstart","pointerdown","keydown"]) window.addEventListener(type,()=>{interrupted=true;},{once:true,passive:true,capture:true});
+  }
+  // Keep the original theme initialization and the Beta renderer independent.
+  // Cross-document view transitions preserve the old rendered screen until the
+  // new document is ready; the incoming hole then expands from the switch.
+  window.addEventListener("pageswap",e=>{
+    if(!outgoing || reduced.matches) e.viewTransition?.skipTransition();
+  });
+  window.addEventListener("pagereveal",e=>{
+    if(!incoming || reduced.matches) {
+      e.viewTransition?.skipTransition();
+      if (incoming) { restore(); clear(); }
+      return;
+    }
+    if(!e.viewTransition){ revealFallback(); return; }
+    restore();
+    e.viewTransition.finished.catch(()=>{}).finally(()=>{ restore(true); clear(); });
+  });
+  function ready(){
+    updateLinks();
+    if(incoming){
+      if(!native) revealFallback();
+      else if(reduced.matches) {restore(); clear();}
+      else setTimeout(()=>{ if(root.dataset.siteModeArrive && !restoreDone) revealFallback(); },1000);
+    }
+  }
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",ready,{once:true}); else ready();
+  document.addEventListener("swup:page:view",updateLinks);
+  document.addEventListener("site:page:view",updateLinks);
+  window.addEventListener("hashchange",updateLinks);
+  window.addEventListener("scroll",updateReader,{passive:true});
+  window.addEventListener("pageshow",e=>{ if(e.persisted){clear();outgoing=undefined;updateLinks();} });
+  document.addEventListener("click",event=>{
+    const a=event.target instanceof Element ? event.target.closest("a[data-site-mode-switch]") : null;
+    if(!a || event.button!==0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || (a.target && a.target!=="_self")) return;
+    const {url,paired}=getTarget();
+    if(isBeta(url.pathname)===isBeta(location.pathname)) return;
+    event.preventDefault();
+    if(navigating) return;
+    navigating=true;
+    const rect=a.getBoundingClientRect();
+    outgoing={
+      target:url.pathname+url.search+url.hash, paired, at:Date.now(), seed:Math.random()*0xffffffff,
+      x:clamp((event.detail ? event.clientX : rect.left+rect.width/2)/innerWidth,0,1),
+      y:clamp((event.detail ? event.clientY : rect.top+rect.height/2)/innerHeight,0,1),
+      scroll:scrollState(),
+    };
+    try{sessionStorage.setItem(key,JSON.stringify(outgoing));}catch{}
+    if(reduced.matches || document.hidden){location.assign(url.href);return;}
+    setOrigin(outgoing);
+    field=createField(outgoing,true);
+    // Prewarm the same-origin HTML while the glyph field grows, never execute it.
+    const preload=document.createElement("link"); preload.rel="prefetch"; preload.href=url.href; document.head.append(preload);
+    setTimeout(()=>location.assign(url.href),270);
+    // If navigation is cancelled, do not leave a permanent overlay.
+    setTimeout(()=>{ if(navigating && document.visibilityState==="visible"){clear();outgoing=undefined;} },10000);
+  },{capture:true});
+})();
+</script>

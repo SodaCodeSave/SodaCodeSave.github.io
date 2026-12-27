@@ -1,0 +1,35 @@
+---
+interface Props {
+	installUrl: string;
+	beta?: boolean;
+}
+const { installUrl, beta = false } = Astro.props;
+const command = `npx skills add ${installUrl}`;
+---
+
+<div class:list={["skill-cli", beta && "skill-cli-beta"]} data-skill-install>
+	<div class="skill-cli-heading">
+		<strong>Skills CLI 安装</strong>
+		<button type="button" data-skill-copy>复制命令</button>
+	</div>
+	<code data-skill-command>{command}</code>
+	<p class="skill-cli-hint">在终端中运行，按提示选择 Codex 安装。</p>
+	<p class="skill-cli-status" role="status" aria-live="polite" data-skill-status></p>
+</div>
+
+<style>
+	.skill-cli { min-width: 0; margin-top: 1rem; padding: .7rem .85rem; border: 1px solid var(--line-divider); background: var(--page-bg); border-radius: .6rem; color: var(--btn-content); }
+	.skill-cli-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .35rem .7rem; margin-bottom: .45rem; font-size: .85rem; }
+	.skill-cli button { flex: none; min-height: 2.1rem; padding: .3rem .65rem; border-radius: .4rem; font-size: .78rem; font-weight: 600; background: var(--btn-regular-bg); color: var(--btn-content); cursor: pointer; }
+	.skill-cli button:hover { background: var(--btn-regular-bg-hover); }
+	.skill-cli button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+	.skill-cli button:disabled { cursor: wait; }
+	.skill-cli code { display: block; font-size: .76rem; line-height: 1.65; color: var(--btn-content); overflow-wrap: anywhere; user-select: text; }
+	.skill-cli-hint, .skill-cli-status { margin: .35rem 0 0; font-size: .72rem; line-height: 1.5; overflow-wrap: anywhere; }
+	.skill-cli-status:empty { margin: 0; }
+	.skill-cli-beta { border-color: var(--line); color: var(--accent); background: transparent; border-radius: 0; padding: .55rem .7rem; }
+	.skill-cli-beta button { color: var(--accent); background: transparent; border-radius: 0; text-decoration: underline; }
+	.skill-cli-beta button:hover { background: transparent; }
+	.skill-cli-beta code { color: var(--ink); }
+	.skill-cli-beta .skill-cli-hint, .skill-cli-beta .skill-cli-status { color: var(--muted); }
+</style>

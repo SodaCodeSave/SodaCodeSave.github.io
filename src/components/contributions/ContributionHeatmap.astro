@@ -13,13 +13,13 @@ import { Icon } from "astro-icon/components";
                 GitHub <Icon name="fa6-solid:arrow-up-right-from-square" class="text-xs" aria-hidden="true" />
             </a>
         </div>
-        <p class="text-xs text-50 mb-3" data-heat-status role="status">正在读取 GitHub 公开贡献数据…</p>
+        <p class="heat-status text-xs text-50 mb-3" data-heat-status role="status">正在读取 GitHub 公开贡献数据…</p>
         <div data-heat-result hidden>
             <div class="heat-summary flex flex-wrap items-baseline gap-x-4 gap-y-1 mb-3">
                 <p class="text-90 font-semibold"><span data-heat-total class="text-2xl tabular-nums"></span> <span class="text-sm font-normal">次贡献</span></p>
                 <p class="text-sm text-75"><span data-heat-active class="font-medium tabular-nums"></span> 个活跃日</p>
             </div>
-            <div class="heat-scroll" data-heat-scroll>
+            <div class="heat-scroll" data-heat-scroll tabindex="0" aria-label="可横向滚动查看全年贡献">
                 <div class="heat-calendar" data-heat-calendar aria-label="按日期显示的近一年 GitHub 贡献">
                     <div aria-hidden="true"></div>
                     <div data-heat-months class="heat-months" aria-hidden="true"></div>
@@ -34,7 +34,7 @@ import { Icon } from "astro-icon/components";
         </div>
         <div data-heat-fallback hidden class="text-sm text-75 py-3">暂时无法读取公开贡献数据，<a href="https://github.com/SodaCodeSave#contribution-graph" target="_blank" rel="noopener noreferrer" class="text-[var(--btn-content)] underline">查看 GitHub 原始贡献图</a>。</div>
         <noscript><p class="text-sm text-75">启用 JavaScript 后即可查看实时贡献。也可以 <a href="https://github.com/SodaCodeSave#contribution-graph">在 GitHub 查看</a>。</p></noscript>
-        <p class="text-[0.6875rem] leading-relaxed text-50 mt-3">来自 <a href="https://github.com/grubersjoe/github-contributions-api" target="_blank" rel="noopener noreferrer" class="hover:underline">GitHub Contributions API</a> 的公开贡献日历，打开页面自动读取，上游数据约每小时更新。</p>
+        <p class="heat-source text-[0.6875rem] leading-relaxed text-50 mt-3">来自 <a href="https://github.com/grubersjoe/github-contributions-api" target="_blank" rel="noopener noreferrer" class="hover:underline">GitHub Contributions API</a> 的公开贡献日历，自动刷新（上游约每小时更新），离线时显示上次成功读取的数据。</p>
     </section>
 </github-contributions>
 
@@ -56,7 +56,40 @@ import { Icon } from "astro-icon/components";
 .contribution-card .level-3 { background:color-mix(in srgb,var(--heat-pink) 74%,var(--heat-base)); }
 .contribution-card .level-4 { background:var(--heat-pink); }
 .contribution-card .heat-legend { display:inline-flex; align-items:center; gap:4px; white-space:nowrap; }
-@media(max-width:440px) { .contribution-card { --heat-cell:10px; --heat-gap:3px; } }
+@media(max-width:639px) {
+    .contribution-card {
+        --heat-cell:9px;
+        --heat-gap:2px;
+        padding: 1rem 1.125rem;
+    }
+    .contribution-card .heat-status,
+    .contribution-card .heat-summary {
+        margin-bottom: 0.5rem;
+    }
+    .contribution-card .heat-summary {
+        gap: 0.125rem 0.75rem;
+    }
+    .contribution-card .heat-summary [data-heat-total] {
+        font-size: 1.25rem;
+        line-height: 1.5rem;
+    }
+    .contribution-card .heat-calendar {
+        grid-template-rows: 12px auto;
+        gap: 3px 4px;
+    }
+    .contribution-card .heat-months {
+        line-height: 12px;
+        font-size: 9px;
+    }
+    .contribution-card .heat-weekdays {
+        font-size: 9px;
+    }
+    .contribution-card .heat-bottom,
+    .contribution-card .heat-source {
+        margin-top: 0.5rem;
+    }
+    .contribution-card .heat-legend { gap: 3px; }
+}
 </style>
 <script>
     import "./contribution-heatmap";

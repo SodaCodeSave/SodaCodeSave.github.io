@@ -6,6 +6,7 @@ import "../styles/ui-polish.css";
 
 import ConfigCarrier from "@components/ConfigCarrier.astro";
 import ReadingProgress from "@components/ReadingProgress.astro";
+import SiteModeTransition from "@components/SiteModeTransition.astro";
 import {
 	canonicalUrl,
 	defaultSocialImage,
@@ -182,6 +183,7 @@ const bannerOffset =
 		}}></style>  <!-- defines global css variables. This will be applied to <html> <body> and some other elements idk why -->
 
 
+		<SiteModeTransition />
 		<slot name="head"></slot>
 
 		<link rel="alternate" type="application/rss+xml" title={profileConfig.name} href={`${Astro.site}rss.xml`}/>
@@ -193,6 +195,7 @@ const bannerOffset =
 		<ConfigCarrier></ConfigCarrier>
 		<slot />
 		<ReadingProgress />
+		<a class="site-mode-reader" href="/beta/" data-site-mode-switch data-no-swup hidden aria-label="在 Beta 站点继续阅读">Beta ↗</a>
 
 		<!-- increase the page height during page transition to prevent the scrolling animation from jumping -->
 		<div id="page-height-extend" class="hidden h-[300vh]"></div>
@@ -248,6 +251,7 @@ function loadToolboxWidgets() {
 loadToolboxWidgets();
 import "../components/article-comments";
 import "../components/adaptive-cover";
+import "../components/skill-copy";
 import {
 	OverlayScrollbars,
 	// ScrollbarsHidingPlugin,

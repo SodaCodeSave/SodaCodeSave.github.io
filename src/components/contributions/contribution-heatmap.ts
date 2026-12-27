@@ -47,24 +47,43 @@ function dates(value: unknown): Day[] {
 	return result;
 }
 function readCache(): Snapshot | undefined {
-	if (memory && Date.now() - memory.fetchedAt < ttl) return memory;
-	try {
-		const data = JSON.parse(sessionStorage.getItem(cacheKey) || "null");
-		if (
-			typeof data?.fetchedAt !== "number" ||
-			data.fetchedAt > Date.now() ||
-			Date.now() - data.fetchedAt >= ttl
-		)
-			return;
-		memory = { fetchedAt: data.fetchedAt, days: dates(data.days) };
-		return memory;
-	} catch {
-		return;
+	if (memory) return memory;
+	// Retain the last successful read beyond a tab/session lifetime.
+	// Read the old session cache too, so an existing installation can migrate.
+	for (const storageName of ["localStorage", "sessionStorage"] as const) {
+		try {
+			const data = JSON.parse(window[storageName].getItem(cacheKey) || "null");
+			if (
+				typeof data?.fetchedAt !== "number" ||
+				!Number.isFinite(data.fetchedAt) ||
+				data.fetchedAt <= 0 ||
+				data.fetchedAt > Date.now()
+			)
+				continue;
+			const candidate: Snapshot = {
+				fetchedAt: data.fetchedAt,
+				days: dates(data.days),
+			};
+			if (!memory || candidate.fetchedAt > memory.fetchedAt) memory = candidate;
+		} catch {
+			/* Storage disabled or invalid cache: continue without it. */
+		}
 	}
+	if (memory) {
+		try {
+			localStorage.setItem(cacheKey, JSON.stringify(memory));
+		} catch {
+			/* No storage permission. */
+		}
+	}
+	return memory;
+}
+function isFresh(snapshot: Snapshot) {
+	return Date.now() - snapshot.fetchedAt < ttl;
 }
 function readContributions(): Promise<Snapshot> {
 	const cached = readCache();
-	if (cached) return Promise.resolve(cached);
+	if (cached && isFresh(cached)) return Promise.resolve(cached);
 	if (pending) return pending;
 	pending = (async () => {
 		const res = await fetch(endpoint, {
@@ -79,7 +98,7 @@ function readContributions(): Promise<Snapshot> {
 		const result = { days: list, fetchedAt: Date.now() };
 		memory = result;
 		try {
-			sessionStorage.setItem(cacheKey, JSON.stringify(result));
+			localStorage.setItem(cacheKey, JSON.stringify(result));
 		} catch {
 			/* No storage permission. */
 		}
@@ -185,18 +204,21 @@ class ContributionCalendar extends HTMLElement {
 		if (this.#busy || !this.isConnected) return;
 		this.#busy = true;
 		try {
+			const cached = readCache();
+			if (cached && !isFresh(cached)) {
+				this.#show(cached);
+				this.#status(cached, "正在刷新，显示上次成功读取的数据");
+			}
 			const result = await readContributions();
 			if (!this.isConnected) return;
-			if (this.#shown === result) return;
-			this.#shown = result;
-			this.#render(result);
+			this.#show(result);
+			this.#status(result, "最近成功读取");
 		} catch {
 			if (!this.isConnected) return;
-			if (this.#shown) {
-				this.#text(
-					"[data-heat-status]",
-					"暂时无法刷新，显示本次访问上次成功读取的数据",
-				);
+			const fallback = this.#shown ?? readCache();
+			if (fallback) {
+				this.#show(fallback);
+				this.#status(fallback, "暂时无法刷新，显示上次成功读取的数据");
 			} else {
 				this.#text("[data-heat-status]", "公开贡献数据暂不可用");
 				this.#hidden("[data-heat-result]", true);
@@ -205,6 +227,26 @@ class ContributionCalendar extends HTMLElement {
 		} finally {
 			this.#busy = false;
 		}
+	}
+	#show(snapshot: Snapshot) {
+		if (this.#shown === snapshot) return;
+		this.#shown = snapshot;
+		this.#render(snapshot);
+	}
+	#status(snapshot: Snapshot, label: string) {
+		const fetched = new Intl.DateTimeFormat("zh-CN", {
+			year: "numeric",
+			month: "2-digit",
+			day: "2-digit",
+			hour: "2-digit",
+			minute: "2-digit",
+			timeZone: "Asia/Shanghai",
+			hourCycle: "h23",
+		}).format(snapshot.fetchedAt);
+		this.#text(
+			"[data-heat-status]",
+			`${snapshot.days[0].date} 至 ${snapshot.days[snapshot.days.length - 1].date} · ${label} ${fetched}`,
+		);
 	}
 	#render(snapshot: Snapshot) {
 		const grid = this.querySelector<HTMLElement>("[data-heat-grid]");
@@ -274,18 +316,6 @@ class ContributionCalendar extends HTMLElement {
 			new Intl.NumberFormat("zh-CN").format(total),
 		);
 		this.#text("[data-heat-active]", String(active));
-		const fetched = new Intl.DateTimeFormat("zh-CN", {
-			month: "2-digit",
-			day: "2-digit",
-			hour: "2-digit",
-			minute: "2-digit",
-			timeZone: "Asia/Shanghai",
-			hourCycle: "h23",
-		}).format(snapshot.fetchedAt);
-		this.#text(
-			"[data-heat-status]",
-			`近一年 · ${days[0].date} 至 ${days[days.length - 1].date} · 最近读取 ${fetched}`,
-		);
 		this.#hidden("[data-heat-fallback]", true);
 		this.#hidden("[data-heat-result]", false);
 		const latest = this.#buttons.at(-1);

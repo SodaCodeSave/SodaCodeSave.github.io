@@ -1,0 +1,39 @@
+---
+import { url } from "@utils/url-utils";
+---
+<button type="button" data-beta-search-trigger class="beta-search-trigger" aria-haspopup="dialog" aria-controls="beta-search-dialog" aria-keyshortcuts="Control+k Meta+k">[搜索<span class="beta-search-key"> Ctrl+K</span>]</button>
+<dialog id="beta-search-dialog" data-beta-search-dialog data-index={url("/beta/search-index.json")} aria-labelledby="beta-search-title">
+	<div class="beta-search-head">
+		<h2 id="beta-search-title">:: 全站搜索</h2>
+		<button type="button" data-beta-search-close aria-label="关闭搜索">[关闭 ×]</button>
+	</div>
+	<label class="beta-search-input"><span aria-hidden="true">&gt;_</span><input data-beta-search-input type="search" aria-label="搜索文章、项目、工具和 Skills" placeholder="文章、项目、工具、Skills..." autocomplete="off" spellcheck="false" /></label>
+	<p data-beta-search-status class="beta-search-status" aria-live="polite">输入关键词查找全站内容</p>
+	<ul data-beta-search-results class="beta-search-results" aria-label="搜索结果"></ul>
+	<div class="beta-search-footer"><span>↑ ↓ 选择　Enter 打开</span><span>Esc 关闭</span></div>
+</dialog>
+<script>
+	import "./beta-search";
+</script>
+<style is:global>
+	.beta-root .beta-search-trigger { white-space:nowrap; min-height:32px; color:var(--accent); }
+	.beta-root .beta-search-key { color:var(--muted); font-size:.85em; }
+	.beta-root #beta-search-dialog { position:fixed; inset:0; margin:min(13vh,90px) auto auto; width:min(600px,calc(100% - 24px)); max-width:none; max-height:calc(100dvh - 24px); border:1px dashed var(--line); border-radius:0; padding:14px 16px; color:var(--ink); background:var(--bg); overflow:auto; box-shadow:0 12px 40px #0003; }
+	.beta-root #beta-search-dialog::backdrop { background:#0007; }
+	.beta-root .beta-search-head,.beta-root .beta-search-footer { display:flex; align-items:center; justify-content:space-between; gap:6px; }
+	.beta-root .beta-search-head h2 { font-size:16px; margin:0; color:var(--ink); }
+	.beta-root .beta-search-head button { min-height:32px; }
+	.beta-root .beta-search-input { display:flex; align-items:center; gap:9px; border:1px solid var(--line); margin:10px 0 6px; padding:0 10px; color:var(--accent); }
+	.beta-root .beta-search-input:focus-within { border-color:var(--accent); }
+	.beta-root .beta-search-input input { min-width:0; width:100%; font:inherit; font-size:16px; padding:12px 0; border:0; outline:0; background:transparent; color:var(--ink); }
+	.beta-root .beta-search-status { color:var(--muted); font-size:12px; margin:8px 0; }
+	.beta-root .beta-search-results { list-style:none; padding:0; margin:0; max-height: min(49vh,460px); overflow:auto; overscroll-behavior:contain; }
+	.beta-root .beta-search-result { display:block; padding:10px 9px; border:1px dashed transparent; text-decoration:none; color:var(--ink); min-width:0; white-space:normal; }
+	.beta-root .beta-search-result[aria-current="true"],.beta-root .beta-search-result:hover,.beta-root .beta-search-result:focus-visible { border-color:var(--accent); outline:none; color:var(--accent); }
+	.beta-root .beta-search-result-title { display:block; font-size:14px; font-weight:600; overflow-wrap:anywhere; }
+	.beta-root .beta-search-result-kind { color:var(--accent); font-size:12px; margin-right:8px; }
+	.beta-root .beta-search-result-desc { display:block; color:var(--muted); font-size:12px; line-height:1.6; margin-top:4px; overflow-wrap:anywhere; }
+	.beta-root .beta-search-footer { border-top:1px dashed var(--line); padding-top:9px; margin-top:8px; font-size:11px; color:var(--muted); }
+	@media(max-width:900px) { .beta-root .beta-search-key { display:none; } }
+	@media(max-width:650px) { .beta-root #beta-search-dialog { margin:10px auto auto; padding:12px; max-height:calc(100dvh - 20px); } .beta-root .beta-search-trigger { min-height:35px; } .beta-root .beta-search-results { max-height:46dvh; } }
+</style>

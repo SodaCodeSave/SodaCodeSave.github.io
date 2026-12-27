@@ -587,6 +587,7 @@ async function navigateBeta(
 		renderedUrl = new URL(location.href);
 		previous.replaceWith(next.shell);
 		initPage(true);
+		document.dispatchEvent(new Event("site:page:view"));
 		restoreScroll(url, scroll);
 		syncSticky();
 		if (!pop) {

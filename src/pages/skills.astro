@@ -1,4 +1,5 @@
 ---
+import SkillInstallCommand from "@components/SkillInstallCommand.astro";
 import MainGridLayout from "@layouts/MainGridLayout.astro";
 import { url } from "@utils/url-utils";
 import { Icon } from "astro-icon/components";
@@ -40,6 +41,7 @@ import { skills } from "@/data/skills";
 				<ul class="skill-features text-sm text-75">
 					{skill.features.map((feature) => <li>{feature}</li>)}
 				</ul>
+				<SkillInstallCommand installUrl={skill.installUrl} />
 				<div class="skill-actions mt-5">
 					<a class="skill-primary" href={url(skill.archive)} download data-no-swup>
 						<Icon name="material-symbols:download-rounded" aria-hidden="true" /> 下载完整 Skill · ZIP
@@ -52,7 +54,7 @@ import { skills } from "@/data/skills";
 					</a>
 				</div>
 				<details class="skill-install mt-5">
-					<summary class="font-bold text-90">安装与使用</summary>
+					<summary class="font-bold text-90">手动安装与使用</summary>
 					<ol class="text-sm text-75 leading-relaxed mt-3 list-decimal pl-5 space-y-2">
 						<li>下载 ZIP，解压得到 <code>folder11-icons</code> 文件夹。</li>
 						<li>放到 <code>~/.codex/skills/</code>（或自行指定的 <code>CODEX_HOME/skills/</code>）中。</li>

@@ -215,3 +215,28 @@
 	:where(html:not(.beta-root)) #navbar > .card-base > a:first-child {padding-inline:.45rem;}
 	:where(html:not(.beta-root)) #post-container .article-title {font-size:1.45rem;}
 }
+
+/* Compact mobile feed: preserve the complete cover, but put the title first. */
+@media (max-width: 767px) {
+  :where(html:not(.beta-root)) .post-feed .post-feed-has-cover {
+    --mobile-cover-width: clamp(88px, 30%, 138px);
+  }
+  :where(html:not(.beta-root)) .post-feed .post-feed-has-cover .post-feed-title {
+    padding-inline-end: calc(var(--mobile-cover-width) + .7rem);
+    min-height: 4.25rem;
+    font-size:1.27rem;
+    line-height:1.42;
+  }
+  :where(html:not(.beta-root)) .post-feed .post-feed-has-cover .post-feed-title svg { display:none; }
+  :where(html:not(.beta-root)) .post-feed .post-feed-has-cover .post-card-cover {
+    position:absolute; top:1rem; right:1rem; margin:0;
+    width:var(--mobile-cover-width); height:4.25rem; aspect-ratio:auto;
+  }
+  :where(html:not(.beta-root)) .post-feed .post-feed-has-cover .post-card-cover img,
+  :where(html:not(.beta-root)) .post-feed .post-feed-has-cover .post-card-cover canvas {
+    object-fit:contain !important;
+  }
+  :where(html:not(.beta-root)) .post-feed .post-feed-description {
+    display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden;
+  }
+}

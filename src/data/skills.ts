@@ -8,6 +8,8 @@ export const skills = [
 		tags: ["Codex", "SVG", "Folder11"],
 		skill: "/downloads/skills/folder11-icons/SKILL.md",
 		archive: "/downloads/skills/folder11-icons.zip",
+		installUrl:
+			"https://github.com/SodaCodeSave/SodaCodeSave.github.io/tree/main/public/downloads/skills/folder11-icons",
 		source: "/downloads/skills/folder11-icons/scripts/generate.mjs",
 		upstream: "https://github.com/icon11-community/Folder11",
 		preview: ["demo", "demo-1", "demo-2"].map(

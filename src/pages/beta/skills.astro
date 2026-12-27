@@ -1,5 +1,6 @@
 ---
 import BetaFrame from "@components/beta/BetaFrame.astro";
+import SkillInstallCommand from "@components/SkillInstallCommand.astro";
 import BetaLayout from "@layouts/BetaLayout.astro";
 import { skills } from "@/data/skills";
 ---
@@ -22,12 +23,13 @@ import { skills } from "@/data/skills";
 					))}
 				</div>
 				<ul class="skill-list">{skill.features.map((feature) => <li>· {feature}</li>)}</ul>
+				<SkillInstallCommand installUrl={skill.installUrl} beta />
 				<div class="skill-links">
 					<a href={skill.archive} download data-no-swup>[下载 ZIP ↓]</a>
 					<a href={skill.skill} data-no-swup>[SKILL.md ↗]</a>
 					<a href={skill.upstream} data-no-swup>[Folder11 ↗]</a>
 				</div>
-				<p class="skill-meta">安装：解压至 ~/.codex/skills/，在 Codex 中调用 <code>$folder11-icons</code>。脚本需要 Node.js 18+。</p>
+				<p class="skill-meta">手动安装：解压至 ~/.codex/skills/，在 Codex 中调用 <code>$folder11-icons</code>。脚本需要 Node.js 18+。</p>
 				<p class="skill-meta">公开包仅包含无品牌示例；实际品牌标志需遵守相应条款。</p>
 			</BetaFrame>
 		</section>

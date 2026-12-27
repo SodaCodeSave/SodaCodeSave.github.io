@@ -42,4 +42,47 @@ import { url } from "../../utils/url-utils";
     background-color: var(--btn-plain-bg-hover);
     border-color: var(--primary);
 }
+@media (max-width: 639px) {
+    .home-intro {
+        padding: 1.125rem;
+    }
+    .home-description {
+        margin-bottom: 1rem;
+    }
+    .featured-heading {
+        margin-bottom: 0.5rem;
+    }
+    .featured-grid {
+        display: flex;
+        gap: 0.5rem;
+        overflow-x: auto;
+        overscroll-behavior-inline: contain;
+        scroll-snap-type: x proximity;
+        scrollbar-width: thin;
+        padding: 2px 2px 5px;
+    }
+    .featured-item {
+        flex: 0 0 min(10rem, 72%);
+        scroll-snap-align: start;
+        padding: 0.55rem;
+        gap: 0.5rem;
+    }
+    .featured-icon {
+        width: 2rem;
+        height: 2rem;
+    }
+    .featured-item > span:nth-child(2) > span:first-child {
+        font-size: 0.875rem;
+    }
+    .featured-item > span:nth-child(2) > span:last-child {
+        margin-top: 0.125rem;
+        font-size: 0.6875rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .featured-item > :global(svg:last-child) {
+        display: none;
+    }
+}
 </style>
