@@ -1,0 +1,13 @@
+{
+  "icons": [
+    {
+      "name": "demo",
+      "label": "Example mark",
+      "logo": "logos/demo.svg",
+      "mode": "tonal",
+      "source": "Original demonstration mark, no third-party brand",
+      "tones": { "#7557C7": 1, "#A79BE9": 0.65 },
+      "brand": { "back": "#6748B4", "front": ["#A38AE7", "#8061CB"], "top": ["#B9A6F0", "#9D84E4"], "rim": "#7153BA" }
+    }
+  ]
+}

@@ -19,7 +19,7 @@ const separator = "· ".repeat(100);
 
 <BetaLayout title="我的项目" originalPath="/projects/" description="苏打自己开发或长期共同维护的公开应用、在线工具和插件。">
   <h1>我的项目</h1>
-  <p>想做什么就折腾什么！这里收录了我自己开发或长期共同维护的公开应用、在线工具和插件。</p>
+  <p>想做什么就折腾什么！这里收录了我自己开发或长期共同维护的公开应用、在线工具和插件。 <a href="/beta/skills/">[我的 Skills →]</a></p>
   <p class="meta">公开项目 {projects.length}　开发 / 更新中 {activeCount}　<a href="https://github.com/SodaCodeSave?tab=repositories" data-no-swup>[全部 GitHub 仓库 ↗]</a></p>
   <nav class="section-list beta-jump" aria-label="项目分类">
     {groups.map(group => <a href={"#" + group.id} data-no-swup>[{group.title} {group.items.length}]</a>)}

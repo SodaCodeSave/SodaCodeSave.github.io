@@ -1,0 +1,48 @@
+---
+import BetaFrame from "@components/beta/BetaFrame.astro";
+import BetaLayout from "@layouts/BetaLayout.astro";
+import { skills } from "@/data/skills";
+---
+
+<BetaLayout title="我的 Skills" originalPath="/skills/" description="自己在 Codex 中使用的规则、工作流与配套脚本。">
+	<h1>我的 Skills</h1>
+	<p class="meta">把反复做的事整理成可直接调用的 Codex 工作流。</p>
+	{skills.map((skill) => (
+		<section id={skill.id}>
+			<BetaFrame title={skill.name}>
+				<p class="skill-meta">:: {skill.id}　│　更新 {skill.updated}</p>
+				<p>{skill.description}</p>
+				<p class="skill-meta">{skill.tags.map((tag) => "#" + tag).join("　")}</p>
+				<div class="skill-previews" aria-label="同一无品牌示例标志的三种初始变体">
+					{skill.preview.map((src, i) => (
+						<figure>
+							<img src={src} alt={["原色文件夹", "品牌色文件夹", "Windows 黄色文件夹"][i]} width="100" height="100" class="skill-preview-art" />
+							<figcaption>{["原色", "品牌色", "Windows 黄"][i]}</figcaption>
+						</figure>
+					))}
+				</div>
+				<ul class="skill-list">{skill.features.map((feature) => <li>· {feature}</li>)}</ul>
+				<div class="skill-links">
+					<a href={skill.archive} download data-no-swup>[下载 ZIP ↓]</a>
+					<a href={skill.skill} data-no-swup>[SKILL.md ↗]</a>
+					<a href={skill.upstream} data-no-swup>[Folder11 ↗]</a>
+				</div>
+				<p class="skill-meta">安装：解压至 ~/.codex/skills/，在 Codex 中调用 <code>$folder11-icons</code>。脚本需要 Node.js 18+。</p>
+				<p class="skill-meta">公开包仅包含无品牌示例；实际品牌标志需遵守相应条款。</p>
+			</BetaFrame>
+		</section>
+	))}
+</BetaLayout>
+
+<style>
+	h1 { font-size: 1.35rem; margin: 0 0 .3rem; }
+	section { margin-top: .7rem; }
+	section p { font-size: .82rem; line-height: 1.6; margin: .35rem 0; }
+	section .skill-meta { color: var(--muted); font-size: .72rem; overflow-wrap: anywhere; }
+	.skill-previews { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .25rem; margin: .7rem 0; }
+	.skill-previews figure { display: grid; justify-items: center; min-width: 0; }
+	.skill-preview-art { width: min(100%,100px); height: auto; aspect-ratio: 1; }
+	.skill-previews figcaption { font-size: .66rem; color: var(--muted); text-align: center; }
+	.skill-list { list-style: none; padding: 0; margin: .7rem 0; display: grid; gap: .35rem; font-size: .75rem; line-height: 1.5; }
+	.skill-links { display: flex; flex-wrap: wrap; gap: .35rem .8rem; margin: .7rem 0; font-size: .8rem; }
+</style>

@@ -1,0 +1,88 @@
+---
+import { Icon } from "astro-icon/components";
+import { skills } from "@/data/skills";
+import MainGridLayout from "@layouts/MainGridLayout.astro";
+import { url } from "@utils/url-utils";
+---
+
+<MainGridLayout seoTitle="Skills - 苏打苏打水" description="分享自己在 Codex 中实际使用的工作流、规则和配套脚本。">
+	<div data-pagefind-body>
+		<header class="card-base p-5 md:p-6 mb-4">
+			<p class="text-xs font-medium text-[var(--btn-content)] flex items-center gap-1.5 mb-2">
+				<Icon name="material-symbols:extension-outline-rounded" aria-hidden="true" /> SodaCodeSave / Skills
+			</p>
+			<h1 data-pagefind-meta="title" class="text-3xl font-bold text-90 mb-2">我的 Skills</h1>
+			<p class="text-75 leading-relaxed text-sm md:text-base">把我平时让 Codex 反复做的事，整理成可以直接使用的规则和脚本。</p>
+		</header>
+		{skills.map((skill) => (
+			<article id={skill.id} class="card-base skill-card p-5 md:p-6 mb-4">
+				<div class="skill-heading">
+					<div class="skill-symbol"><Icon name="material-symbols:folder-special-outline-rounded" aria-hidden="true" /></div>
+					<div class="min-w-0">
+						<h2 class="text-2xl font-bold text-90">{skill.name}</h2>
+						<p class="text-xs text-50 mt-1"><code>{skill.id}</code> · 更新于 <time datetime={skill.updated}>{skill.updated}</time></p>
+					</div>
+				</div>
+				<p class="text-75 leading-relaxed mt-4 text-sm md:text-base">{skill.description}</p>
+				<div class="skill-tags" aria-label="标签">
+					{skill.tags.map((tag) => <span>#{tag}</span>)}
+				</div>
+				<div class="skill-preview" aria-label="生成器示例：同一虚构几何标志的三个初始变体">
+					{skill.preview.map((src, index) => (
+						<figure>
+							<img src={url(src)} width="112" height="112" alt={["原色文件夹", "品牌色文件夹", "Windows 黄色文件夹"][index]} />
+							<figcaption>{["原色", "品牌色", "Windows 黄"][index]}</figcaption>
+						</figure>
+					))}
+				</div>
+				<p class="text-xs text-50 mt-1.5">自绘几何标志，仅用于展示生成器的初始效果。</p>
+				<h3 class="text-base font-bold text-90 mt-5 mb-2">适合做什么</h3>
+				<ul class="skill-features text-sm text-75">
+					{skill.features.map((feature) => <li>{feature}</li>)}
+				</ul>
+				<div class="skill-actions mt-5">
+					<a class="skill-primary" href={url(skill.archive)} download data-no-swup>
+						<Icon name="material-symbols:download-rounded" aria-hidden="true" /> 下载完整 Skill · ZIP
+					</a>
+					<a class="skill-secondary" href={url(skill.skill)} data-no-swup>
+						<Icon name="material-symbols:description-outline-rounded" aria-hidden="true" /> 查看 SKILL.md
+					</a>
+					<a class="skill-secondary" href={skill.upstream} target="_blank" rel="noopener noreferrer" data-no-swup>
+						<Icon name="fa6-brands:github" aria-hidden="true" /> Folder11
+					</a>
+				</div>
+				<details class="skill-install mt-5">
+					<summary class="font-bold text-90">安装与使用</summary>
+					<ol class="text-sm text-75 leading-relaxed mt-3 list-decimal pl-5 space-y-2">
+						<li>下载 ZIP，解压得到 <code>folder11-icons</code> 文件夹。</li>
+						<li>放到 <code>~/.codex/skills/</code>（或自行指定的 <code>CODEX_HOME/skills/</code>）中。</li>
+						<li>新建 Codex 对话，通过 <code>$folder11-icons</code> 调用；生成器需要 Node.js 18+。</li>
+					</ol>
+					<p class="text-xs text-50 mt-3 leading-relaxed">公开包使用无品牌示例，不附带第三方商标素材；生成或发布品牌图标时请遵守上游项目规范和相应品牌条款。</p>
+				</details>
+			</article>
+		))}
+	</div>
+</MainGridLayout>
+
+<style>
+	.skill-card { scroll-margin-top: 5rem; }
+	.skill-heading { display: flex; align-items: center; gap: .8rem; }
+	.skill-symbol { width: 3.2rem; height: 3.2rem; flex: none; display: grid; place-items: center; border-radius: .8rem; background: var(--btn-regular-bg); color: var(--btn-content); font-size: 1.7rem; }
+	.skill-tags { display: flex; flex-wrap: wrap; gap: .35rem .65rem; margin-top: .75rem; font-size: .77rem; color: var(--btn-content); }
+	.skill-preview { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); align-items: center; gap: .35rem; background: var(--page-bg); border-radius: .75rem; margin-top: 1rem; padding: .5rem; }
+	.skill-preview figure { min-width: 0; display: grid; justify-items: center; }
+	.skill-preview img { width: min(100%,112px); height: auto; aspect-ratio: 1; }
+	.skill-preview figcaption { font-size: .72rem; color: var(--btn-content); text-align: center; }
+	.skill-features { display: grid; gap: .45rem; padding-left: 1.15rem; list-style: disc; line-height: 1.6; }
+	.skill-actions { display: flex; flex-wrap: wrap; gap: .55rem; }
+	.skill-primary, .skill-secondary { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; font-size: .84rem; min-height: 2.65rem; padding: .55rem .78rem; border-radius: .6rem; font-weight: 600; }
+	.skill-primary { background: var(--btn-regular-bg); color: var(--btn-content); }
+	.skill-primary:hover { background: var(--btn-regular-bg-hover); }
+	.skill-secondary { color: var(--btn-content); background: var(--page-bg); }
+	.skill-secondary:hover { background: var(--btn-plain-bg-hover); }
+	.skill-install { border-top: 1px solid var(--line-divider); padding-top: .85rem; }
+	.skill-install summary { font-size: .9rem; cursor: pointer; }
+	code { overflow-wrap: anywhere; }
+	@media(max-width: 480px) { .skill-primary { flex: 1 0 100%; } .skill-secondary { flex: 1 1 auto; } }
+</style>

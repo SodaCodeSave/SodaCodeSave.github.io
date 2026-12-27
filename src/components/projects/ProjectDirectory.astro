@@ -1,5 +1,6 @@
 ---
 import { Icon } from "astro-icon/components";
+import { url } from "@utils/url-utils";
 import { projectGroups, projects } from "../../data/projects";
 import ProjectCard from "./ProjectCard.astro";
 
@@ -61,6 +62,7 @@ const filters = [
         <h1 data-pagefind-meta="title" class="text-3xl font-bold text-90 leading-tight mb-2">我的项目</h1>
         <p class="text-75 leading-relaxed text-sm md:text-base mb-4">
             想做什么就折腾什么！这里收录了我自己开发或长期共同维护的公开应用、在线工具和插件。
+            <a href={url("/skills/")} class="text-[var(--btn-content)] font-medium underline">我的 Skills →</a>
         </p>
         <dl class="project-stats" aria-label="项目统计">
             {stats.map((item) => (
