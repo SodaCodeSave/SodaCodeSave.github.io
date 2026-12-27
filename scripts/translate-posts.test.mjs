@@ -274,3 +274,26 @@ test("valid segmented fragments survive a failed request and resume only missing
   const translated=readPost(await translateSegmented(raw,"a.md",{...args,request:second,partialCacheFile}));
   assert.deepEqual(requested,[firstMissing]);assert.equal(translated.metadata.title,"Test title");validateBody(post.body,translated.body);
 });
+
+test("protected single fallback repairs numeric drift without altering the value",async()=>{
+  const {protectFragmentNumbers,parseFragmentArray}=await import("./translate-posts.mjs");
+  const mask=protectFragmentNumbers("每天 100 万 Token");
+  assert.equal(mask.input,"每天 SODANUM0ZZ Token");
+  assert.equal(mask.restore("SODANUM0ZZ tokens per day"),"1000000 tokens per day");
+  assert.throws(()=>mask.restore("SODANUM1ZZ tokens per day"));
+  assert.deepEqual(parseFragmentArray('"A translation"',1),["A translation"]);
+  assert.deepEqual(parseFragmentArray('{"translation":"A translation"}',1),["A translation"]);
+  assert.throws(()=>parseFragmentArray('"Only one"',2));
+  const original="---\ntitle: 测试标题\npublished: 2026-12-25\ndraft: false\nlang: zh_CN\n---\n\n每天 100 万 Token。\n";
+  const calls=[];
+  const request=async(_url,opts)=>{
+    const input=JSON.parse(JSON.parse(opts.body).messages[1].content);
+    calls.push(input);
+    const output=Array.isArray(input)?input.map(s=>s.includes("100 万")?"100 million tokens per day.":"Test title"):input.replace("每天 ","").replace(" Token。"," tokens per day.");
+    return new Response(JSON.stringify({model:"gpt-6-luna",choices:[{finish_reason:"stop",message:{content:JSON.stringify(output)}}]}));
+  };
+  const result=readPost(await translateSegmented(original,"a.md",{...args,request}));
+  assert.match(result.body,/1000000 tokens per day/);
+  assert.doesNotMatch(result.body,/SODANUM|100 million/);
+  assert.equal(calls.length,2);
+});

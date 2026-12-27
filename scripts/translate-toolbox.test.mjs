@@ -56,3 +56,9 @@ test("a bad item no longer discards valid translations; retry only missing text"
     assert.deepEqual(validateBatch(["全部"],["全部"],"zh-tw"),["全部"]);
   } finally {await rm(dir,{recursive:true,force:true});}
 });
+
+test("single UI label can be returned as a JSON string without losing prior results",async()=>{
+  const {translateBatch}=await import("./translate-toolbox.mjs");
+  const result=await translateBatch(["复制结果"],{locale:"ja",endpoint:"https://example.test/v1/chat/completions",model:"test",key:"fixture",request:async()=>new Response(JSON.stringify({choices:[{finish_reason:"stop",message:{content:JSON.stringify("結果をコピー")}}]}))});
+  assert.deepEqual(result,["結果をコピー"]);
+});
