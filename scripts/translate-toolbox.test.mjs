@@ -25,7 +25,7 @@ test("incremental cache does not translate unchanged strings, only new labels",a
     const request=async (_url,opts)=>{
       calls++;
       const input=JSON.parse(JSON.parse(opts.body).messages[1].content);
-      return {ok:true,json:async()=>({choices:[{finish_reason:"stop",message:{content:JSON.stringify(input.map(s=>"Translated "+s))}}]})};
+      return {ok:true,json:async()=>({choices:[{finish_reason:"stop",message:{content:JSON.stringify(input.map(s=>({"名称":"Name","说明":"Description","新说明":"New description","失败":"Failure"}[s] || "Translated label")))}}]})};
     };
     const opts={locale:"en",endpoint:"https://example.test/v1/chat/completions",model:"test-model",key:"fixture",cacheDir:dir,request};
     assert.equal((await generateLocale(["名称","说明"],opts)).generated,2);
@@ -35,5 +35,24 @@ test("incremental cache does not translate unchanged strings, only new labels",a
     assert.equal(calls,2);
     assert.equal((await generateLocale(["名称","新说明","失败"],{...opts,request:async()=>({ok:false})})).failed,1);
     assert.equal((await generateLocale(["名称","新说明"],{...opts,key:null})).cacheHits,2);
+  } finally {await rm(dir,{recursive:true,force:true});}
+});
+
+test("a bad item no longer discards valid translations; retry only missing text",async () => {
+  const dir=await mkdtemp(path.join(os.tmpdir(),"toolbox-partial-"));
+  try {
+    const calls=[];
+    const request=async (_url,opts)=>{
+      const input=JSON.parse(JSON.parse(opts.body).messages[1].content);
+      calls.push(input);
+      const output=input.map(s=>s==="名称"?"Name":s==="说明" && calls.length===1?"说明":"Description");
+      return {ok:true,json:async()=>({choices:[{finish_reason:"stop",message:{content:JSON.stringify(output)}}]})};
+    };
+    const result=await generateLocale(["名称","说明"],{locale:"en",endpoint:"https://example.test/v1/chat/completions",model:"test",key:"fixture",cacheDir:dir,request});
+    assert.equal(result.generated,2);
+    assert.equal(result.failed,0);
+    assert.deepEqual(calls,[["名称","说明"],["说明"]]);
+    assert.throws(()=>validateBatch(["复制结果"],["复制结果"],"zh-tw"));
+    assert.deepEqual(validateBatch(["全部"],["全部"],"zh-tw"),["全部"]);
   } finally {await rm(dir,{recursive:true,force:true});}
 });

@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { eligible, readPost, renderTranslation, run, translate, validateBody } from "./translate-posts.mjs";
+import { eligible, readPost, renderTranslation, run, translate, validateBody, segmentMarkdown, translateSegmented } from "./translate-posts.mjs";
 
 const raw = [
   "---", "title: 测试标题", "published: 2026-12-25", "description: 测试说明",
@@ -202,5 +202,30 @@ test("Japanese equivalent CJK counter conversion preserves Arabic versions, date
   assert.doesNotThrow(()=>renderTranslation(source,"a.md",result,{locale:"ja"}));
   for(const [from,to] of [["3つ","4つ"],["3 個","4 個"],["2026-12-26","2026-12-27"],["2.6.0","2.7.0"],["価格 123","価格 124"],["3つ","3 ドル"]]){
     assert.throws(()=>renderTranslation(source,"a.md",{...result,body:body.replace(from,to)},{locale:"ja"}),/Numeric values changed/);
+  }
+});
+
+test("segmented fallback reconstructs every immutable Markdown element and metadata", async () => {
+  const source=readPost(raw);
+  const segment=segmentMarkdown(source.body);
+  assert.equal(segment.restore(segment.fragments),source.body);
+  const request=async (_url,options)=>{
+     const input=JSON.parse(JSON.parse(options.body).messages[1].content);
+     assert.ok(Array.isArray(input));
+     assert.ok(!input.some(s=>s.includes("npm test") || s.includes("SODA_TRANSLATION_")));
+     return new Response(JSON.stringify({model:"gpt-6-luna",choices:[{finish_reason:"stop",message:{content:JSON.stringify(input.map(english))}}]}));
+  };
+  const translated=readPost(await translateSegmented(raw,"a.md",{...args,request}));
+  assert.equal(translated.metadata.title,"Test title");
+  assert.match(translated.body,/\| Count \| 123 \|/);
+  validateBody(source.body,translated.body);
+});
+test("both actual dense Chinese posts round-trip with preserved syntax",async()=>{
+  for(const file of ["AI/WorkBuddy-T3Code.md","AI/Various-Free-AIs.md"]){
+    const raw=await readFile(new URL("../src/content/posts/"+file,import.meta.url),"utf8");
+    const source=readPost(raw).body;
+    const segments=segmentMarkdown(source);
+    assert.ok(segments.fragments.length>30);
+    assert.equal(segments.restore(segments.fragments),source);
   }
 });
