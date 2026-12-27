@@ -11,6 +11,12 @@
     from { clip-path: circle(0px at var(--mode-x,50%) var(--mode-y,50%)); }
     to { clip-path: circle(var(--mode-r,150vmax) at var(--mode-x,50%) var(--mode-y,50%)); }
   }
+  @keyframes site-mode-pixel-hold { from { opacity:1 } to { opacity:1 } }
+  html[data-site-mode-arrive][data-site-mode-pixels]::view-transition-group(root) { animation-duration:650ms; }
+  html[data-site-mode-arrive][data-site-mode-pixels]::view-transition-new(root) {
+    animation:site-mode-pixel-hold 650ms linear both;
+    clip-path:var(--mode-pixel-clip, path("M0 0H0V0Z"));
+  }
   html[data-site-mode-arrive]::view-transition-group(root) {
     animation-duration: 510ms;
     animation-timing-function: cubic-bezier(.22,.75,.22,1);
@@ -66,11 +72,17 @@
   .site-mode-field[data-phase="cover"] {
     animation:site-mode-cover 260ms cubic-bezier(.45,0,.22,1) both;
   }
+  html[data-site-mode-pixels] .site-mode-field[data-phase="cover"] {
+    animation:none; clip-path:var(--mode-pixel-clip,path("M0 0H0V0Z"));
+  }
   html[data-site-mode-arrive="fallback"]:not([data-mode-field-ready])::before {
     content:"";position:fixed;inset:0;z-index:2147483645;background:#18171e;pointer-events:none;
   }
   html[data-site-mode-arrive="fallback"] .site-mode-field {
     mask-image:radial-gradient(circle at var(--mode-x,50%) var(--mode-y,50%),transparent var(--mode-hole,0px),#000 calc(var(--mode-hole,0px) + 1px));
+  }
+  html[data-site-mode-arrive="fallback"][data-site-mode-pixels] .site-mode-field {
+    mask-image:none; clip-path:var(--mode-pixel-clip,inset(0));
   }
   @media(prefers-reduced-motion:reduce) {
     .site-mode-field { display:none!important; }
@@ -87,11 +99,12 @@
   const key = "soda-site-mode-switch-v1";
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const native = "onpageswap" in window && "onpagereveal" in window && CSS.supports("view-transition-name: root");
+  const pixelSupported=CSS.supports("clip-path",'path("M0 0H1V1H0Z")');
   const isBeta = p => p.startsWith("/beta/");
   const paired = p => p === "/" || /^\/(?:about|archive|notes|projects|skills)\/?$/.test(p) || /^\/posts\/.+\/$/.test(p);
   const normalized = p => p.endsWith("/") ? p : p + "/";
   const clamp = (n, low, high) => Math.max(low, Math.min(high,n));
-  let outgoing, navigating = false, field, restoreDone = false;
+  let outgoing, navigating = false, field, restoreDone = false, pixelFrame=0, fallbackRunning=false, fallbackTimer;
   let incoming, interrupted = false, initialAnimationCleared = false;
   try {
     const saved = JSON.parse(sessionStorage.getItem(key) || "null");
@@ -103,6 +116,67 @@
     root.style.setProperty("--mode-x",x*100+"%");
     root.style.setProperty("--mode-y",y*100+"%");
     root.style.setProperty("--mode-r",Math.ceil(Math.hypot(Math.max(x,1-x)*innerWidth,Math.max(y,1-y)*innerHeight))+16+"px");
+  }
+  // A radial front travels over real, discrete rectangular character cells.
+  // Each cell has a stable seeded delay; only cells near the front scatter.
+  // Row runs keep the clip to one compositor mask instead of thousands of DOM nodes.
+  function pixelGrid(state) {
+    const width=innerWidth, height=innerHeight;
+    const cellX=width<600?10:14, cellY=width<600?13:16;
+    const cols=Math.ceil(width/cellX), rows=Math.ceil(height/cellY);
+    const distances=new Float32Array(cols*rows);
+    const x=clamp(Number(state.x)||0,0,1)*width;
+    const y=clamp(Number(state.y)||0,0,1)*height;
+    const jitter=cellX*3.8;
+    let random=(state.seed>>>0)||12345;
+    let max=1;
+    for(let row=0;row<rows;row++){
+      for(let col=0;col<cols;col++){
+        random=(Math.imul(random,1664525)+1013904223)>>>0;
+        const distance=Math.hypot((col+.5)*cellX-x,(row+.5)*cellY-y);
+        const threshold=Math.max(1,distance + ((random>>>8)/0x1000000-.5)*jitter*2);
+        distances[row*cols+col]=threshold;
+        max=Math.max(max,threshold);
+      }
+    }
+    return {width,height,cellX,cellY,cols,rows,distances,max};
+  }
+  function pixelClip(grid,progress,invert=false) {
+    if(progress<=0) return invert?"inset(0)":'path("M0 0H0V0Z")';
+    if(progress>=1) return invert?'path("M0 0H0V0Z")':"inset(0)";
+    const threshold=grid.max*progress;
+    const segments=[];
+    for(let row=0;row<grid.rows;row++){
+      const top=row*grid.cellY, bottom=Math.min(grid.height,top+grid.cellY);
+      let start=-1;
+      for(let col=0;col<=grid.cols;col++){
+        const active=col<grid.cols && ((grid.distances[row*grid.cols+col]<=threshold)!==invert);
+        if(active && start<0) start=col;
+        if(!active && start>=0){
+          const left=start*grid.cellX,right=Math.min(grid.width,col*grid.cellX);
+          segments.push("M"+left+" "+top+"H"+right+"V"+bottom+"H"+left+"Z");
+          start=-1;
+        }
+      }
+    }
+    return segments.length?'path("'+segments.join(" ")+'")':'path("M0 0H0V0Z")';
+  }
+  function animatePixels(state,duration,invert,finish) {
+    cancelAnimationFrame(pixelFrame);
+    const grid=pixelGrid(state);
+    root.dataset.siteModePixels="true";
+    root.style.setProperty("--mode-pixel-clip",pixelClip(grid,0,invert));
+    let start;
+    const frame=now=>{
+      if(start===undefined) start=now;
+      const linear=clamp((now-start)/duration,0,1);
+      // Ease in very briefly, then roll smoothly out at the character boundary.
+      const progress=1-Math.pow(1-linear,2.3);
+      root.style.setProperty("--mode-pixel-clip",pixelClip(grid,progress,invert));
+      if(linear<1 && !reduced.matches) pixelFrame=requestAnimationFrame(frame);
+      else {pixelFrame=0;root.style.setProperty("--mode-pixel-clip",pixelClip(grid,1,invert));finish?.();}
+    };
+    pixelFrame=requestAnimationFrame(frame);
   }
   function getTarget() {
     const here = new URL(location.href);
@@ -176,6 +250,10 @@
     overlay.append(pre,status); document.body.append(overlay); return overlay;
   }
   function clear() {
+    cancelAnimationFrame(pixelFrame); pixelFrame=0;
+    clearTimeout(fallbackTimer); fallbackRunning=false;
+    delete root.dataset.siteModePixels;
+    root.style.removeProperty("--mode-pixel-clip");
     field?.remove(); field=undefined;
     if(incoming && !initialAnimationCleared){
       initialAnimationCleared=true;
@@ -188,10 +266,16 @@
   }
   function revealFallback() {
     if(!incoming||reduced.matches) { restore(); clear(); return; }
+    if(fallbackRunning) return;
+    fallbackRunning=true;
     root.dataset.siteModeArrive="fallback";
     if(!field) field=createField(incoming,false);
     root.dataset.modeFieldReady="true";
     restore();
+    if(pixelSupported){
+      animatePixels(incoming,530,true,()=>{restore(true);clear();});
+      fallbackTimer=setTimeout(clear,1000); return;
+    }
     const radius=parseFloat(root.style.getPropertyValue("--mode-r"))||Math.hypot(innerWidth,innerHeight)*2;
     const start=performance.now();
     const draw=(now)=>{
@@ -200,17 +284,18 @@
       if(progress<1) requestAnimationFrame(draw); else {restore(true); clear();}
     };
     requestAnimationFrame(draw);
-    setTimeout(clear,900);
+    fallbackTimer=setTimeout(clear,900);
   }
   if(incoming) {
     setOrigin(incoming);
     root.dataset.siteModeArrive=native?"native":"fallback";
+    if(pixelSupported && !reduced.matches){root.dataset.siteModePixels="true";root.style.setProperty("--mode-pixel-clip",native?'path("M0 0H0V0Z")':"inset(0)");}
     if(reduced.matches) root.dataset.siteModeArrive="reduced";
     for(const type of ["wheel","touchstart","pointerdown","keydown"]) window.addEventListener(type,()=>{interrupted=true;},{once:true,passive:true,capture:true});
   }
   // Keep the original theme initialization and the Beta renderer independent.
   // Cross-document view transitions preserve the old rendered screen until the
-  // new document is ready; the incoming hole then expands from the switch.
+  // new document is ready; then reveal it in seeded character-grid cells.
   window.addEventListener("pageswap",e=>{
     if(!outgoing || reduced.matches) e.viewTransition?.skipTransition();
   });
@@ -222,6 +307,9 @@
     }
     if(!e.viewTransition){ revealFallback(); return; }
     restore();
+    if(pixelSupported) e.viewTransition.ready.then(()=>{
+      animatePixels(incoming,530,false);
+    }).catch(()=>{});
     e.viewTransition.finished.catch(()=>{}).finally(()=>{ restore(true); clear(); });
   });
   function ready(){
@@ -257,9 +345,13 @@
     if(reduced.matches || document.hidden){location.assign(url.href);return;}
     setOrigin(outgoing);
     field=createField(outgoing,true);
+    if(pixelSupported) animatePixels(outgoing,260,false);
     // Prewarm the same-origin HTML while the glyph field grows, never execute it.
     const preload=document.createElement("link"); preload.rel="prefetch"; preload.href=url.href; document.head.append(preload);
-    setTimeout(()=>location.assign(url.href),270);
+    setTimeout(()=>{
+      if(pixelSupported){cancelAnimationFrame(pixelFrame);pixelFrame=0;root.style.setProperty("--mode-pixel-clip","inset(0)");}
+      location.assign(url.href);
+    },290);
     // If navigation is cancelled, do not leave a permanent overlay.
     setTimeout(()=>{ if(navigating && document.visibilityState==="visible"){clear();outgoing=undefined;} },10000);
   },{capture:true});
