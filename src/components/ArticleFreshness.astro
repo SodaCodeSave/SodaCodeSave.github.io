@@ -1,5 +1,7 @@
 ---
 import { Icon } from "astro-icon/components";
+import { articleLabels } from "@/components/en/article-labels";
+import { localeFromPath } from "@/utils/locales";
 
 interface Props {
 	status?: "" | "current" | "review" | "outdated";
@@ -34,21 +36,80 @@ const states = {
 		description: "本文的部分或全部操作已不适用，请留意更新说明。",
 	},
 };
-const state = status ? states[status] : null;
+const locale = localeFromPath(Astro.url.pathname);
+const localized = locale === "zh-cn" ? null : articleLabels[locale];
+const extra = {
+	"zh-cn": {
+		title: "文章时效",
+		verified: "最近核验",
+		unverified: "暂未记录",
+		scope: "适用范围",
+		history: "更新记录",
+		descriptions: [
+			"已标记为当前有效。",
+			"信息可能随版本或规则变化，建议按实际环境确认。",
+			"本文的部分或全部操作已不适用，请留意更新说明。",
+		],
+	},
+	"zh-tw": {
+		title: "文章時效",
+		verified: "最近查核",
+		unverified: "尚未記錄",
+		scope: "適用範圍",
+		history: "更新紀錄",
+		descriptions: [
+			"已標記為目前有效。",
+			"資訊可能隨版本或規則變更，請依實際環境確認。",
+			"本文的部分或全部操作已不適用，請留意更新說明。",
+		],
+	},
+	en: {
+		title: "Article freshness",
+		verified: "Last verified",
+		unverified: "Not recorded",
+		scope: "Applies to",
+		history: "Update history",
+		descriptions: [
+			"Marked as currently applicable.",
+			"Information may change with versions or policies; check your actual environment.",
+			"Some or all instructions are outdated; see the update history.",
+		],
+	},
+	ja: {
+		title: "記事の情報更新状況",
+		verified: "最終確認",
+		unverified: "未記録",
+		scope: "対象範囲",
+		history: "更新履歴",
+		descriptions: [
+			"現在有効と確認されています。",
+			"バージョンや規則の変更により内容が変わる場合があります。",
+			"一部またはすべての手順が利用できなくなっています。更新履歴をご確認ください。",
+		],
+	},
+}[locale];
+const state = status
+	? {
+			...states[status],
+			label: localized?.[status] ?? states[status].label,
+			description:
+				extra.descriptions[["current", "review", "outdated"].indexOf(status)],
+		}
+	: null;
 ---
 {(state || lastVerified || version || lines.length > 0) && (
-<section class="freshness" aria-label="文章时效" data-freshness={status || "unmarked"}>
+<section class="freshness" aria-label={extra.title} data-freshness={status || "unmarked"}>
     <div class="freshness-heading">
         <Icon name="material-symbols:update-rounded" aria-hidden="true" />
-        <span class="text-90 font-bold">文章时效</span>
+        <span class="text-90 font-bold">{extra.title}</span>
         {state && <span class="freshness-badge"><Icon name={state.icon} aria-hidden="true" />{state.label}</span>}
     </div>
     {state && <p class="text-75 freshness-description">{state.description}</p>}
     <dl class="freshness-meta">
-        {(state || lastVerified) && <div><dt>最近核验</dt><dd>{lastVerified ? <time datetime={lastVerified}>{lastVerified}</time> : "暂未记录"}</dd></div>}
-        {version && <div><dt>适用范围</dt><dd>{version}</dd></div>}
+        {(state || lastVerified) && <div><dt>{extra.verified}</dt><dd>{lastVerified ? <time datetime={lastVerified}>{lastVerified}</time> : extra.unverified}</dd></div>}
+        {version && <div><dt>{extra.scope}</dt><dd>{version}</dd></div>}
     </dl>
-    {lines.length > 0 && <details class="freshness-history"><summary>更新记录（{lines.length}）</summary><ul>{lines.map((line) => <li>{line}</li>)}</ul></details>}
+    {lines.length > 0 && <details class="freshness-history"><summary>{extra.history} ({lines.length})</summary><ul>{lines.map((line) => <li>{line}</li>)}</ul></details>}
 </section>
 )}
 <style>

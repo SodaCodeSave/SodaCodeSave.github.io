@@ -1,27 +1,36 @@
+---
+import { localeFromPath } from "@/utils/locales";
+import { newYearCopy } from "@/utils/site-widget-copy";
+
+const t = newYearCopy[localeFromPath(Astro.url.pathname)];
+---
 <new-year-countdown>
 	<section class="holiday-editorial holiday-newyear card-base" data-holiday-card="new-year" aria-labelledby="holiday-newyear-title" hidden>
 		<div class="holiday-topline"><span class="holiday-edition"><i></i> NEW YEAR'S EDITION</span><span class="holiday-date-label">12.31 — 01.01</span></div>
 		<div class="newyear-heading">
-			<div><p class="holiday-overline" data-countdown-caption>北京时间 · 跨年倒计时</p><h2 id="holiday-newyear-title"><span data-countdown-heading>下一页，</span><span data-countdown-year></span>。</h2></div>
+			<div><p class="holiday-overline" data-countdown-caption>{t.caption}</p><h2 id="holiday-newyear-title"><span data-countdown-heading>{t.heading}</span><span data-countdown-year></span>{t.period}</h2></div>
 			<span class="year-side-mark" aria-hidden="true"><span>01</span><i></i><span>01</span></span>
 		</div>
-		<div class="newyear-timer" data-countdown role="timer" aria-live="off" aria-label="跨年倒计时">
-			<div><strong data-countdown-hours>00</strong><span>小时 / HRS</span></div><b aria-hidden="true">:</b>
-			<div><strong data-countdown-minutes>00</strong><span>分钟 / MIN</span></div><b aria-hidden="true">:</b>
-			<div><strong data-countdown-seconds>00</strong><span>秒 / SEC</span></div>
+		<div class="newyear-timer" data-countdown role="timer" aria-live="off" aria-label={t.timer}>
+			<div><strong data-countdown-hours>00</strong><span>{t.hours}</span></div><b aria-hidden="true">:</b>
+			<div><strong data-countdown-minutes>00</strong><span>{t.minutes}</span></div><b aria-hidden="true">:</b>
+			<div><strong data-countdown-seconds>00</strong><span>{t.seconds}</span></div>
 		</div>
 		<div class="newyear-celebration" data-celebration hidden>
 			<div><strong data-celebration-year></strong><span>HAPPY NEW YEAR</span></div>
-			<p>新的一年，愿灵感、快乐与好代码都如期而至。</p>
+			<p>{t.wish}</p>
 		</div>
 		<div class="newyear-footer">
-			<span><i></i><span data-countdown-footer>距离新的一年又近了一秒。</span></span>
+			<span><i></i><span data-countdown-footer>{t.footer}</span></span>
 			<span>UTC+08:00</span>
 		</div>
 	</section>
 </new-year-countdown>
 
 <script>
+import {localeFromPath} from "@/utils/locales";
+import {newYearCopy} from "@/utils/site-widget-copy";
+const copy=()=>newYearCopy[localeFromPath(location.pathname)];
 import { isNewYearWindow, millisecondsToChinaMidnight, newYearCountdown } from "../utils/new-year";
 
 const pad = (value: number) => String(value).padStart(2, "0");
@@ -67,7 +76,7 @@ class NewYearCountdown extends HTMLElement {
 	}
 
 	private updateCountdown(state: ReturnType<typeof newYearCountdown>) {
-		this.text("[data-countdown-heading]", state.celebrating ? "新年快乐，" : "下一页，");
+		this.text("[data-countdown-heading]", state.celebrating ? copy().happy : copy().heading);
 		this.text("[data-countdown-year]", String(state.year));
 		this.text("[data-countdown-hours]", pad(state.hours));
 		this.text("[data-countdown-minutes]", pad(state.minutes));
@@ -76,9 +85,9 @@ class NewYearCountdown extends HTMLElement {
 		const celebration = this.querySelector<HTMLElement>("[data-celebration]");
 		if (countdown) countdown.hidden = state.celebrating;
 		if (celebration) celebration.hidden = !state.celebrating;
-		this.text("[data-countdown-caption]", state.celebrating ? "新年第一天 · 01.01" : "北京时间 · 跨年倒计时");
+		this.text("[data-countdown-caption]", state.celebrating ? copy().first : copy().caption);
 		this.text("[data-celebration-year]", String(state.year));
-		this.text("[data-countdown-footer]", state.celebrating ? "新的一页已经打开。" : "距离新的一年又近了一秒。");
+		this.text("[data-countdown-footer]", state.celebrating ? copy().celebrate : copy().footer);
 	}
 }
 if (!customElements.get("new-year-countdown")) customElements.define("new-year-countdown", NewYearCountdown);

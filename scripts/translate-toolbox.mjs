@@ -1,3 +1,4 @@
+import { requestTranslationJson, TranslationRequestError } from "./translation-request.mjs";
 import { createHash } from "node:crypto";
 import { mkdir, readFile, readdir, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -45,7 +46,7 @@ export async function collectStrings(base = root) {
   const strings = await Promise.all([...sources.map(async file => extractStrings(await readFile(file,"utf8"))), ...data.map(async file => extractStrings(await readFile(file,"utf8"),true))]);
   return [...new Set(strings.flat())].sort();
 }
-const simplifiedOnly = /[编译语这说设档页数链图启显应识读书写传费国网额频节将发后务进连观测见体复制转换结]/u;
+const simplifiedOnly = /[编译语这说设档页数链图启显应识读书写传费国网额频节将发后务进连观测见体复转换结]/u;
 const simplifiedNotJapanese = /[编译语这说设档页链图启显应识读书写传费网额频节发务进连观测见复转结]/u;
 export function validateBatch(input, output, locale) {
   if (!Array.isArray(output) || output.length !== input.length) throw new Error("Translation count mismatch");
@@ -64,10 +65,10 @@ export function endpointFrom(base) {
   if (url.protocol !== "https:" || url.username || url.password || url.search || url.hash) throw new Error("Invalid translation endpoint");
   return url.href.replace(/\/$/, "") + "/chat/completions";
 }
-export async function translateBatch(input, { locale, endpoint, model, key, request = fetch, partial = false }) {
+export async function translateBatch(input, { locale, endpoint, model, key, request = fetch, partial = false, retryOptions }) {
   if (!Object.hasOwn(locales, locale)) throw new Error("Unsupported language");
-  const response = await request(endpoint, {
-    method: "POST", redirect: "error", signal: AbortSignal.timeout(120000),
+  const result = await requestTranslationJson(request,endpoint, {
+    method: "POST", redirect: "error",
     headers: { Authorization: "Bearer " + key, "Content-Type": "application/json", Accept: "application/json" },
     body: JSON.stringify({
       model, temperature: 0, max_tokens: 10000,
@@ -76,9 +77,7 @@ export async function translateBatch(input, { locale, endpoint, model, key, requ
         {role:"user",content:JSON.stringify(input)},
       ],
     })
-  });
-  if (!response.ok) throw new Error("Translation request failed");
-  const result = await response.json();
+  },retryOptions);
   if (result.choices?.[0]?.finish_reason !== "stop") throw new Error("Incomplete response");
   const content = result.choices[0].message.content;
   if (typeof content !== "string" || (key && content.includes(key))) throw new Error("Unsafe translation response");
@@ -87,7 +86,7 @@ export async function translateBatch(input, { locale, endpoint, model, key, requ
   if (!Array.isArray(values) || values.length !== input.length) throw new Error("Translation count mismatch");
   return partial ? values.map((value,i)=>{try{return validateBatch([input[i]],[value],locale)[0]}catch{return undefined}}) : validateBatch(input,values,locale);
 }
-export async function generateLocale(strings, {locale, endpoint, model, key, cacheDir, request = fetch, batchSize = 24}) {
+export async function generateLocale(strings, {locale, endpoint, model, key, cacheDir, request = fetch, batchSize = 24, retryOptions, log = console.warn}) {
   const cacheFile = path.join(cacheDir, "toolbox-" + locale + "-" + hash(JSON.stringify([endpoint,model,"toolbox-v1"])).slice(0,20) + ".json");
   let cached = {};
   try { cached = JSON.parse(await readFile(cacheFile,"utf8")); } catch { /* cache miss */ }
@@ -99,19 +98,25 @@ export async function generateLocale(strings, {locale, endpoint, model, key, cac
     }
   }
   const missing = strings.filter(source => !Object.hasOwn(output, source));
+  await mkdir(cacheDir,{recursive:true});
+  async function saveCache(){
+    await writeFile(cacheFile+".tmp",JSON.stringify({...cached,...output},null,2)+"\n");
+    await rename(cacheFile+".tmp",cacheFile);
+  }
   if (key) {
     async function fill(batch, depth=0) {
       let retry=[];
       try {
-        const result = await translateBatch(batch,{locale,endpoint,model,key,request,partial:true});
+        const result = await translateBatch(batch,{locale,endpoint,model,key,request,partial:true,retryOptions});
         batch.forEach((source,index) => {
           if (result[index] === undefined) retry.push(source);
           else {output[source] = result[index]; generated++;}
         });
       } catch(error) {
-        if (error?.message === "Translation request failed") {failed += batch.length;return;}
+        if (error instanceof TranslationRequestError && ![400,413,422].includes(error.status)) {log(error.message);failed += batch.length;return;}
         retry=batch;
       }
+      await saveCache();
       if (retry.length && depth < 2) {
         const step = depth === 0 ? Math.max(1,Math.min(8,Math.ceil(retry.length/2))) : 1;
         for(let i=0;i<retry.length;i+=step) await fill(retry.slice(i,i+step),depth+1);
@@ -119,10 +124,7 @@ export async function generateLocale(strings, {locale, endpoint, model, key, cac
     }
     for(let i=0;i<missing.length;i+=batchSize) await fill(missing.slice(i,i+batchSize));
   } else failed = missing.length;
-  await mkdir(cacheDir,{recursive:true});
-  // Retain previous valid entries, including temporarily removed strings.
-  await writeFile(cacheFile+".tmp", JSON.stringify({...cached,...output},null,2)+"\n");
-  await rename(cacheFile+".tmp",cacheFile);
+  await saveCache();
   return {output,cacheHits,generated,failed};
 }
 async function main() {

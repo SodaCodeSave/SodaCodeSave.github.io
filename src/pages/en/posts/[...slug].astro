@@ -12,6 +12,7 @@ export async function getStaticPaths() {
 	}));
 }
 const { translation } = Astro.props;
+const { headings } = await translation.entry.render();
 const originalImage = await getPostSocialImage(
 	translation.original.data.image,
 	translation.original.id,
@@ -22,6 +23,6 @@ const socialImage = {
 	alt: `Cover of ${translation.entry.data.title}`,
 };
 ---
-<EnglishLayout title={translation.entry.data.title} description={translation.entry.data.description} originalPath={url(`/posts/${translation.slug}/`)} socialImage={socialImage} setOGTypeArticle={true}>
+<EnglishLayout title={translation.entry.data.title} description={translation.entry.data.description} originalPath={url(`/posts/${translation.slug}/`)} socialImage={socialImage} setOGTypeArticle={true} headings={headings}>
 	<EnglishArticle translation={translation} />
 </EnglishLayout>

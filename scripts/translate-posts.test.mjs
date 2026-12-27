@@ -106,7 +106,7 @@ test("incremental generation, cache restored across builds, no key, changed sour
   await rm(output);await writeFile(source,raw.replace("数量","字段"));
   assert.equal((await run({...options,env:{}})).skipped,3);
   await assert.rejects(readFile(output));
-  assert.equal((await run({...options,request:async()=>new Response("error "+env.TRANSLATION_API_KEY,{status:502})})).failed,1);
+  assert.equal((await run({...options,retryOptions:{sleep:async()=>{}},request:async()=>new Response("error "+env.TRANSLATION_API_KEY,{status:502})})).failed,1);
   await assert.rejects(readFile(output));assert.equal(logs.join("").includes(env.TRANSLATION_API_KEY),false);
   const state=await run({...options,only:"nested/a.md"});assert.equal(state.generated,1);assert.equal(calls,2);assert.equal((await readdir(cacheDir)).length,2);
   assert.equal((await run({...options,only:"nested/a.md"})).cached,1);
@@ -228,4 +228,49 @@ test("both actual dense Chinese posts round-trip with preserved syntax",async()=
     assert.ok(segments.fragments.length>30);
     assert.equal(segments.restore(segments.fragments),source);
   }
+});
+
+test("HTTP/network retries respect bounded backoff without leaking response data",async()=>{
+ const {requestTranslationJson,TranslationRequestError}=await import("./translation-request.mjs");
+ const delays=[],signals=[];
+ let calls=0;
+ const request=async (_url,options)=>{
+   signals.push(options.signal);calls++;
+   if(calls===1)return new Response("secret",{status:429,headers:{"Retry-After":"3"}});
+   if(calls===2)return new Response("secret",{status:503});
+   if(calls===3)throw new TypeError("should-not-leak");
+   return new Response(JSON.stringify({ok:true}));
+ };
+ assert.deepEqual(await requestTranslationJson(request,"https://example.com",{method:"POST"},{sleep:async ms=>delays.push(ms),random:()=>0}),{ok:true});
+ assert.deepEqual(delays,[3000,2000,4000]);assert.equal(new Set(signals).size,4);
+ for(const status of [400,401,403]){
+   calls=0;
+   await assert.rejects(requestTranslationJson(async()=>{calls++;return new Response("private-secret",{status})},"https://example.com",{},{sleep:async()=>{}}),e=>e instanceof TranslationRequestError&&e.status===status&&!e.message.includes("private-secret"));
+   assert.equal(calls,1);
+ }
+ calls=0;
+ await assert.rejects(requestTranslationJson(async()=>{calls++;return new Response("private-secret",{status:503})},"https://example.com",{},{sleep:async()=>{}}),e=>e.status===503);
+ assert.equal(calls,4);
+});
+
+test("valid segmented fragments survive a failed request and resume only missing text",async(t)=>{
+  const dir=await mkdtemp(path.join(os.tmpdir(),"soda-fragments-"));
+  t.after(()=>rm(dir,{recursive:true,force:true}));
+  const partialCacheFile=path.join(dir,"partial.json");
+  let calls=0, firstMissing;
+  const first=async(_url,options)=>{
+    const input=JSON.parse(JSON.parse(options.body).messages[1].content);calls++;
+    if(calls>1)return new Response("private",{status:401});
+    firstMissing=input[0];
+    const output=input.map((value,i)=>i===0?value:english(value));
+    return new Response(JSON.stringify({model:"gpt-6-luna",choices:[{finish_reason:"stop",message:{content:JSON.stringify(output)}}]}));
+  };
+  await assert.rejects(translateSegmented(raw,"a.md",{...args,request:first,partialCacheFile,retryOptions:{sleep:async()=>{}}}));
+  const requested=[];
+  const second=async(_url,options)=>{
+    const input=JSON.parse(JSON.parse(options.body).messages[1].content);requested.push(...input);
+    return new Response(JSON.stringify({model:"gpt-6-luna",choices:[{finish_reason:"stop",message:{content:JSON.stringify(input.map(english))}}]}));
+  };
+  const translated=readPost(await translateSegmented(raw,"a.md",{...args,request:second,partialCacheFile}));
+  assert.deepEqual(requested,[firstMissing]);assert.equal(translated.metadata.title,"Test title");validateBody(post.body,translated.body);
 });

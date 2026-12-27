@@ -1,3 +1,7 @@
+import { localeFromPath, localeInfo } from "@/utils/locales";
+import { heatCopy } from "@/utils/site-widget-copy";
+
+const copy = () => heatCopy[localeFromPath(location.pathname)];
 type Day = { date: string; count: number; level: number };
 type Snapshot = { days: Day[]; fetchedAt: number };
 const endpoint =
@@ -189,7 +193,7 @@ class ContributionCalendar extends HTMLElement {
 		}
 		this.#text(
 			"[data-heat-detail]",
-			`${button.dataset.heatDate} · ${button.dataset.heatCount} 次贡献`,
+			`${button.dataset.heatDate} · ${button.dataset.heatCount} ${copy().contributions}`,
 		);
 	}
 	#text(selector: string, text: string) {
@@ -207,20 +211,20 @@ class ContributionCalendar extends HTMLElement {
 			const cached = readCache();
 			if (cached && !isFresh(cached)) {
 				this.#show(cached);
-				this.#status(cached, "正在刷新，显示上次成功读取的数据");
+				this.#status(cached, copy().refresh);
 			}
 			const result = await readContributions();
 			if (!this.isConnected) return;
 			this.#show(result);
-			this.#status(result, "最近成功读取");
+			this.#status(result, copy().success);
 		} catch {
 			if (!this.isConnected) return;
 			const fallback = this.#shown ?? readCache();
 			if (fallback) {
 				this.#show(fallback);
-				this.#status(fallback, "暂时无法刷新，显示上次成功读取的数据");
+				this.#status(fallback, copy().stale);
 			} else {
-				this.#text("[data-heat-status]", "公开贡献数据暂不可用");
+				this.#text("[data-heat-status]", copy().unavailable);
 				this.#hidden("[data-heat-result]", true);
 				this.#hidden("[data-heat-fallback]", false);
 			}
@@ -234,18 +238,21 @@ class ContributionCalendar extends HTMLElement {
 		this.#render(snapshot);
 	}
 	#status(snapshot: Snapshot, label: string) {
-		const fetched = new Intl.DateTimeFormat("zh-CN", {
-			year: "numeric",
-			month: "2-digit",
-			day: "2-digit",
-			hour: "2-digit",
-			minute: "2-digit",
-			timeZone: "Asia/Shanghai",
-			hourCycle: "h23",
-		}).format(snapshot.fetchedAt);
+		const fetched = new Intl.DateTimeFormat(
+			localeInfo[localeFromPath(location.pathname)].lang,
+			{
+				year: "numeric",
+				month: "2-digit",
+				day: "2-digit",
+				hour: "2-digit",
+				minute: "2-digit",
+				timeZone: "Asia/Shanghai",
+				hourCycle: "h23",
+			},
+		).format(snapshot.fetchedAt);
 		this.#text(
 			"[data-heat-status]",
-			`${snapshot.days[0].date} 至 ${snapshot.days[snapshot.days.length - 1].date} · ${label} ${fetched}`,
+			`${snapshot.days[0].date} – ${snapshot.days[snapshot.days.length - 1].date} · ${label} ${fetched}`,
 		);
 	}
 	#render(snapshot: Snapshot) {
@@ -279,7 +286,10 @@ class ContributionCalendar extends HTMLElement {
 			if (month !== lastMonth) {
 				monthLabels.push({
 					column: Math.floor(i / 7) + 1,
-					text: `${Number(date.slice(5, 7))}月`,
+					text: new Intl.DateTimeFormat(
+						localeInfo[localeFromPath(location.pathname)].lang,
+						{ month: "short", timeZone: "UTC" },
+					).format(new Date(date)),
 				});
 				lastMonth = month;
 			}
@@ -288,7 +298,7 @@ class ContributionCalendar extends HTMLElement {
 			cell.className = `heat-box level-${day.level}`;
 			cell.dataset.heatDate = day.date;
 			cell.dataset.heatCount = String(day.count);
-			cell.title = `${day.date} · ${day.count} 次贡献`;
+			cell.title = `${day.date} · ${day.count} ${copy().contributions}`;
 			cell.setAttribute("aria-label", cell.title);
 			cell.setAttribute("aria-pressed", "false");
 			cell.tabIndex = -1;
@@ -329,5 +339,3 @@ class ContributionCalendar extends HTMLElement {
 }
 if (!customElements.get("github-contributions"))
 	customElements.define("github-contributions", ContributionCalendar);
-
-export {};

@@ -1,5 +1,10 @@
 ---
 import { Icon } from "astro-icon/components";
+import { localeFromPath } from "@/utils/locales";
+import { heatCopy } from "@/utils/site-widget-copy";
+
+const locale = localeFromPath(Astro.url.pathname);
+const t = heatCopy[locale];
 ---
 
 <github-contributions class="contribution-card card-base block mb-4 px-6 py-5 md:px-9">
@@ -7,34 +12,34 @@ import { Icon } from "astro-icon/components";
         <div class="flex items-center justify-between gap-3 mb-1">
             <h2 id="contribution-title" class="text-base text-90 font-bold flex items-center gap-2">
                 <Icon name="fa6-brands:github" class="text-[var(--primary)] text-xl" aria-hidden="true" />
-                GitHub 贡献热力图
+                {t.title}
             </h2>
             <a href="https://github.com/SodaCodeSave#contribution-graph" target="_blank" rel="noopener noreferrer" class="text-sm font-medium text-[var(--btn-content)] hover:text-[var(--primary)] shrink-0 inline-flex items-center gap-1">
                 GitHub <Icon name="fa6-solid:arrow-up-right-from-square" class="text-xs" aria-hidden="true" />
             </a>
         </div>
-        <p class="heat-status text-xs text-50 mb-3" data-heat-status role="status">正在读取 GitHub 公开贡献数据…</p>
+        <p class="heat-status text-xs text-50 mb-3" data-heat-status role="status">{t.loading}</p>
         <div data-heat-result hidden>
             <div class="heat-summary flex flex-wrap items-baseline gap-x-4 gap-y-1 mb-3">
-                <p class="text-90 font-semibold"><span data-heat-total class="text-2xl tabular-nums"></span> <span class="text-sm font-normal">次贡献</span></p>
-                <p class="text-sm text-75"><span data-heat-active class="font-medium tabular-nums"></span> 个活跃日</p>
+                <p class="text-90 font-semibold"><span data-heat-total class="text-2xl tabular-nums"></span> <span class="text-sm font-normal">{t.contributions}</span></p>
+                <p class="text-sm text-75"><span data-heat-active class="font-medium tabular-nums"></span> {t.active}</p>
             </div>
-            <div class="heat-scroll" data-heat-scroll tabindex="0" aria-label="可横向滚动查看全年贡献">
-                <div class="heat-calendar" data-heat-calendar aria-label="按日期显示的近一年 GitHub 贡献">
+            <div class="heat-scroll" data-heat-scroll tabindex="0" aria-label={t.scroll}>
+                <div class="heat-calendar" data-heat-calendar aria-label={t.calendar}>
                     <div aria-hidden="true"></div>
                     <div data-heat-months class="heat-months" aria-hidden="true"></div>
-                    <div class="heat-weekdays" aria-hidden="true"><span></span><span>一</span><span></span><span>三</span><span></span><span>五</span><span></span></div>
-                    <div data-heat-grid class="heat-grid" role="group" aria-label="贡献日期，使用方向键浏览"></div>
+                    <div class="heat-weekdays" aria-hidden="true"><span></span><span>{t.week[0]}</span><span></span><span>{t.week[1]}</span><span></span><span>{t.week[2]}</span><span></span></div>
+                    <div data-heat-grid class="heat-grid" role="group" aria-label={t.browse}></div>
                 </div>
             </div>
             <div class="heat-bottom flex flex-wrap items-center justify-between gap-2 mt-3 text-xs text-50">
-                <span data-heat-detail aria-live="polite">选择日期查看贡献次数</span>
-                <span class="heat-legend" aria-label="由少到多的贡献等级">少 <span class="heat-box level-0"></span><span class="heat-box level-1"></span><span class="heat-box level-2"></span><span class="heat-box level-3"></span><span class="heat-box level-4"></span> 多</span>
+                <span data-heat-detail aria-live="polite">{t.detail}</span>
+                <span class="heat-legend" aria-label={t.legend}>{t.less} <span class="heat-box level-0"></span><span class="heat-box level-1"></span><span class="heat-box level-2"></span><span class="heat-box level-3"></span><span class="heat-box level-4"></span> {t.more}</span>
             </div>
         </div>
-        <div data-heat-fallback hidden class="text-sm text-75 py-3">暂时无法读取公开贡献数据，<a href="https://github.com/SodaCodeSave#contribution-graph" target="_blank" rel="noopener noreferrer" class="text-[var(--btn-content)] underline">查看 GitHub 原始贡献图</a>。</div>
-        <noscript><p class="text-sm text-75">启用 JavaScript 后即可查看实时贡献。也可以 <a href="https://github.com/SodaCodeSave#contribution-graph">在 GitHub 查看</a>。</p></noscript>
-        <p class="heat-source text-[0.6875rem] leading-relaxed text-50 mt-3">来自 <a href="https://github.com/grubersjoe/github-contributions-api" target="_blank" rel="noopener noreferrer" class="hover:underline">GitHub Contributions API</a> 的公开贡献日历，自动刷新（上游约每小时更新），离线时显示上次成功读取的数据。</p>
+        <div data-heat-fallback hidden class="text-sm text-75 py-3">{t.fallback} <a href="https://github.com/SodaCodeSave#contribution-graph" target="_blank" rel="noopener noreferrer" class="text-[var(--btn-content)] underline">{t.view}</a>。</div>
+        <noscript><p class="text-sm text-75">{t.noscript} <a href="https://github.com/SodaCodeSave#contribution-graph">{t.view}</a>。</p></noscript>
+        <p class="heat-source text-[0.6875rem] leading-relaxed text-50 mt-3"><a href="https://github.com/grubersjoe/github-contributions-api" target="_blank" rel="noopener noreferrer" class="hover:underline">GitHub Contributions API</a> · {t.source}</p>
     </section>
 </github-contributions>
 

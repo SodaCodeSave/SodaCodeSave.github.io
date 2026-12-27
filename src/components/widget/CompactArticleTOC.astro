@@ -1,12 +1,18 @@
 ---
 import type { MarkdownHeading } from "astro";
 import { Icon } from "astro-icon/components";
+import { articleLabels } from "@/components/en/article-labels";
+import { localeFromPath } from "@/utils/locales";
 import { siteConfig } from "../../config";
 
 interface Props {
 	headings: MarkdownHeading[];
 }
 const { headings } = Astro.props;
+const locale = localeFromPath(Astro.url.pathname);
+const toc = locale === "zh-cn" ? "文章目录" : articleLabels[locale].toc;
+const count = (n: number) =>
+	locale === "zh-cn" ? `${n} 节` : articleLabels[locale].sections(n);
 const minDepth = Math.min(...headings.map((heading) => heading.depth));
 const visibleHeadings = headings.filter(
 	(heading) => heading.depth < minDepth + siteConfig.toc.depth,
@@ -16,11 +22,11 @@ const visibleHeadings = headings.filter(
 	<details class="compact-article-toc card-base mb-4 2xl:hidden" data-compact-article-toc>
 		<summary class="compact-toc-summary">
 			<span class="compact-toc-icon"><Icon name="material-symbols:toc-rounded" class="text-lg" /></span>
-			<span class="compact-toc-title">文章目录</span>
-			<span class="compact-toc-count">{visibleHeadings.length} 节</span>
+			<span class="compact-toc-title">{toc}</span>
+			<span class="compact-toc-count">{count(visibleHeadings.length)}</span>
 			<Icon name="material-symbols:expand-more-rounded" class="compact-toc-chevron" />
 		</summary>
-		<nav aria-label="文章目录" class="compact-toc-nav">
+		<nav aria-label={toc} class="compact-toc-nav">
 			{visibleHeadings.map((heading) => (
 				<a href={`#${heading.slug}`} class="compact-toc-link" style={`--toc-indent:${Math.max(0, heading.depth - minDepth)}`}>
 					<span class="compact-toc-dot" aria-hidden="true"></span>

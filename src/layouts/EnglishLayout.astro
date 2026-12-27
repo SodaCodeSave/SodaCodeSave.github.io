@@ -1,18 +1,13 @@
 ---
-import LanguageSelector from "@components/LanguageSelector.astro";
 import BetaLayout from "@layouts/BetaLayout.astro";
-import Layout from "@layouts/Layout.astro";
-import { languageLinks, translationPaths } from "@utils/locale-links";
+import MainGridLayout from "@layouts/MainGridLayout.astro";
 import {
 	localeInfo,
-	localePath,
 	localizedShell,
 	type TranslatedLocale,
 } from "@utils/locales";
 import { defaultSocialImage, type SocialImage } from "@utils/social-image";
 import type { MarkdownHeading } from "astro";
-import { Icon } from "astro-icon/components";
-import avatar from "../assets/images/avatar.jpg";
 
 interface Props {
 	title: string;
@@ -28,119 +23,26 @@ const {
 	title,
 	description: suppliedDescription,
 	locale = "en",
-	originalPath,
 	beta = false,
 	socialImage,
 	setOGTypeArticle,
+	headings,
 } = Astro.props;
 const t = localizedShell[locale];
-const brand = localeInfo[locale].brand;
 const description = suppliedDescription || t.description;
-const alternatives = languageLinks(
-	await translationPaths(),
-	originalPath,
-	false,
-).filter((link) => link.translated);
 const localizedSocialImage =
 	socialImage && socialImage.src !== defaultSocialImage.src
 		? { ...socialImage, alt: `${title} — ${t.cover}` }
 		: socialImage;
 const path = Astro.url.pathname;
 const ordinary = beta ? path.slice(5) : path;
-const englishLinks = [
-	{ name: t.home, href: localePath("/", locale) },
-	{ name: t.projects, href: localePath("/projects/", locale) },
-	{ name: t.skills, href: localePath("/skills/", locale) },
-	{ name: t.about, href: localePath("/about/", locale) },
-];
 ---
-
 {beta ? (
 	<BetaLayout title={title} description={description} originalPath={ordinary} locale={locale}>
 		<slot />
 	</BetaLayout>
 ) : (
-	<Layout title={title} description={description} lang={localeInfo[locale].lang} socialImage={localizedSocialImage} setOGTypeArticle={setOGTypeArticle}>
-		<Fragment slot="head">
-			{alternatives.map(link => <link rel="alternate" hreflang={localeInfo[link.locale].lang} href={new URL(link.href, Astro.site)} />)}
-		</Fragment>
-		<main id="swup-container" class="en-shell transition-swup-fade" data-pagefind-ignore>
-			<a class="en-skip" href="#english-content">{t.skip}</a>
-			<header class="en-header card-base">
-				<a class="en-brand" href={localePath("/",locale)} aria-label={t.home}><Icon name="material-symbols:home-outline-rounded" /> {brand}</a>
-				<nav aria-label={t.nav}>
-					{englishLinks.map(link => <a href={link.href} aria-current={path === link.href ? "page" : undefined}>{link.name}</a>)}
-				</nav>
-				<div class="en-actions">
-					<LanguageSelector />
-					<a href={originalPath.startsWith("/toolbox/") ? localePath("/",locale,true) : `/beta${ordinary}`} data-no-swup data-site-mode-switch>Beta <Icon name="material-symbols:arrow-outward-rounded" aria-hidden="true" /></a>
-					<button type="button" data-en-theme aria-label={t.theme}><Icon name="material-symbols:contrast" /></button>
-				</div>
-			</header>
-			<div class="en-grid">
-				<aside class="en-sidebar" aria-label={t.info}>
-					<section class="card-base en-profile">
-						<a href={localePath("/about/",locale)}><img src={avatar.src} alt={`${brand} — ${t.portrait}`} width="120" height="120" /></a>
-						<strong>{brand}</strong>
-						<small>gugugaga!</small>
-						<div class="en-profile-links"><a href="https://github.com/SodaCodeSave">GitHub</a><a href="/rss.xml">{t.rss}</a></div>
-					</section>
-					<section class="card-base en-shortcuts">
-						<h2>{t.quick}</h2>
-						<a href={localePath("/projects/",locale)}>{t.projects} <Icon name="material-symbols:arrow-forward-rounded" aria-hidden="true" /></a>
-						<a href={localePath("/skills/",locale)}>{t.skills} <Icon name="material-symbols:arrow-forward-rounded" aria-hidden="true" /></a>
-						<a href={localePath("/about/",locale)}>{t.profile} <Icon name="material-symbols:arrow-forward-rounded" aria-hidden="true" /></a>
-						<a href={localePath("/toolbox/",locale)} data-no-swup>{t.toolbox} <Icon name="material-symbols:arrow-outward-rounded" aria-hidden="true" /></a>
-					</section>
-				</aside>
-				<div id="english-content" class="en-content"><slot /></div>
-			</div>
-			<footer class="en-footer">
-				© {new Date().getFullYear()} <a href={localePath("/about/",locale)}>{brand}</a> · Powered by <a href="https://astro.build/"><strong>Astro</strong></a> &amp; <a href="https://github.com/saicaca/fuwari"><strong>Fuwari</strong></a>
-			</footer>
-		</main>
-		<div id="toc"></div>
-	</Layout>
+	<MainGridLayout title={title} description={description} lang={localeInfo[locale].lang} socialImage={localizedSocialImage} setOGTypeArticle={setOGTypeArticle} headings={headings}>
+		<slot />
+	</MainGridLayout>
 )}
-
-<script>
-	if (!document.documentElement.hasAttribute("data-en-theme-bound")) {
-		document.documentElement.setAttribute("data-en-theme-bound", "");
-		document.addEventListener("click", event => {
-			if (!(event.target instanceof Element) || !event.target.closest("[data-en-theme]")) return;
-			const dark = !document.documentElement.classList.contains("dark");
-			document.documentElement.classList.toggle("dark", dark);
-			try { localStorage.setItem("theme", dark ? "dark" : "light"); } catch { /* storage unavailable */ }
-		});
-	}
-</script>
-
-<style>
-	.en-shell { width: min(100%, var(--page-width)); margin: auto; padding: 0 1rem 1.5rem; color: var(--text-color, inherit); }
-	.en-header { overflow:visible; display: flex; align-items: center; justify-content: space-between; gap: .55rem 1rem; flex-wrap: wrap; min-height: 4.5rem; padding: .7rem 1rem; border-radius: 0 0 .8rem .8rem; }
-	.en-brand { display: inline-flex; align-items: center; gap: .45rem; font-weight: 700; color: var(--primary); white-space: nowrap; }
-	.en-brand svg { font-size: 1.55rem; }
-	.en-header nav,.en-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .4rem; }
-	.en-header nav a,.en-actions a,.en-actions button { min-height: 2.25rem; padding: .4rem .65rem; border-radius: .5rem; display: flex; align-items:center; font-size: .85rem; color: var(--btn-content); font-weight: 600; white-space: nowrap; }
-	.en-header nav a:hover,.en-header nav a[aria-current],.en-actions a:hover,.en-actions button:hover { background: var(--btn-plain-bg-hover); }
-	.en-actions a:first-child { background: var(--btn-regular-bg); }
-	.en-actions button svg { font-size: 1.25rem; }
-	.en-actions a svg,.en-shortcuts a svg { width:1em; height:1em; flex:none; }
-	.en-actions a,.en-shortcuts a { display:flex; align-items:center; gap:.25rem; }
-	.en-grid { display: grid; grid-template-columns: 17.5rem minmax(0, 1fr); gap: 1rem; margin-top: 1rem; align-items:start; }
-	.en-sidebar { display: grid; gap: 1rem; min-width: 0; }
-	.en-profile { padding: 1rem; display: grid; justify-items: center; gap: .5rem; }
-	.en-profile img { width: 120px; height: 120px; border-radius: .65rem; object-fit: cover; }
-	.en-profile strong { color: var(--primary); }
-	.en-profile small { opacity: .6; }
-	.en-profile-links { display: flex; gap: .85rem; font-size: .78rem; color: var(--btn-content); }
-	.en-shortcuts { padding: 1rem; display:grid; gap:.65rem; font-size:.84rem; color:var(--btn-content); }
-	.en-shortcuts h2 { font-weight: 700; color:var(--primary); }
-	.en-content { min-width:0; overflow-wrap:anywhere; }
-	.en-footer { font-size:.8rem; text-align:center; opacity:.7; margin:1.5rem 0 0; }
-	.en-footer a { color:var(--btn-content); }
-	.en-skip { position:absolute; left:.5rem; top:-100px; z-index:100; background:var(--card-bg); padding:.5rem; color:var(--primary); }
-	.en-skip:focus { top:.5rem; }
-	@media (max-width: 1023px) { .en-grid { grid-template-columns:minmax(0,1fr); } .en-sidebar { display:none; } }
-	@media (max-width: 560px) { .en-shell { padding:0 .5rem 1rem; } .en-header { padding:.55rem .65rem; gap:.3rem; } .en-header nav { order:3; width:100%; justify-content:space-between; } .en-header nav a,.en-actions a,.en-actions button { padding:.3rem .42rem; font-size:.78rem; } .en-grid { margin-top:.65rem; } }
-</style>

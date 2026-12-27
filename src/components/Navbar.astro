@@ -1,8 +1,13 @@
 ---
 import { Icon } from "astro-icon/components";
-import { navBarConfig, siteConfig } from "../config";
-import { LinkPresets } from "../constants/link-presets";
-import { LinkPreset, type NavBarLink } from "../types/config";
+import {
+	localeFromPath,
+	localeInfo,
+	localePath,
+	localizedShell,
+} from "@/utils/locales";
+import { siteConfig } from "../config";
+import type { NavBarLink } from "../types/config";
 import { betaEquivalent } from "../utils/site-mode";
 import { url } from "../utils/url-utils";
 import LanguageSelector from "./LanguageSelector.astro";
@@ -12,30 +17,36 @@ import DisplaySettings from "./widget/DisplaySettings.svelte";
 import NavMenuPanel from "./widget/NavMenuPanel.astro";
 
 const className = Astro.props.class;
-let links: NavBarLink[] = navBarConfig.links.map(
-	(item: NavBarLink | LinkPreset): NavBarLink => {
-		if (typeof item === "number") {
-			return LinkPresets[item];
-		}
-		return item;
-	},
-);
+const locale = localeFromPath(Astro.url.pathname);
+const t = localizedShell[locale];
+const brand = localeInfo[locale].brand;
+const links: NavBarLink[] = [
+	{ name: t.home, url: localePath("/", locale) },
+	{ name: t.projects, url: localePath("/projects/", locale) },
+	{ name: t.skills, url: localePath("/skills/", locale) },
+	{ name: t.about, url: localePath("/about/", locale) },
+];
+const menuLinks: NavBarLink[] = [
+	...links,
+	{ name: t.toolbox, url: localePath("/toolbox/", locale) },
+	{ name: t.notes, url: "/notes/" },
+];
 ---
 <div id="navbar" class="z-50 onload-animation">
     <div class="absolute h-8 left-0 right-0 -top-8 bg-[var(--card-bg)] transition"></div> <!-- used for onload animation -->
     <div class:list={[
         className,
-        "card-base !overflow-visible max-w-[var(--page-width)] h-[4.5rem] !rounded-t-none mx-auto flex items-center justify-between px-2 md:px-4"]}>
-        <a href={url('/')} class="btn-plain scale-animation rounded-lg h-[3.25rem] px-3 xl:px-4 shrink-0 font-bold active:scale-95">
+        "card-base shared-header !overflow-visible max-w-[var(--page-width)] h-[4.5rem] !rounded-t-none mx-auto flex items-center justify-between px-2 md:px-4"]}>
+        <a href={localePath("/",locale)} aria-label={t.home} class="shared-brand btn-plain rounded-lg h-10 px-2 shrink-0 font-bold">
             <div class="flex flex-row text-[var(--primary)] items-center text-md">
-                <Icon name="material-symbols:home-outline-rounded" class="text-[1.75rem] mb-1 mr-2" />
-                {siteConfig.title}
+                <Icon name="material-symbols:home-outline-rounded" class="text-[1.55rem] mr-1.5" />
+                {brand}
             </div>
         </a>
-        <div class="hidden xl:flex gap-0">
+        <nav class="shared-nav hidden lg:flex gap-1" aria-label={t.nav}>
             {links.map((l) => {
-                return <a data-site-nav aria-label={l.name} href={l.url === "/beta/" ? betaEquivalent(Astro.url.pathname) : l.external ? l.url : url(l.url)} data-site-mode-switch={l.url === "/beta/" ? "" : undefined} data-no-swup={l.url === "/beta/" ? "" : undefined} target={l.external ? "_blank" : null}
-                          class="btn-plain scale-animation rounded-lg h-11 font-bold px-2 xl:px-2.5 active:scale-95 whitespace-nowrap"
+                return <a data-site-nav aria-label={l.name} href={l.external ? l.url : url(l.url)}  target={l.external ? "_blank" : null}
+                          class="btn-plain scale-animation rounded-lg h-9 font-semibold px-2 active:scale-95 whitespace-nowrap"
                 >
                     <div class="flex items-center">
                         {l.name}
@@ -43,22 +54,23 @@ let links: NavBarLink[] = navBarConfig.links.map(
                     </div>
                 </a>;
             })}
-        </div>
-        <div class="flex">
+        </nav>
+        <div class="shared-actions flex items-center gap-1">
             <!--<SearchPanel client:load>-->
-            <div class="max-[400px]:hidden"><LanguageSelector /></div>
+            <div class="shared-language"><LanguageSelector /></div>
+            <a class="shared-beta btn-plain rounded-lg h-9 px-2 text-sm whitespace-nowrap" href={betaEquivalent(Astro.url.pathname)} data-no-swup data-site-mode-switch>Beta <Icon name="material-symbols:arrow-outward-rounded" class="text-xs" aria-hidden="true" /></a>
             <Search client:only="svelte"></Search>
             {!siteConfig.themeColor.fixed && (
-                    <button aria-label="Display Settings" class="btn-plain scale-animation rounded-lg h-11 w-11 active:scale-90" id="display-settings-switch">
+                    <button aria-label={t.theme} class="btn-plain scale-animation rounded-lg h-11 w-11 active:scale-90" id="display-settings-switch">
                         <Icon name="material-symbols:palette-outline" class="text-[1.25rem]"></Icon>
                     </button>
             )}
             <LightDarkSwitch client:only="svelte"></LightDarkSwitch>
-            <button aria-label="Menu" name="Nav Menu" class="btn-plain scale-animation rounded-lg w-11 h-11 active:scale-90 xl:!hidden" id="nav-menu-switch">
+            <button aria-label={t.menu} name="Nav Menu" class="btn-plain scale-animation rounded-lg w-11 h-11 active:scale-90 lg:!hidden" id="nav-menu-switch">
                 <Icon name="material-symbols:menu-rounded" class="text-[1.25rem]"></Icon>
             </button>
         </div>
-        <NavMenuPanel links={links}></NavMenuPanel>
+        <NavMenuPanel links={menuLinks}></NavMenuPanel>
         <DisplaySettings client:only="svelte"></DisplaySettings>
     </div>
 </div>
@@ -94,6 +106,11 @@ function loadButtonScript() {
         };
     }
 
+    const mobileTheme = document.querySelector<HTMLButtonElement>("[data-mobile-display-settings]");
+    if (mobileTheme) mobileTheme.onclick = () => {
+        document.getElementById("nav-menu-panel")?.classList.add("float-panel-closed");
+        document.getElementById("display-setting")?.classList.toggle("float-panel-closed");
+    };
     let menuBtn = document.getElementById("nav-menu-switch");
     if (menuBtn) {
         const menuPanel = document.getElementById("nav-menu-panel");
@@ -119,7 +136,7 @@ function updateCurrentNav() {
         const target = new URL(link.href, location.href);
         const targetPath = target.pathname.replace(/\/$/, "") || "/";
         const active = target.origin === location.origin && (
-            targetPath === current || (targetPath !== "/" && current.startsWith(targetPath + "/"))
+            targetPath === current || (!/^\/(?:en|ja|zh-tw)?$/.test(targetPath) && current.startsWith(targetPath + "/"))
         );
         if (active) link.setAttribute("aria-current", targetPath === current ? "page" : "location");
         else link.removeAttribute("aria-current");
@@ -165,3 +182,20 @@ if (document.readyState === 'loading') {
     loadPagefind();
 }
 </script>}
+
+<style>
+.shared-header {gap:.35rem;}
+.shared-brand {color:var(--primary);font-size:.9rem;}
+.shared-actions {flex-shrink:0;}
+.shared-beta {display:inline-flex;align-items:center;gap:.2rem;color:var(--btn-content);font-weight:600;}
+@media (max-width: 650px) {
+  .shared-header {gap:.15rem;}
+  .shared-actions {gap:0;}
+  .shared-brand {font-size:.8rem;padding-inline:.35rem;}
+  .shared-brand :global(svg) {width:1.3rem;height:1.3rem;margin-right:.2rem;}
+  .shared-beta {padding-inline:.35rem;font-size:.76rem;}
+  .shared-actions :global(#display-settings-switch) {display:none;}
+  .shared-actions :global(#scheme-switch), .shared-actions :global(#nav-menu-switch), .shared-actions :global(#search-switch) {width:2.15rem;}
+}
+@media(max-width:380px){.shared-language :global(summary){padding-inline:.2rem;}.shared-brand :global(svg){display:none;}.shared-beta :global(svg){display:none;}}
+</style>

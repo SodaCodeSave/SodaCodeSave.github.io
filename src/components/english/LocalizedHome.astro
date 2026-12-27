@@ -1,0 +1,33 @@
+---
+import ContributionHeatmap from "@/components/contributions/ContributionHeatmap.astro";
+import NewYearCountdown from "@/components/NewYearCountdown.astro";
+import PostPage from "@/components/PostPage.astro";
+import { overviewLabels } from "@/data/localized-overview";
+import { getTranslatedPosts } from "@/utils/content-utils";
+import {
+	localePath,
+	localizedShell,
+	type TranslatedLocale,
+} from "@/utils/locales";
+
+interface Props {
+	locale: TranslatedLocale;
+}
+const { locale } = Astro.props;
+const t = localizedShell[locale];
+const copy = overviewLabels[locale];
+const posts = await getTranslatedPosts(locale);
+const urls = Object.fromEntries(
+	posts.map((post) => [
+		post.entry.id,
+		localePath(`/posts/${post.slug}/`, locale),
+	]),
+);
+---
+<NewYearCountdown />
+<ContributionHeatmap />
+<div class="recent-heading flex items-center justify-between px-2 my-5">
+	<h2 class="text-lg text-90 font-bold">{copy.recent}</h2>
+	<a href={localePath("/archive/",locale)} class="text-sm text-[var(--btn-content)] hover:text-[var(--primary)]">{t.archive} →</a>
+</div>
+{posts.length ? <PostPage page={{data:posts.map(post=>post.entry)}} urls={urls} /> : <p class="card-base p-6 text-75">{copy.empty}</p>}

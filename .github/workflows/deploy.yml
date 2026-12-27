@@ -42,9 +42,9 @@ jobs:
         continue-on-error: true
         with:
           path: .translation-cache
-          key: translations-v3-${{ hashFiles('scripts/translate-posts.mjs', 'scripts/translate-toolbox.mjs', 'src/content/posts/**/*.md', 'src/components/toolbox/**', 'src/components/*tool*.ts', 'src/components/TextWorkspace.astro', 'src/data/local-tools.ts', 'src/data/toolbox.ts', 'src/utils/local-tools.ts') }}-${{ github.run_id }}-${{ github.run_attempt }}
+          key: translations-v3-${{ hashFiles('scripts/translate-posts.mjs', 'scripts/translate-toolbox.mjs', 'scripts/translation-request.mjs', 'src/content/posts/**/*.md', 'src/components/toolbox/**', 'src/components/*tool*.ts', 'src/components/TextWorkspace.astro', 'src/data/local-tools.ts', 'src/data/toolbox.ts', 'src/utils/local-tools.ts') }}-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
-            translations-v3-${{ hashFiles('scripts/translate-posts.mjs', 'scripts/translate-toolbox.mjs', 'src/content/posts/**/*.md', 'src/components/toolbox/**', 'src/components/*tool*.ts', 'src/components/TextWorkspace.astro', 'src/data/local-tools.ts', 'src/data/toolbox.ts', 'src/utils/local-tools.ts') }}-
+            translations-v3-${{ hashFiles('scripts/translate-posts.mjs', 'scripts/translate-toolbox.mjs', 'scripts/translation-request.mjs', 'src/content/posts/**/*.md', 'src/components/toolbox/**', 'src/components/*tool*.ts', 'src/components/TextWorkspace.astro', 'src/data/local-tools.ts', 'src/data/toolbox.ts', 'src/utils/local-tools.ts') }}-
             translations-v3-
             translations-v2-
 

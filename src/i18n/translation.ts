@@ -39,10 +39,15 @@ const map: { [key: string]: Translation } = {
 };
 
 export function getTranslation(lang: string): Translation {
-	return map[lang.toLowerCase()] || defaultTranslation;
+	return map[lang.toLowerCase().replaceAll("-", "_")] || defaultTranslation;
 }
 
-export function i18n(key: I18nKey): string {
-	const lang = siteConfig.lang || "en";
-	return getTranslation(lang)[key];
+export function i18n(key: I18nKey, lang?: string): string {
+	const resolved =
+		lang ||
+		(typeof document !== "undefined"
+			? document.documentElement.lang
+			: siteConfig.lang) ||
+		"en";
+	return getTranslation(resolved)[key];
 }

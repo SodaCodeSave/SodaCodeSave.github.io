@@ -13,6 +13,7 @@ export async function translationPaths(): Promise<Record<Locale, string[]>> {
 		"/projects/",
 		"/skills/",
 		"/about/",
+		"/archive/",
 		...(toolboxConfig.enabled
 			? ["/toolbox/", ...localTools.map((tool) => `/toolbox/${tool.id}/`)]
 			: []),
@@ -47,7 +48,9 @@ export function languageLinks(
 ) {
 	const original = originalLocalePath(path);
 	return localeIds.map((locale) => {
-		const translated = locale === "zh-cn" || paths[locale].includes(original);
+		const translated =
+			locale === "zh-cn" ||
+			(paths[locale].includes(original) && !(beta && original === "/archive/"));
 		return {
 			locale,
 			translated,

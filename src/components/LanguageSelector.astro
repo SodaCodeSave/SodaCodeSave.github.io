@@ -43,7 +43,7 @@ function updateLanguageLinks() {
 		menu.open = false;
 		for (const link of menu.querySelectorAll<HTMLAnchorElement>("a[data-locale-target]")) {
 			const locale = link.dataset.localeTarget as Locale;
-			const exists = locale === "zh-cn" || paths[locale]?.includes(original);
+			const exists = locale === "zh-cn" || (paths[locale]?.includes(original) && !(menu.dataset.localeBeta === "true" && original === "/archive/"));
 			link.href = localePath(exists ? original : "/", locale, menu.dataset.localeBeta === "true");
 		}
 	}

@@ -1,13 +1,20 @@
 ---
 import { Icon } from "astro-icon/components";
+import {
+	localeFromPath,
+	localeInfo,
+	localePath,
+	localizedShell,
+} from "@/utils/locales";
 import { profileConfig } from "../../config";
-import { url } from "../../utils/url-utils";
 import ImageWrapper from "../misc/ImageWrapper.astro";
 
 const config = profileConfig;
+const locale = localeFromPath(Astro.url.pathname);
+const t = localizedShell[locale];
 ---
 <div class="profile-card card-base p-3">
-    <a aria-label="Go to About Page" href={url('/about/')}
+    <a aria-label={t.about} href={localePath("/about/",locale)}
        class="profile-avatar group block relative mx-auto mt-1 lg:mx-0 lg:mt-0 mb-3
        max-w-[12rem] lg:max-w-none overflow-hidden rounded-xl active:scale-95">
         <div class="absolute transition pointer-events-none group-hover:bg-black/30 group-active:bg-black/50
@@ -16,10 +23,10 @@ const config = profileConfig;
                   class="transition opacity-0 scale-90 group-hover:scale-100 group-hover:opacity-100 text-white text-5xl">
             </Icon>
         </div>
-        <ImageWrapper src={config.avatar || ""} alt="Profile Image of the Author" class="mx-auto lg:w-full h-full lg:mt-0 "></ImageWrapper>
+        <ImageWrapper src={config.avatar || ""} alt={t.portrait} class="mx-auto lg:w-full h-full lg:mt-0 "></ImageWrapper>
     </a>
     <div class="px-2">
-        <div class="profile-name font-bold text-xl text-center mb-1 dark:text-neutral-50 transition">{config.name}</div>
+        <div class="profile-name font-bold text-xl text-center mb-1 dark:text-neutral-50 transition">{locale === "zh-cn" ? config.name : localeInfo[locale].brand}</div>
         <div class="profile-rule h-1 w-5 bg-[var(--primary)] mx-auto rounded-full mb-2 transition"></div>
         <div class="profile-bio text-center text-neutral-400 mb-2.5 transition">{config.bio}</div>
         <div class="flex flex-wrap gap-2 justify-center mb-1">
