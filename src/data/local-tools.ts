@@ -1,3 +1,6 @@
+// Register new built-in tools here. Keep public UI strings in Chinese;
+// wrap new component labels in t(...) using toolboxText/runtimeToolText.
+// CI extracts this registry and src/components/toolbox/ automatically.
 export const localTools = [
 	{
 		id: "base64",

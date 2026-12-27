@@ -3,12 +3,13 @@ import { Icon } from "astro-icon/components";
 import { type NavBarLink } from "../../types/config";
 import { betaEquivalent } from "../../utils/site-mode";
 import { url } from "../../utils/url-utils";
+import LanguageSelector from "../LanguageSelector.astro";
 
 interface Props {
 	links: NavBarLink[];
 }
 
-const links = Astro.props.links;
+const { links } = Astro.props;
 ---
 <div id="nav-menu-panel" class:list={["float-panel float-panel-closed absolute transition-all fixed right-4 px-2 py-2"]}>
     {links.map((link) => (
@@ -30,4 +31,5 @@ const links = Astro.props.links;
             </Icon>}
         </a>
     ))}
+    <LanguageSelector compact />
 </div>

@@ -1,0 +1,13 @@
+---
+import ToolboxDirectory from "@/components/toolbox/ToolboxDirectory.astro";
+import { toolboxConfig } from "@/data/toolbox";
+import { localeIds } from "@/utils/locales";
+export function getStaticPaths() {
+	return toolboxConfig.enabled
+		? localeIds
+				.filter((locale) => locale !== "zh-cn")
+				.map((toolLocale) => ({ params: { toolLocale } }))
+		: [];
+}
+---
+<ToolboxDirectory />

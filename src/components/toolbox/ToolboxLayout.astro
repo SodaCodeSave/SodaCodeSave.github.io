@@ -1,0 +1,26 @@
+---
+import EnglishLayout from "@layouts/EnglishLayout.astro";
+import MainGridLayout from "@layouts/MainGridLayout.astro";
+import { localeFromPath, localeInfo } from "@/utils/locales";
+import { toolboxTranslationComplete } from "@/utils/toolbox-i18n";
+
+interface Props {
+	title: string;
+	description: string;
+	originalPath: string;
+}
+const { title, description, originalPath } = Astro.props;
+const locale = localeFromPath(Astro.url.pathname);
+const fallbackNote = {
+	en: "Some tool labels are awaiting translation and may appear in Chinese.",
+	"zh-tw": "部分工具文字尚待翻譯，可能暫時顯示簡體中文。",
+	ja: "一部のツール表示は翻訳待ちのため、中国語で表示される場合があります。",
+};
+---
+{locale === "zh-cn" ? (
+  <MainGridLayout seoTitle={title + " - " + localeInfo[locale].brand} description={description}><slot /></MainGridLayout>
+) : (
+  <EnglishLayout title={title} description={description} originalPath={originalPath} locale={locale}>
+  {!toolboxTranslationComplete(locale) && <p class="card-base p-3 mb-3 text-75 text-sm" role="note">{fallbackNote[locale]}</p>}
+  <slot /></EnglishLayout>
+)}

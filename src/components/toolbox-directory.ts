@@ -1,3 +1,5 @@
+import { runtimeToolText as t } from "@/utils/toolbox-i18n";
+
 // Custom elements reconnect on Swup DOM swaps without global handler duplication.
 class ToolboxDirectory extends HTMLElement {
 	private abort?: AbortController;
@@ -70,12 +72,10 @@ class ToolboxDirectory extends HTMLElement {
 			);
 		}
 		const counter = this.querySelector("[data-tool-count]");
-		if (counter) counter.textContent = `显示 ${count} 个工具`;
+		if (counter) counter.textContent = t("显示 {count} 个工具", { count });
 		const empty = this.querySelector<HTMLElement>("[data-tool-empty]");
 		if (empty) empty.hidden = count > 0;
 	}
 }
 if (!customElements.get("toolbox-directory"))
 	customElements.define("toolbox-directory", ToolboxDirectory);
-
-export {};

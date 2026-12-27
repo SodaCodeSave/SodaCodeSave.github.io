@@ -1,0 +1,20 @@
+---
+import ToolDetail from "@/components/toolbox/ToolDetail.astro";
+import { localTools } from "@/data/local-tools";
+import { toolboxConfig } from "@/data/toolbox";
+import { localeIds } from "@/utils/locales";
+export function getStaticPaths() {
+	return toolboxConfig.enabled
+		? localeIds
+				.filter((locale) => locale !== "zh-cn")
+				.flatMap((toolLocale) =>
+					localTools.map((tool) => ({
+						params: { toolLocale, tool: tool.id },
+						props: { tool },
+					})),
+				)
+		: [];
+}
+const { tool } = Astro.props;
+---
+<ToolDetail tool={tool} />

@@ -5,13 +5,14 @@ import {
 	type TextMatch,
 	textStatistics,
 } from "@/utils/text-tools";
+import { runtimeToolText as t } from "@/utils/toolbox-i18n";
 
 async function createMarkdownRenderer() {
 	const { default: MarkdownIt } = await import("markdown-it");
 	const md = new MarkdownIt({ html: false, breaks: true, linkify: true });
 	// A local text tool must not automatically contact image hosts from pasted text.
 	md.renderer.rules.image = (tokens, index) =>
-		`<span>${md.utils.escapeHtml(tokens[index].content || "图片")}（图片未加载）</span>`;
+		`<span>${md.utils.escapeHtml(tokens[index].content || t("图片"))}${md.utils.escapeHtml(t("（图片未加载）"))}</span>`;
 	md.renderer.rules.link_open = (tokens, index, options, _env, renderer) => {
 		tokens[index].attrSet("target", "_blank");
 		tokens[index].attrSet("rel", "noopener noreferrer");
@@ -126,7 +127,7 @@ class TextTool extends HTMLElement {
 				})
 				.catch(() => {
 					if (!abort.signal.aborted)
-						this.setStatus("Markdown 预览加载失败，请刷新页面。");
+						this.setStatus(t("Markdown 预览加载失败，请刷新页面。"));
 				});
 		}
 		this.update();
@@ -140,7 +141,7 @@ class TextTool extends HTMLElement {
 
 	private required<T extends Element>(selector: string) {
 		const element = this.querySelector<T>(selector);
-		if (!element) throw new Error("文本工具控件不可用。");
+		if (!element) throw new Error(t("文本工具控件不可用。"));
 		return element;
 	}
 	private get source() {
@@ -167,11 +168,16 @@ class TextTool extends HTMLElement {
 		const counts = textStatistics(this.source.value);
 		for (const [key, value] of Object.entries(counts)) {
 			const target = this.querySelector(`[data-stat="${key}"]`);
-			if (target) target.textContent = value.toLocaleString("zh-CN");
+			if (target)
+				target.textContent = value.toLocaleString(
+					document.documentElement.lang,
+				);
 		}
 		const inline = this.querySelector("[data-inline-count]");
 		if (inline)
-			inline.textContent = `${counts.characters.toLocaleString("zh-CN")} 字符`;
+			inline.textContent = t("{count} 字符", {
+				count: counts.characters.toLocaleString(document.documentElement.lang),
+			});
 		if (this.dataset.editor === "true") {
 			this.refreshMatches();
 			window.clearTimeout(this.renderTimer);
@@ -188,7 +194,7 @@ class TextTool extends HTMLElement {
 		else {
 			const placeholder = document.createElement("p");
 			placeholder.className = "text-50";
-			placeholder.textContent = "预览将显示在这里。";
+			placeholder.textContent = t("预览将显示在这里。");
 			preview.replaceChildren(placeholder);
 		}
 	}
@@ -256,8 +262,11 @@ class TextTool extends HTMLElement {
 		const count = this.querySelector("[data-match-count]");
 		if (count)
 			count.textContent = this.foundMatches.length
-				? `${this.current + 1} / ${this.foundMatches.length} 处匹配`
-				: "0 处匹配";
+				? t("{current} / {count} 处匹配", {
+						current: this.current + 1,
+						count: this.foundMatches.length,
+					})
+				: t("0 处匹配");
 		for (const button of this.findPanel.querySelectorAll<HTMLButtonElement>(
 			"[data-previous],[data-next],[data-replace],[data-replace-all]",
 		))
@@ -298,7 +307,7 @@ class TextTool extends HTMLElement {
 				0,
 			);
 		if (predictedLength > maxTextLength) {
-			this.setStatus("替换后的文本超过 100 万字符，请分段处理。");
+			this.setStatus(t("替换后的文本超过 100 万字符，请分段处理。"));
 			return;
 		}
 		const start = matches[0].start;
@@ -309,39 +318,40 @@ class TextTool extends HTMLElement {
 		);
 		this.update();
 		if (!all && this.foundMatches.length) this.selectCurrent();
-		this.setStatus(`已替换 ${matches.length} 处。`);
+		this.setStatus(t("已替换 {count} 处。", { count: matches.length }));
 	}
 
 	private async copy() {
 		try {
 			await navigator.clipboard.writeText(this.source.value);
-			if (this.isConnected) this.setStatus("已复制文本。");
+			if (this.isConnected) this.setStatus(t("已复制文本。"));
 		} catch {
 			if (!this.isConnected) return;
 			if (this.dataset.editor === "true") this.ensureSource();
 			this.source.focus();
 			this.source.select();
-			this.setStatus("请手动复制已选中的文本。");
+			this.setStatus(t("请手动复制已选中的文本。"));
 		}
 	}
 
 	private async openFile(file: File) {
 		if (file.size > maxTextLength * 4) {
-			this.setStatus("文件太大，请分段处理。");
+			this.setStatus(t("文件太大，请分段处理。"));
 			return;
 		}
 		try {
 			const text = await file.text();
 			if (!this.isConnected) return;
-			if (text.length > maxTextLength) throw new Error("文本超过 100 万字符。");
+			if (text.length > maxTextLength)
+				throw new Error(t("文本超过 100 万字符。"));
 			this.source.value = text;
 			this.ensureSource();
 			this.update();
-			this.setStatus(`已打开 ${file.name}。`);
+			this.setStatus(t("已打开 {file}。", { file: file.name }));
 		} catch (error) {
 			if (this.isConnected)
 				this.setStatus(
-					error instanceof Error ? error.message : "无法读取文件。",
+					error instanceof Error ? t(error.message) : t("无法读取文件。"),
 				);
 		}
 	}
@@ -359,7 +369,7 @@ class TextTool extends HTMLElement {
 		link.download = `text.${extension}`;
 		link.click();
 		window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-		this.setStatus("已生成下载文件。");
+		this.setStatus(t("已生成下载文件。"));
 	}
 }
 

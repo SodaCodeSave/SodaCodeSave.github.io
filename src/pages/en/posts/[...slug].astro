@@ -1,0 +1,27 @@
+---
+import EnglishArticle from "@components/en/EnglishArticle.astro";
+import EnglishLayout from "@layouts/EnglishLayout.astro";
+import { getTranslatedPosts } from "@utils/content-utils";
+import { getPostSocialImage } from "@utils/social-image";
+import { url } from "@utils/url-utils";
+
+export async function getStaticPaths() {
+	return (await getTranslatedPosts()).map((translation) => ({
+		params: { slug: translation.slug },
+		props: { translation },
+	}));
+}
+const { translation } = Astro.props;
+const originalImage = await getPostSocialImage(
+	translation.original.data.image,
+	translation.original.id,
+	translation.entry.data.title,
+);
+const socialImage = {
+	...originalImage,
+	alt: `Cover of ${translation.entry.data.title}`,
+};
+---
+<EnglishLayout title={translation.entry.data.title} description={translation.entry.data.description} originalPath={url(`/posts/${translation.slug}/`)} socialImage={socialImage} setOGTypeArticle={true}>
+	<EnglishArticle translation={translation} />
+</EnglishLayout>

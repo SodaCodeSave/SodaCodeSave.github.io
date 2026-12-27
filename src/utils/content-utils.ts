@@ -1,13 +1,84 @@
 import { type CollectionEntry, getCollection } from "astro:content";
+import { createHash } from "node:crypto";
+import { readFile } from "node:fs/promises";
+import path from "node:path";
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 import { getCategoryUrl } from "@utils/url-utils.ts";
 
-// // Retrieve posts and sort them by publication date
+type Post = CollectionEntry<"posts">;
+function isTranslation(post: Post): boolean {
+	return (
+		Boolean(post.data.translationOf) ||
+		/\.(?:en|zh-tw|ja)\.mdx?$/i.test(post.id)
+	);
+}
+function isOriginal(post: Post): boolean {
+	return (
+		!isTranslation(post) && (import.meta.env.PROD ? !post.data.draft : true)
+	);
+}
+export type TranslationLocale = "en" | "zh-tw" | "ja";
+const translationLanguage: Record<TranslationLocale, string> = {
+	en: "en",
+	"zh-tw": "zh-TW",
+	ja: "ja",
+};
+export type TranslatedPost = {
+	locale: TranslationLocale;
+	entry: Post;
+	original: Post;
+	slug: string;
+	stale: boolean;
+};
+
+// Join on the source file ID, not the translated filename/slug. This preserves
+// exact existing route slugs and avoids counting translations in Chinese feeds.
+export async function getTranslatedPosts(
+	locale: TranslationLocale = "en",
+): Promise<TranslatedPost[]> {
+	const all = await getCollection("posts");
+	const originals = new Map(
+		all.filter(isOriginal).map((post) => [post.id, post]),
+	);
+	const seen = new Set<string>();
+	const translated: TranslatedPost[] = [];
+	for (const entry of all) {
+		if (
+			entry.data.lang !== translationLanguage[locale] ||
+			(entry.data.translationLocale &&
+				entry.data.translationLocale !== locale) ||
+			!entry.data.translationOf ||
+			!entry.data.translationSourceSha ||
+			(import.meta.env.PROD && entry.data.draft)
+		)
+			continue;
+		const original = originals.get(entry.data.translationOf);
+		if (!original || seen.has(original.id)) continue;
+		// A translation is valid only when it is the source's sibling.
+		if (entry.id !== original.id.replace(/\.mdx?$/i, `.${locale}.md`)) continue;
+		seen.add(original.id);
+		const source = await readFile(
+			path.resolve(process.cwd(), "src/content/posts", original.id),
+		);
+		const sha = createHash("sha256").update(source).digest("hex");
+		translated.push({
+			locale,
+			entry,
+			original,
+			slug: original.slug,
+			stale: sha !== entry.data.translationSourceSha.toLowerCase(),
+		});
+	}
+	return translated.sort(
+		(a, b) =>
+			b.original.data.published.getTime() - a.original.data.published.getTime(),
+	);
+}
+
+// Retrieve the Chinese originals and sort them by publication date.
 async function getRawSortedPosts() {
-	const allBlogPosts = await getCollection("posts", ({ data }) => {
-		return import.meta.env.PROD ? data.draft !== true : true;
-	});
+	const allBlogPosts = await getCollection("posts", isOriginal);
 
 	const sorted = allBlogPosts.sort((a, b) => {
 		const dateA = new Date(a.data.published);
@@ -52,9 +123,7 @@ export type Tag = {
 };
 
 export async function getTagList(): Promise<Tag[]> {
-	const allBlogPosts = await getCollection<"posts">("posts", ({ data }) => {
-		return import.meta.env.PROD ? data.draft !== true : true;
-	});
+	const allBlogPosts = await getCollection("posts", isOriginal);
 
 	const countMap: { [key: string]: number } = {};
 	allBlogPosts.forEach((post: { data: { tags: string[] } }) => {
@@ -79,9 +148,7 @@ export type Category = {
 };
 
 export async function getCategoryList(): Promise<Category[]> {
-	const allBlogPosts = await getCollection<"posts">("posts", ({ data }) => {
-		return import.meta.env.PROD ? data.draft !== true : true;
-	});
+	const allBlogPosts = await getCollection("posts", isOriginal);
 	const count: { [key: string]: number } = {};
 	allBlogPosts.forEach((post: { data: { category: string | null } }) => {
 		if (!post.data.category) {

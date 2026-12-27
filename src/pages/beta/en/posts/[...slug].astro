@@ -1,0 +1,20 @@
+---
+import BetaFrame from "@components/beta/BetaFrame.astro";
+import EnglishArticle from "@components/en/EnglishArticle.astro";
+import EnglishLayout from "@layouts/EnglishLayout.astro";
+import { getTranslatedPosts } from "@utils/content-utils";
+import { url } from "@utils/url-utils";
+
+export async function getStaticPaths() {
+	return (await getTranslatedPosts()).map((translation) => ({
+		params: { slug: translation.slug },
+		props: { translation },
+	}));
+}
+const { translation } = Astro.props;
+---
+<EnglishLayout title={translation.entry.data.title} description={translation.entry.data.description} originalPath={url(`/posts/${translation.slug}/`)} beta={true}>
+	<BetaFrame title="Article">
+		<EnglishArticle translation={translation} beta={true} />
+	</BetaFrame>
+</EnglishLayout>

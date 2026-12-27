@@ -1,3 +1,4 @@
+import { localeFromPath, localeInfo, localizedShell } from "@utils/locales";
 import {
 	type BetaArtKind,
 	betaRevealClip,
@@ -109,7 +110,13 @@ async function loadArt(
 			pixels: ctx.getImageData(0, 0, cols, rows * 2).data,
 		});
 	} catch {
-		if (!signal.aborted) element.textContent = "[字符画不可用 · 原图见原站]";
+		if (!signal.aborted)
+			element.textContent = {
+				en: "[Character art unavailable]",
+				ja: "[文字アートを表示できません]",
+				"zh-tw": "[無法顯示字元畫]",
+				"zh-cn": "[字符画不可用 · 原图见原站]",
+			}[localeFromPath(location.pathname)];
 	} finally {
 		delete element.dataset.loading;
 	}
@@ -120,7 +127,10 @@ function setTheme(light: boolean, save = true) {
 	const themeLabel = themeButton?.querySelector(".theme-label");
 	root.classList.toggle("light", light);
 	root.classList.toggle("dark", !light);
-	if (themeLabel) themeLabel.textContent = light ? "浅色" : "深色";
+	if (themeLabel)
+		themeLabel.textContent = light
+			? localizedShell[localeFromPath(location.pathname)].light
+			: localizedShell[localeFromPath(location.pathname)].dark;
 	if (themeButton) themeButton.setAttribute("aria-pressed", String(light));
 	if (save) {
 		try {
@@ -640,7 +650,10 @@ window.addEventListener(
 );
 window.addEventListener("popstate", (event) => {
 	const url = new URL(location.href);
-	if (!url.pathname.startsWith("/beta/")) {
+	if (
+		!url.pathname.startsWith("/beta/") ||
+		localeInfo[localeFromPath(url.pathname)].lang !== root.lang
+	) {
 		location.reload();
 		return;
 	}
@@ -686,6 +699,7 @@ document.addEventListener("click", (event) => {
 	if (
 		!(anchor instanceof HTMLAnchorElement) ||
 		anchor.hasAttribute("download") ||
+		anchor.hasAttribute("data-locale-switch") ||
 		(anchor.target && anchor.target !== "_self")
 	)
 		return;
@@ -693,6 +707,7 @@ document.addEventListener("click", (event) => {
 	if (
 		url.origin !== location.origin ||
 		!url.pathname.startsWith("/beta/") ||
+		localeInfo[localeFromPath(url.pathname)].lang !== root.lang ||
 		(url.pathname === location.pathname && url.search === location.search)
 	)
 		return;

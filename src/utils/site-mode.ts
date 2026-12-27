@@ -2,6 +2,9 @@
 export function betaEquivalent(path: string): string {
 	const normalized = path.endsWith("/") ? path : path + "/";
 	return normalized === "/" ||
+		/^\/(?:en|zh-tw|ja)\/$/.test(normalized) ||
+		/^\/(?:en|zh-tw|ja)\/(?:projects|skills|about)\/$/.test(normalized) ||
+		/^\/(?:en|zh-tw|ja)\/posts\/.+\/$/.test(normalized) ||
 		/^\/(?:about|archive|notes|projects|skills)\/$/.test(normalized) ||
 		/^\/posts\/.+\/$/.test(normalized)
 		? `/beta${normalized}`

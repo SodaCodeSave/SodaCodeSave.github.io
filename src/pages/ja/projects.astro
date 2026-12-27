@@ -1,0 +1,8 @@
+---
+import EnglishOverview from "@components/english/EnglishOverview.astro";
+import EnglishLayout from "@layouts/EnglishLayout.astro";
+import { localizedShell } from "@utils/locales";
+
+const locale = "ja" as const;
+---
+<EnglishLayout locale={locale} title={localizedShell[locale].projects} originalPath="/projects/" ><EnglishOverview locale={locale} section="projects"  /></EnglishLayout>

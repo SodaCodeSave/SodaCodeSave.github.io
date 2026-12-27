@@ -4,7 +4,6 @@ import ContributionHeatmap from "../components/contributions/ContributionHeatmap
 import Pagination from "../components/control/Pagination.astro";
 import NewYearCountdown from "../components/NewYearCountdown.astro";
 import PostPage from "../components/PostPage.astro";
-import FeaturedProjects from "../components/projects/FeaturedProjects.astro";
 import { PAGE_SIZE } from "../constants/constants";
 import MainGridLayout from "../layouts/MainGridLayout.astro";
 import { getSortedPosts } from "../utils/content-utils";
@@ -31,7 +30,6 @@ const description =
 
 <MainGridLayout seoTitle={seoTitle} description={description}>
     {page.currentPage === 1 && <NewYearCountdown />}
-    {page.currentPage === 1 && <FeaturedProjects />}
     {page.currentPage === 1 && <ContributionHeatmap />}
     {page.currentPage === 1 ? (
         <div class="recent-heading flex items-center justify-between px-2 my-5">

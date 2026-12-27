@@ -1,0 +1,152 @@
+---
+import path from "node:path";
+import BetaArt from "@components/beta/BetaArt.astro";
+import ImageWrapper from "@components/misc/ImageWrapper.astro";
+import Markdown from "@components/misc/Markdown.astro";
+import type { TranslatedPost } from "@utils/content-utils";
+import { formatDateToYYYYMMDD } from "@utils/date-utils";
+import { getLobeIconUrl } from "@utils/lobe-icon.mjs";
+import { getPostSocialImage } from "@utils/social-image";
+import { getDir, url } from "@utils/url-utils";
+import { Icon } from "astro-icon/components";
+import { licenseConfig, siteConfig } from "@/config";
+import { articleLabels } from "./article-labels";
+
+interface Props {
+	translation: TranslatedPost;
+	beta?: boolean;
+}
+const { translation, beta = false } = Astro.props;
+const { entry, original, stale, slug, locale } = translation;
+const labels = articleLabels[locale];
+const { Content, headings, remarkPluginFrontmatter } = await entry.render();
+const originalPath = url(`/posts/${slug}/`);
+const normalPath = url(`/${locale}/posts/${slug}/`);
+const betaPath = url(`/beta/${locale}/posts/${slug}/`);
+const published = formatDateToYYYYMMDD(original.data.published);
+const updated = original.data.updated
+	? formatDateToYYYYMMDD(original.data.updated)
+	: "";
+const cover =
+	original.data.image && beta
+		? await getPostSocialImage(
+				original.data.image,
+				original.id,
+				entry.data.title,
+			)
+		: null;
+const minDepth = Math.min(...headings.map((h) => h.depth));
+const visibleHeadings = headings.filter(
+	(h) => h.depth < minDepth + siteConfig.toc.depth,
+);
+const freshnessLabels = {
+	current: labels.current,
+	review: labels.review,
+	outdated: labels.outdated,
+};
+const freshness = original.data.freshness
+	? freshnessLabels[original.data.freshness]
+	: null;
+const rawModel = entry.data.translationModel?.trim() || "";
+const previewModel =
+	/^(?:Dot(?: sample| preview)?|ChatGPT(?: preview)?)$/i.test(rawModel);
+const modelLabel = previewModel
+	? labels.preview
+	: rawModel.toLowerCase() === "gpt-6-luna"
+		? "GPT-6-Luna"
+		: rawModel || labels.unknown;
+const modelProvider =
+	/^(?:gpt-|openai[/:]|o[1-4](?:-|$))/i.test(rawModel) || previewModel
+		? "openai"
+		: /^(?:claude-|anthropic[/:])/i.test(rawModel)
+			? "claude-color"
+			: /^(?:gemini-|google[/:])/i.test(rawModel)
+				? "gemini-color"
+				: /^(?:deepseek-|deepseek[/:])/i.test(rawModel)
+					? "deepseek-color"
+					: /^qwen(?:[/-]|\d)/i.test(rawModel)
+						? "qwen-color"
+						: null;
+const modelIcon = modelProvider ? getLobeIconUrl(modelProvider) : null;
+const modelPrefix = previewModel
+	? labels.previewBy
+	: entry.data.translationModelReported === false
+		? labels.requested
+		: labels.model;
+const metadata = [
+	published,
+	updated && updated !== published ? labels.updated(updated) : "",
+	entry.data.category || "",
+	remarkPluginFrontmatter.words != null
+		? labels.words(remarkPluginFrontmatter.words)
+		: "",
+	remarkPluginFrontmatter.minutes != null
+		? labels.minutes(remarkPluginFrontmatter.minutes)
+		: "",
+].filter(Boolean);
+---
+
+<article class:list={["english-article", beta ? "beta-article" : "card-base", !beta && "px-6 md:px-9 py-6"]} data-pagefind-ignore lang={labels.lang} aria-labelledby="english-article-title">
+	{!beta && original.data.image && <ImageWrapper id="post-cover" priority={true} fit="natural" adaptive={original.data.coverAdaptive} alt={labels.cover(entry.data.title)} src={original.data.image} basePath={path.join("content/posts/", getDir(original.id))} class="mb-6 rounded-xl banner-container" />}
+	{beta && cover && <div class="english-beta-cover"><BetaArt src={cover.src} alt={labels.cover(entry.data.title)} kind="cover" cols={56} rows={18} class="beta-detail-art" /></div>}
+	<header class="english-article-header">
+		<h1 id="english-article-title">{beta && <span aria-hidden="true">&gt; </span>}{entry.data.title}</h1>
+		<div class="english-article-meta">{metadata.join(" · ")}</div>
+		{entry.data.tags.length > 0 && <ul class="english-article-tags" aria-label={labels.tags}>{entry.data.tags.map(tag => <li>#{tag}</li>)}</ul>}
+	</header>
+	<aside class:list={["english-disclosure", stale && "english-disclosure-stale"]} aria-label={labels.disclosure}>
+		<strong>{stale ? labels.staleTitle : labels.disclosureTitle}</strong>
+		<div class="english-translation-model">
+			{modelIcon && <img src={modelIcon} class:list={["english-model-icon", modelProvider === "openai" && "english-model-icon-monochrome"]} alt="" width="19" height="19" decoding="async" referrerpolicy="no-referrer" />}
+			<span>{modelPrefix}: <b>{modelLabel}</b></span>
+		</div>
+		<p>{stale ? labels.staleNotice : previewModel ? labels.previewNotice : labels.notice}</p>
+		<div class="english-article-links">
+			<a data-no-swup href={beta ? url(`/beta/posts/${slug}/`) : originalPath}>{labels.original} <Icon name="fa6-solid:arrow-up-right-from-square" class="english-link-arrow" aria-hidden="true" /></a>
+			<a data-no-swup data-site-mode-switch href={beta ? normalPath : betaPath}>{beta ? labels.classic : labels.beta} <Icon name="fa6-solid:arrow-up-right-from-square" class="english-link-arrow" aria-hidden="true" /></a>
+		</div>
+	</aside>
+	{(freshness || original.data.lastVerified) && <aside class="english-freshness" aria-label={labels.freshness}>
+		{freshness && <strong>{freshness}</strong>}
+		{original.data.lastVerified && <span>{labels.verified}: {original.data.lastVerified}</span>}
+	</aside>}
+	{siteConfig.toc.enable && visibleHeadings.length > 0 && <details class="english-article-toc">
+		<summary>{labels.toc} · {labels.sections(visibleHeadings.length)}</summary>
+		<nav aria-label={labels.toc}>
+			{visibleHeadings.map(heading => <a href={`#${heading.slug}`} style={`--toc-depth:${Math.max(0, heading.depth - minDepth)}`}>{heading.text.replace(/#$/, "").trim()}</a>)}
+		</nav>
+	</details>}
+	{beta ? <div class="beta-prose custom-md" data-pagefind-ignore><Content /></div> : <Markdown class="mb-6 markdown-content"><Content /></Markdown>}
+	<footer class="english-article-footer">
+		{licenseConfig.enable && <p>{labels.author} · {published} · <a href={licenseConfig.url}>{licenseConfig.name}</a></p>}
+		<p>{labels.originalArticle}: <a data-no-swup href={originalPath}>{original.data.title}</a></p>
+		<p>{labels.discussion} <a data-no-swup href={`${originalPath}#comments`}>{labels.openDiscussion} <Icon name="fa6-solid:arrow-up-right-from-square" class="english-link-arrow" aria-hidden="true" /></a></p>
+	</footer>
+</article>
+
+<style>
+	.english-article { min-width:0; overflow-wrap:anywhere; }
+	.english-article-header { margin-bottom:1.2rem; }
+	.english-article-header h1 { font-size:clamp(1.6rem,3vw,2.25rem); line-height:1.3; font-weight:700; margin:0 0 .8rem; }
+	.english-article-meta { font-size:.8rem; color:var(--muted,#888); line-height:1.6; }
+	.english-article-tags { display:flex;flex-wrap:wrap; gap:.45rem; list-style:none; margin:.5rem 0 0; padding:0; font-size:.8rem; color:var(--primary); }
+	.english-disclosure,.english-freshness,.english-article-toc { border:1px solid var(--line-divider,var(--line)); padding:1rem; margin:0 0 1.2rem; border-radius:.6rem; line-height:1.6; font-size:.85rem; }
+	.english-disclosure { border-left:3px solid var(--primary,var(--accent)); }
+	.english-translation-model { display:flex; align-items:center; flex-wrap:wrap; gap:.4rem; margin:.45rem 0; font-size:.8rem; }
+	.english-model-icon { flex:none; width:19px; height:19px; object-fit:contain; display:inline-block; }
+	:global(.dark) .english-model-icon-monochrome { filter:invert(1); }
+	.english-link-arrow { display:inline-block; width:.8em; height:.8em; vertical-align:-.05em; margin-left:.15em; }
+	.english-disclosure p { margin:.35rem 0 .6rem; }
+	.english-disclosure-stale { border-left-color:#c89042; }
+	.english-article-links,.english-freshness { display:flex; flex-wrap:wrap; gap:.6rem 1rem; }
+	.english-article-links a,.english-article-footer a,.english-article-toc a { color:var(--primary,var(--accent));text-decoration:underline;text-underline-offset:.16em; }
+	.english-article-toc summary { cursor:pointer;font-weight:600; }
+	.english-article-toc nav { display:grid; gap:.4rem; margin-top:.8rem; }
+	.english-article-toc nav a { display:block; padding-left:calc(var(--toc-depth,0)*1.1rem); font-size:.85rem; }
+	.english-article-footer { border-top:1px dashed var(--line-divider,var(--line)); padding-top:.8rem; margin-top:1rem; font-size:.8rem; line-height:1.7; }
+	.english-beta-cover { display:flex; justify-content:center; margin:0 0 .9rem; max-width:100%; overflow:hidden; }
+	:global(.beta-root) .english-article-header h1 { font-weight:650;font-size:clamp(20px,3vw,30px); }
+	:global(.beta-root) .english-disclosure,:global(.beta-root) .english-freshness,:global(.beta-root) .english-article-toc { border-style:dashed;border-radius:0; }
+	:global(.beta-root) .english-article-meta { color:var(--muted); }
+	:global(.beta-root) .english-article-toc nav { display:grid; }
+</style>

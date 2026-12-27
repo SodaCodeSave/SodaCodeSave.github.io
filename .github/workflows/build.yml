@@ -35,6 +35,9 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Run translation regression tests
+        run: node --test scripts/translate-posts.test.mjs scripts/translate-toolbox.test.mjs scripts/local-tools.test.mjs
+
       - name: Run Astro Check
         run: pnpm astro check
 

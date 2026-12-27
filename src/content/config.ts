@@ -18,6 +18,16 @@ const postsCollection = defineCollection({
 		tags: z.array(z.string()).optional().default([]),
 		category: z.string().optional().nullable().default(""),
 		lang: z.string().optional().default(""),
+		// AI translations are separate entries but not separate Chinese articles.
+		translationOf: z.string().optional(),
+		translationLocale: z.enum(["en", "zh-tw", "ja"]).optional(),
+		translationModel: z.string().optional(),
+		translationRequestedModel: z.string().optional(),
+		translationModelReported: z.boolean().optional(),
+		translationSourceSha: z
+			.string()
+			.regex(/^[a-f0-9]{64}$/i)
+			.optional(),
 		// Optional editorial metadata. An empty value means no status was assigned.
 		freshness: z
 			.enum(["", "current", "review", "outdated"])

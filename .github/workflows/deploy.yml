@@ -36,6 +36,54 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Restore translation cache
+        if: github.ref == 'refs/heads/main'
+        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        continue-on-error: true
+        with:
+          path: .translation-cache
+          key: translations-v3-${{ hashFiles('scripts/translate-posts.mjs', 'scripts/translate-toolbox.mjs', 'src/content/posts/**/*.md', 'src/components/toolbox/**', 'src/components/*tool*.ts', 'src/components/TextWorkspace.astro', 'src/data/local-tools.ts', 'src/data/toolbox.ts', 'src/utils/local-tools.ts') }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            translations-v3-${{ hashFiles('scripts/translate-posts.mjs', 'scripts/translate-toolbox.mjs', 'src/content/posts/**/*.md', 'src/components/toolbox/**', 'src/components/*tool*.ts', 'src/components/TextWorkspace.astro', 'src/data/local-tools.ts', 'src/data/toolbox.ts', 'src/utils/local-tools.ts') }}-
+            translations-v3-
+            translations-v2-
+
+      - name: Generate English translations
+        if: github.ref == 'refs/heads/main'
+        run: node scripts/translate-posts.mjs --locale en
+        continue-on-error: true
+        env:
+          TRANSLATION_API_KEY: ${{ secrets.TRANSLATION_API_KEY }}
+          TRANSLATION_API_BASE_URL: ${{ vars.TRANSLATION_API_BASE_URL }}
+          TRANSLATION_MODEL: ${{ vars.TRANSLATION_MODEL || 'gpt-6-luna' }}
+
+      - name: Generate Taiwan Traditional Chinese translations
+        if: github.ref == 'refs/heads/main'
+        run: node scripts/translate-posts.mjs --locale zh-tw
+        continue-on-error: true
+        env:
+          TRANSLATION_API_KEY: ${{ secrets.TRANSLATION_API_KEY }}
+          TRANSLATION_API_BASE_URL: ${{ vars.TRANSLATION_API_BASE_URL }}
+          TRANSLATION_MODEL: ${{ vars.TRANSLATION_MODEL || 'gpt-6-luna' }}
+
+      - name: Generate Japanese translations
+        if: github.ref == 'refs/heads/main'
+        run: node scripts/translate-posts.mjs --locale ja
+        continue-on-error: true
+        env:
+          TRANSLATION_API_KEY: ${{ secrets.TRANSLATION_API_KEY }}
+          TRANSLATION_API_BASE_URL: ${{ vars.TRANSLATION_API_BASE_URL }}
+          TRANSLATION_MODEL: ${{ vars.TRANSLATION_MODEL || 'gpt-6-luna' }}
+
+      - name: Generate toolbox translations (EN / ZH-TW / JA)
+        if: github.ref == 'refs/heads/main'
+        run: node scripts/translate-toolbox.mjs
+        continue-on-error: true
+        env:
+          TRANSLATION_API_KEY: ${{ secrets.TRANSLATION_API_KEY }}
+          TRANSLATION_API_BASE_URL: ${{ vars.TRANSLATION_API_BASE_URL }}
+          TRANSLATION_MODEL: ${{ vars.TRANSLATION_MODEL || 'gpt-6-luna' }}
+
       - name: Build
         run: pnpm build
         env:

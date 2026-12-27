@@ -1,5 +1,6 @@
 import type { ConverterToolId } from "@/data/local-tools";
 import { runLocalTool } from "@/utils/local-tools";
+import { runtimeToolText as t } from "@/utils/toolbox-i18n";
 
 class LocalTool extends HTMLElement {
 	private abort?: AbortController;
@@ -54,12 +55,12 @@ class LocalTool extends HTMLElement {
 		const input = this.querySelector<HTMLInputElement | HTMLTextAreaElement>(
 			"[data-input]",
 		);
-		if (!input) throw new Error("输入控件不可用。");
+		if (!input) throw new Error(t("输入控件不可用。"));
 		return input;
 	}
 	private get result() {
 		const result = this.querySelector<HTMLTextAreaElement>("[data-result]");
-		if (!result) throw new Error("结果控件不可用。");
+		if (!result) throw new Error(t("结果控件不可用。"));
 		return result;
 	}
 	private updateMode() {
@@ -72,7 +73,9 @@ class LocalTool extends HTMLElement {
 			);
 		if (this.dataset.toolId === "timestamp")
 			this.input.placeholder =
-				this.mode === "decode" ? "例如 1798183800" : "例如 2026-12-25 15:30:00";
+				this.mode === "decode"
+					? t("例如 1798183800")
+					: t("例如 2026-12-25 15:30:00");
 	}
 	private setStatus(message: string, error = false) {
 		const status = this.querySelector<HTMLElement>("[data-status]");
@@ -87,7 +90,10 @@ class LocalTool extends HTMLElement {
 			["[data-output-count]", this.result.value],
 		]) {
 			const count = this.querySelector(selector);
-			if (count) count.textContent = `${Array.from(value).length} 字符`;
+			if (count)
+				count.textContent = t("{count} 字符", {
+					count: Array.from(value).length,
+				});
 		}
 		for (const button of this.querySelectorAll<HTMLButtonElement>(
 			"[data-copy],[data-swap]",
@@ -115,12 +121,24 @@ class LocalTool extends HTMLElement {
 				option,
 				zone,
 			);
-			this.setStatus("转换完成。");
+			if (this.dataset.toolId === "timestamp")
+				this.result.value = this.result.value.replace(
+					/^(Unix 秒|Unix 毫秒|北京时间)：/gm,
+					(_, label: string) =>
+						(
+							({
+								"Unix 秒": t("Unix 秒"),
+								"Unix 毫秒": t("Unix 毫秒"),
+								北京时间: t("北京时间"),
+							}) as Record<string, string>
+						)[label] + "：",
+				);
+			this.setStatus(t("转换完成。"));
 			this.updateCounts(true);
 		} catch (error) {
 			this.result.value = "";
 			this.setStatus(
-				error instanceof Error ? error.message : "转换失败，请检查输入。",
+				error instanceof Error ? t(error.message) : t("转换失败，请检查输入。"),
 				true,
 			);
 			this.updateCounts();
@@ -129,12 +147,12 @@ class LocalTool extends HTMLElement {
 	private async copy() {
 		try {
 			await navigator.clipboard.writeText(this.result.value);
-			if (this.isConnected) this.setStatus("已复制结果。");
+			if (this.isConnected) this.setStatus(t("已复制结果。"));
 		} catch {
 			if (!this.isConnected) return;
 			this.result.focus();
 			this.result.select();
-			this.setStatus("请手动复制已选中的结果。");
+			this.setStatus(t("请手动复制已选中的结果。"));
 		}
 	}
 }

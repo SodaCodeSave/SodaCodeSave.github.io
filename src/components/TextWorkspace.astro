@@ -4,79 +4,84 @@ import { Icon } from "astro-icon/components";
 interface Props {
 	editor: boolean;
 }
+
+import { localeFromPath } from "@/utils/locales";
+import { toolboxText } from "@/utils/toolbox-i18n";
+
 const { editor } = Astro.props;
+const t = toolboxText(localeFromPath(Astro.url.pathname));
 const metrics = [
-	{ key: "chinese", label: "中文字数" },
-	{ key: "english", label: "英文单词" },
-	{ key: "characters", label: "字符数" },
-	{ key: "nonWhitespace", label: "不含空白" },
-	{ key: "whitespace", label: "空白字符" },
-	{ key: "lines", label: "行数" },
-	{ key: "paragraphs", label: "段落数" },
-	{ key: "bytes", label: "UTF-8 字节" },
+	{ key: "chinese", label: t("中文字数") },
+	{ key: "english", label: t("英文单词") },
+	{ key: "characters", label: t("字符数") },
+	{ key: "nonWhitespace", label: t("不含空白") },
+	{ key: "whitespace", label: t("空白字符") },
+	{ key: "lines", label: t("行数") },
+	{ key: "paragraphs", label: t("段落数") },
+	{ key: "bytes", label: t("UTF-8 字节") },
 ];
 ---
 <text-tool data-editor={String(editor)}>
-	<section class="card-base text-workspace" aria-label={editor ? "文本编辑器" : "字数统计"}>
+	<section class="card-base text-workspace" aria-label={editor ? t("文本编辑器") : t("字数统计")}>
 		{editor && <>
 			<div class="text-toolbar">
-				<div class="view-picker" role="group" aria-label="编辑视图">
-					<button type="button" data-view="source" aria-pressed="false">编辑</button>
-					<button type="button" data-view="split" aria-pressed="true">分栏</button>
-					<button type="button" data-view="preview" aria-pressed="false">预览</button>
+				<div class="view-picker" role="group" aria-label={t("编辑视图")}>
+					<button type="button" data-view="source" aria-pressed="false">{t("编辑")}</button>
+					<button type="button" data-view="split" aria-pressed="true">{t("分栏")}</button>
+					<button type="button" data-view="preview" aria-pressed="false">{t("预览")}</button>
 				</div>
-				<button type="button" class="text-button" data-find-toggle aria-expanded="false" aria-controls="text-find-panel" title="Ctrl+F / ⌘F"><Icon name="material-symbols:search-rounded" /> 查找替换 <kbd>Ctrl+F</kbd></button>
+				<button type="button" class="text-button" data-find-toggle aria-expanded="false" aria-controls="text-find-panel" title="Ctrl+F / ⌘F"><Icon name="material-symbols:search-rounded" /> {t("查找替换")} <kbd>Ctrl+F</kbd></button>
 			</div>
 			<div class="find-panel" id="text-find-panel" data-find-panel hidden>
 				<div class="find-row">
-					<label class="find-field"><span>查找</span><input type="search" data-query placeholder="输入要查找的文字" maxlength="10000" autocomplete="off" /></label>
+					<label class="find-field"><span>{t("查找")}</span><input type="search" data-query placeholder={t("输入要查找的文字")} maxlength="10000" autocomplete="off" /></label>
 					<div class="find-actions">
-						<span class="text-50 text-xs" data-match-count aria-live="polite">0 处匹配</span>
-						<button type="button" class="text-button icon-button" data-previous aria-label="上一处" title="上一处（Shift+Enter）"><Icon name="material-symbols:keyboard-arrow-up-rounded" /></button>
-						<button type="button" class="text-button icon-button" data-next aria-label="下一处" title="下一处（Enter）"><Icon name="material-symbols:keyboard-arrow-down-rounded" /></button>
-						<button type="button" class="text-button icon-button" data-find-close aria-label="关闭查找替换"><Icon name="material-symbols:close-rounded" /></button>
+						<span class="text-50 text-xs" data-match-count aria-live="polite">{t("0 处匹配")}</span>
+						<button type="button" class="text-button icon-button" data-previous aria-label={t("上一处")} title={t("上一处（Shift+Enter）")}><Icon name="material-symbols:keyboard-arrow-up-rounded" /></button>
+						<button type="button" class="text-button icon-button" data-next aria-label={t("下一处")} title={t("下一处（Enter）")}><Icon name="material-symbols:keyboard-arrow-down-rounded" /></button>
+						<button type="button" class="text-button icon-button" data-find-close aria-label={t("关闭查找替换")}><Icon name="material-symbols:close-rounded" /></button>
 					</div>
 				</div>
 				<div class="find-row">
-					<label class="find-field"><span>替换为</span><input data-replacement placeholder="输入替换文字（可为空）" maxlength="10000" autocomplete="off" /></label>
+					<label class="find-field"><span>{t("替换为")}</span><input data-replacement placeholder={t("输入替换文字（可为空）")} maxlength="10000" autocomplete="off" /></label>
 					<div class="find-actions">
-						<button type="button" class="text-button" data-replace>替换</button>
-						<button type="button" class="text-button" data-replace-all>全部替换</button>
+						<button type="button" class="text-button" data-replace>{t("替换")}</button>
+						<button type="button" class="text-button" data-replace-all>{t("全部替换")}</button>
 					</div>
 				</div>
-				<label class="match-case text-75"><input type="checkbox" data-match-case /> 区分大小写</label>
+				<label class="match-case text-75"><input type="checkbox" data-match-case /> {t("区分大小写")}</label>
 			</div>
 		</>}
 		<div class:list={["editor-grid", { "single-pane": !editor }]} data-editor-grid data-view={editor ? "split" : "source"}>
 			<div class="editor-pane" data-source-pane>
-				<div class="editor-label"><label class="text-90 font-semibold" for="text-source">{editor ? "文本 / Markdown" : "输入文本"}</label><span class="text-50 text-xs" data-inline-count>0 字符</span></div>
-				<textarea id="text-source" data-text-source spellcheck="false" maxlength="1000000" placeholder={editor ? "在这里写下文字或 Markdown…" : "在这里输入或粘贴需要统计的文本…"}></textarea>
+				<div class="editor-label"><label class="text-90 font-semibold" for="text-source">{editor ? t("文本 / Markdown") : t("输入文本")}</label><span class="text-50 text-xs" data-inline-count>{t("0 字符")}</span></div>
+				<textarea id="text-source" data-text-source spellcheck="false" maxlength="1000000" placeholder={editor ? t("在这里写下文字或 Markdown…") : t("在这里输入或粘贴需要统计的文本…")}></textarea>
 			</div>
 			{editor && <div class="editor-pane" data-preview-pane>
-				<div class="editor-label"><span class="text-90 font-semibold">Markdown 预览</span></div>
-				<div class="markdown-preview prose dark:prose-invert" data-markdown-preview aria-label="Markdown 渲染结果"><p class="text-50">预览将显示在这里。</p></div>
+				<div class="editor-label"><span class="text-90 font-semibold">{t("Markdown 预览")}</span></div>
+				<div class="markdown-preview prose dark:prose-invert" data-markdown-preview aria-label={t("Markdown 渲染结果")}><p class="text-50">{t("预览将显示在这里。")}</p></div>
 			</div>}
 		</div>
 		<div class="text-actions">
 			{editor && <>
 				<input type="file" accept=".md,.markdown,.txt,text/plain,text/markdown" data-import-file hidden />
-				<button type="button" class="text-button" data-open-file><Icon name="material-symbols:upload-file-outline-rounded" /> 打开文件</button>
-				<button type="button" class="text-button primary" data-download="md"><Icon name="material-symbols:download-rounded" /> 下载 .md</button>
-				<button type="button" class="text-button" data-download="txt">下载 .txt</button>
+				<button type="button" class="text-button" data-open-file><Icon name="material-symbols:upload-file-outline-rounded" /> {t("打开文件")}</button>
+				<button type="button" class="text-button primary" data-download="md"><Icon name="material-symbols:download-rounded" /> {t("下载 .md")}</button>
+				<button type="button" class="text-button" data-download="txt">{t("下载 .txt")}</button>
 			</>}
-			<button type="button" class="text-button" data-copy-text><Icon name="material-symbols:content-copy-outline-rounded" /> 复制文本</button>
-			<button type="button" class="text-button" data-clear-text><Icon name="material-symbols:delete-outline-rounded" /> 清空</button>
+			<button type="button" class="text-button" data-copy-text><Icon name="material-symbols:content-copy-outline-rounded" /> {t("复制文本")}</button>
+			<button type="button" class="text-button" data-clear-text><Icon name="material-symbols:delete-outline-rounded" /> {t("清空")}</button>
 		</div>
 		<p class="text-75 text-sm mt-3" data-text-status role="status" hidden></p>
 	</section>
-	<section class="card-base stats-section" aria-label="文本统计">
-		<h2 class="text-90 font-bold mb-3"><Icon name="material-symbols:analytics-outline-rounded" class="inline align-text-bottom mr-1" /> 实时统计</h2>
+	<section class="card-base stats-section" aria-label={t("文本统计")}>
+		<h2 class="text-90 font-bold mb-3"><Icon name="material-symbols:analytics-outline-rounded" class="inline align-text-bottom mr-1" /> {t("实时统计")}</h2>
 		<dl class="stats-grid">
 			{metrics.map(metric => <div class="stat-card"><dt class="text-75">{metric.label}</dt><dd class="text-90" data-stat={metric.key}>0</dd></div>)}
 		</dl>
-		<p class="text-50 text-xs mt-3 leading-relaxed">中文按汉字统计，英文按拉丁字母单词统计（含连字符和撇号）；字符数按 Unicode 码点计算。空白包含空格、制表符和换行，段落以空行分隔。</p>
+		<p class="text-50 text-xs mt-3 leading-relaxed">{t("中文按汉字统计，英文按拉丁字母单词统计（含连字符和撇号）；字符数按 Unicode 码点计算。空白包含空格、制表符和换行，段落以空行分隔。")}</p>
 	</section>
-	<div class="card-base text-note text-75"><Icon name="material-symbols:lock-outline-rounded" class="shrink-0" /><div>全部处理均在浏览器本地完成，不上传、不自动保存文本。{editor && <p class="mt-1">支持标准 Markdown、表格、删除线、代码块和引用。原始 HTML 仅作为文字显示，外部图片不自动加载。离开页面前请下载或复制需要保留的内容。</p>}</div></div>
+	<div class="card-base text-note text-75"><Icon name="material-symbols:lock-outline-rounded" class="shrink-0" /><div>{t("全部处理均在浏览器本地完成，不上传、不自动保存文本。")}{editor && <p class="mt-1">{t("支持标准 Markdown、表格、删除线、代码块和引用。原始 HTML 仅作为文字显示，外部图片不自动加载。离开页面前请下载或复制需要保留的内容。")}</p>}</div></div>
 </text-tool>
 <style>
 text-tool{display:block}

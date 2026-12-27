@@ -1,0 +1,175 @@
+---
+import { getTranslatedPosts } from "@utils/content-utils";
+import { localePath, type TranslatedLocale } from "@utils/locales";
+import { Icon } from "astro-icon/components";
+import {
+	overviewLabels,
+	translatedDescriptions,
+} from "@/data/localized-overview";
+import { projectBrandIcon, projects } from "@/data/projects";
+import { skills } from "@/data/skills";
+
+interface Props {
+	section: "home" | "projects" | "skills" | "about";
+	beta?: boolean;
+	locale?: TranslatedLocale;
+}
+const { section, beta = false, locale = "en" } = Astro.props;
+const prefix = localePath("/", locale, beta).slice(0, -1);
+const t = overviewLabels[locale];
+const posts = await getTranslatedPosts(locale);
+const projectNames: Record<string, string> =
+	locale === "zh-tw"
+		? {
+				"llm-price-radar": "模型價格速查",
+				"maa-stella-sora": "MaaStellaSora",
+				"serpent-image-dedup": "Serpent 圖片去重",
+				"serpent-trim": "Serpent 邊緣裁切",
+				"maibot-birthday": "MaiBot 生日外掛",
+			}
+		: locale === "ja"
+			? {
+					"llm-price-radar": "LLM価格レーダー",
+					"maa-stella-sora": "MaaStellaSora",
+					"serpent-image-dedup": "Serpent 重複画像検出",
+					"serpent-trim": "Serpent 余白トリミング",
+					"maibot-birthday": "MaiBot 誕生日プラグイン",
+				}
+			: {
+					"llm-price-radar": "LLM Price Radar",
+					"maa-stella-sora": "MaaStellaSora",
+					"serpent-image-dedup": "Serpent Image Deduplicator",
+					"serpent-trim": "Serpent Trim Borders",
+					"maibot-birthday": "MaiBot Birthday Plugin",
+				};
+const englishDescriptions: Record<string, string> = {
+	nenochat:
+		"A self-hosted AI character roleplay and social client. Chat with AI contacts, share posts and explore NenoWorld.",
+	"llm-price-radar":
+		"Compare model API pricing, caching prices, subscription benefits and rankings across providers.",
+	ia2wiki:
+		"Turn Minecraft ItemsAdder items, recipes and textures into a wiki, with AI-assisted descriptions.",
+	qrmai:
+		"QR code service for maimai DX and CHUNITHM players on devices with basic internet access.",
+	winplayer:
+		"A cross-platform music player built with Tauri 2 and WinUI-inspired design, supporting plugins, playlists, themes and native playback.",
+	"maa-stella-sora":
+		"A MaaFramework automation assistant for Stella Sora, including daily tasks and stage automation.",
+	"anonbuddy-skin":
+		"A customization plugin for WorkBuddy with themes, wallpapers and interface cleanup.",
+	"serpent-image-dedup":
+		"Detect duplicate and visually similar images in Serpent, previewing results before moving them to the trash.",
+	"serpent-trim":
+		"Automatically detect transparent or white borders in images and preview batch cropping.",
+	"maibot-birthday":
+		"Help MaiBot remember birthdays, Gregorian and lunar holidays, and custom anniversaries.",
+	biliread:
+		"An AstrBot plugin that summarizes available Bilibili subtitles and responds naturally in character.",
+	pan123:
+		"An archived unofficial Python SDK for the 123 Cloud Drive Open Platform.",
+};
+const descriptions: Record<string, string> =
+	locale === "en" ? englishDescriptions : translatedDescriptions[locale];
+const statuses = Object.fromEntries(
+	["活跃开发", "定期更新", "按需维护", "共同开发", "暂时搁置", "已归档"].map(
+		(state, i) => [state, t.states[i]],
+	),
+);
+const groups = ["ai", "utilities", "plugins", "history"].map((id, i) => ({
+	id,
+	title: t.groups[i],
+}));
+const skill = skills[0];
+---
+<div class:list={["en-overview", beta && "en-beta-overview"]}>
+	{section === "home" && <>
+		<header class="en-card card-base"><p class="en-kicker">{t.personal}</p><h1>{t.hello}</h1><p>{t.intro}</p></header>
+		<section class="en-card card-base">
+			<h2>{t.recent}</h2>
+			<p class="en-subtle">{t.translated}</p>
+			{posts.map(post => <article class="en-post">
+				<p class="en-meta"><time datetime={post.original.data.published.toISOString()}>{post.original.data.published.toISOString().slice(0,10)}</time> · {t.translation}{post.stale ? ` · ${t.pending}` : ""}</p>
+				<h3><a href={`${prefix}/posts/${post.slug}/`}>{post.entry.data.title}</a></h3>
+				<p>{post.entry.data.description}</p>
+				<a class="en-link" href={`${prefix}/posts/${post.slug}/`}>{t.read} {beta ? " ->" : <Icon name="material-symbols:arrow-forward-rounded" aria-hidden="true" />}</a>
+			</article>)}
+			{!posts.length && <p>{t.empty}</p>}
+		</section>
+
+	</>}
+	{section === "projects" && <>
+		<header class="en-card card-base"><p class="en-kicker">{t.open}</p><h1>{t.projects}</h1><p>{t.projectIntro}</p></header>
+		{groups.map(group => <section class="en-card card-base"><h2>{group.title}</h2><div class="en-projects">
+			{projects.filter(project => project.group === group.id).map(project => {
+				const brand = projectBrandIcon(project);
+				return <article class="en-project" id={project.id}>{brand && <img src={brand.src.src} alt="" width="48" height="48" />}<div>
+					<h3>{projectNames[project.id] || project.name}</h3>
+					<p class="en-meta">{statuses[project.status]}{project.forkOf ? ` · ${t.fork}` : ""}</p>
+					<p>{descriptions[project.id]}</p>
+					<a class="en-link" href={`https://github.com/${project.owner || "SodaCodeSave"}/${project.repo}`}>GitHub {beta ? " ->" : <Icon name="material-symbols:arrow-outward-rounded" aria-hidden="true" />}</a>
+					{project.action && <a class="en-link" href={project.action.url} data-no-swup> {project.action.url.startsWith("/") ? t.site : t.download} {beta ? " ->" : <Icon name="material-symbols:arrow-outward-rounded" aria-hidden="true" />}</a>}
+				</div></article>;
+			})}
+		</div></section>)}
+	</>}
+	{section === "skills" && <>
+		<header class="en-card card-base"><p class="en-kicker">{t.workflows}</p><h1>{t.skills}</h1><p>{t.skillsIntro}</p></header>
+		<section class="en-card card-base">
+			<h2>Folder11 Icons</h2><p class="en-meta"><code>{skill.id}</code> · {t.updated} {skill.updated}</p>
+			<p>{t.skillDesc}</p>
+			<div class="en-skill-preview">{skill.preview.map((src, i) => <figure><img src={src} alt={t.colors[i]} width="100" height="100" /><figcaption>{t.colors[i]}</figcaption></figure>)}</div>
+			<p>{t.generator}</p>
+			<div class="en-install" data-skill-install>
+				<strong>{t.install}</strong><button type="button" data-skill-copy>{t.copy}</button>
+				<code data-skill-command>npx skills add {skill.installUrl}</code>
+				<p data-skill-status role="status" aria-live="polite"></p>
+			</div>
+			<p>{t.terminal}</p>
+			<p><a class="en-link" href={skill.archive} download data-no-swup>{t.zip} {beta ? " v" : <Icon name="material-symbols:download-rounded" aria-hidden="true" />}</a> · <a class="en-link" href={skill.skill} data-no-swup>{t.readme} {beta ? " ->" : <Icon name="material-symbols:arrow-outward-rounded" aria-hidden="true" />}</a> · <a class="en-link" href={skill.upstream}>Folder11 {beta ? " ->" : <Icon name="material-symbols:arrow-outward-rounded" aria-hidden="true" />}</a></p>
+			<h3>{t.manual}</h3><p>{t.manualBefore} <code>~/.codex/skills/</code> ({t.manualMiddle} <code>CODEX_HOME/skills/</code>). {t.manualAfter} <code>$folder11-icons</code>. {t.manualEnd}</p>
+			<p class="en-subtle">{t.rights}</p>
+		</section>
+	</>}
+	{section === "about" && <>
+		<header class="en-card card-base"><p class="en-kicker">{t.about}</p><h1>{t.hello}</h1><p>{t.bio}</p><p><a class="en-link" href="https://github.com/SodaCodeSave">@SodaCodeSave</a> · <a class="en-link" href="https://space.bilibili.com/695791514">Bilibili</a> · <a class="en-link" href="https://gitee.com/suda_code/">Gitee</a></p></header>
+		<section class="en-card card-base"><h2>{t.work}</h2>{t.interests.map((interest,i)=><div class="en-post"><h3>{interest}</h3><p>{t.interestTexts[i]}</p></div>)}<a class="en-link" href={`${prefix}/projects/`}>{t.explore} {beta ? " ->" : <Icon name="material-symbols:arrow-forward-rounded" aria-hidden="true" />}</a></section>
+	</>}
+</div>
+<style>
+	.en-overview { display:grid; gap:1rem; }
+	.en-card { padding:1.35rem; min-width:0; }
+	.en-card h1 { font-size:1.8rem; font-weight:700; margin:.3rem 0 .6rem; line-height:1.25; }
+	.en-card h2 { font-size:1.2rem; font-weight:700; margin:0 0 .55rem; }
+	.en-card h3 { font-size:1rem; font-weight:650; margin:.3rem 0; }
+	.en-card p { font-size:.9rem; line-height:1.55; margin:.45rem 0; opacity:.87; }
+	.en-card .en-kicker,.en-card .en-meta,.en-card .en-subtle { font-size:.75rem; color:var(--btn-content); }
+	.en-card .en-kicker { font-weight:700; letter-spacing:.04em; }
+	.en-post { border-top:1px solid var(--line-divider); padding:.9rem 0; margin-top:.6rem; }
+	.en-post a:hover,.en-link:hover { text-decoration:underline; }
+	.en-link { color:var(--primary); font-size:.85rem; font-weight:600; }
+	.en-link svg { display:inline-block; width:1em; height:1em; vertical-align:-.12em; }
+	.en-projects { display:grid; gap:.6rem; margin:.75rem 0; }
+	.en-project { display:flex; align-items:start; gap:.8rem; border:1px solid var(--line-divider); border-radius:.6rem; padding:.75rem; min-width:0; scroll-margin-top:1rem; }
+	.en-project > div { min-width:0; }
+	.en-project img { object-fit:contain; flex:none; width:3rem; height:3rem; }
+	.en-project p { margin:.3rem 0; }
+	.en-skill-preview { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.4rem; margin:.8rem 0; background:var(--page-bg); border-radius:.6rem; padding:.5rem; }
+	.en-skill-preview figure { display:grid; justify-items:center; min-width:0; text-align:center; font-size:.75rem; }
+	.en-skill-preview img { width:min(100%,100px); height:auto; }
+	.en-install { border:1px solid var(--line-divider); background:var(--page-bg); border-radius:.6rem; padding:.75rem; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:.4rem; }
+	.en-install code { width:100%; font-size:.8rem; overflow-wrap:anywhere; }
+	.en-install button { padding:.4rem .6rem; border-radius:.35rem; color:var(--btn-content); background:var(--btn-regular-bg); }
+	.en-install p { margin:0; }
+	.en-install p:empty { display:none; }
+	.en-beta-overview { gap:.75rem; }
+	.en-beta-overview .en-card { border:1px dashed var(--line); border-radius:0; background:transparent; padding:.85rem; color:var(--ink); }
+	.en-beta-overview .en-card h1 { font-size:1.45rem; }
+	.en-beta-overview .en-card h2 { font-size:1rem; }
+	.en-beta-overview .en-card p { font-size:.82rem; }
+	.en-beta-overview .en-kicker,.en-beta-overview .en-meta,.en-beta-overview .en-subtle { color:var(--muted); }
+	.en-beta-overview .en-project,.en-beta-overview .en-install { border:1px dashed var(--line); background:transparent; border-radius:0; }
+	.en-beta-overview .en-post { border-top:1px dashed var(--line); }
+	.en-beta-overview .en-link,.en-beta-overview .en-install button { color:var(--accent); }
+	.en-beta-overview .en-install button { background:transparent; text-decoration:underline; }
+	@media(max-width:520px){ .en-card { padding:1rem; } .en-card h1 { font-size:1.55rem; } }
+</style>

@@ -1,0 +1,62 @@
+---
+import { languageLinks, translationPaths } from "@utils/locale-links";
+import { localeFromPath, localeInfo, localizedShell } from "@utils/locales";
+import { Icon } from "astro-icon/components";
+
+const { beta = false, compact = false } = Astro.props;
+const locale = localeFromPath(Astro.url.pathname);
+const paths = await translationPaths();
+const links = languageLinks(paths, Astro.url.pathname, beta);
+---
+<details class:list={["language-selector",beta && "locale-beta",compact && "locale-compact"]} data-language-selector data-locale-paths={JSON.stringify(paths)} data-locale-beta={String(beta)}>
+	<summary aria-label={localizedShell[locale].lang} title={localizedShell[locale].lang}>
+		{beta ? <span>[{localeInfo[locale].short}]</span> : <><Icon name="material-symbols:language" aria-hidden="true" /><span>{localeInfo[locale].short}</span></>}
+	</summary>
+	<div class="language-menu">
+		{links.map(link => <a href={link.href} hreflang={localeInfo[link.locale].lang} lang={localeInfo[link.locale].lang} data-locale-target={link.locale} data-no-swup data-locale-switch aria-current={link.locale === locale ? "page" : undefined}>{localeInfo[link.locale].label}{link.locale === locale && <span aria-hidden="true">·</span>}</a>)}
+	</div>
+</details>
+<style>
+.language-selector { position:relative; display:inline-flex; color:var(--btn-content); font-size:.8rem; }
+.language-selector summary { display:flex; align-items:center; justify-content:center; gap:.25rem; list-style:none; cursor:pointer; min-height:2.6rem; padding:.3rem .4rem; white-space:nowrap; }
+.language-selector summary::-webkit-details-marker { display:none; }
+.language-selector summary svg { width:1.2rem;height:1.2rem; }
+.language-selector summary:hover { background:var(--btn-plain-bg-hover); border-radius:.5rem; }
+.language-menu { position:absolute; z-index:1000; right:0; top:100%; min-width:9rem; background:var(--card-bg); border:1px solid var(--line-divider); border-radius:.6rem; padding:.3rem; box-shadow:0 8px 24px #0002; }
+.language-menu a { display:flex!important; align-items:center; justify-content:space-between; min-height:2rem; white-space:nowrap; gap:.8rem; padding:.4rem .55rem; border-radius:.35rem; }
+.language-menu a:hover,.language-menu a[aria-current] { background:var(--btn-regular-bg); }
+.locale-beta { color:var(--accent); font-size:inherit; }
+.locale-beta summary { min-height:1.5rem; padding:.1rem; }
+.locale-beta .language-menu { background:var(--bg); border:1px dashed var(--line); border-radius:0; min-width:8rem; }
+.locale-beta .language-menu a:hover,.locale-beta .language-menu a[aria-current] { outline:1px dashed var(--accent); background:transparent; }
+.locale-compact { width:100%; }
+.locale-compact .language-menu { position:static; box-shadow:none; padding:0; border:none; width:100%; }
+.locale-compact[open] { display:block; }
+@media(max-width:400px){ .language-selector:not(.locale-compact):not(.locale-beta).main-header-locale { display:none; } }
+</style>
+<script>
+import { localePath, originalLocalePath, type Locale } from "@utils/locales";
+function updateLanguageLinks() {
+	const original = originalLocalePath(location.pathname);
+	for (const menu of document.querySelectorAll<HTMLDetailsElement>("[data-language-selector]")) {
+		const paths: Record<Locale,string[]> = JSON.parse(menu.dataset.localePaths || "{}");
+		menu.open = false;
+		for (const link of menu.querySelectorAll<HTMLAnchorElement>("a[data-locale-target]")) {
+			const locale = link.dataset.localeTarget as Locale;
+			const exists = locale === "zh-cn" || paths[locale]?.includes(original);
+			link.href = localePath(exists ? original : "/", locale, menu.dataset.localeBeta === "true");
+		}
+	}
+}
+if (!document.documentElement.hasAttribute("data-language-selector-bound")) {
+	document.documentElement.setAttribute("data-language-selector-bound","");
+	document.addEventListener("swup:page:view",updateLanguageLinks);
+	document.addEventListener("site:page:view",updateLanguageLinks);
+	document.addEventListener("click", e => {
+		if (!(e.target instanceof Element)) return;
+		for (const menu of document.querySelectorAll<HTMLDetailsElement>("[data-language-selector][open]"))
+			if (!menu.contains(e.target)) menu.open = false;
+	});
+	document.addEventListener("keydown", e => { if (e.key === "Escape") for (const menu of document.querySelectorAll<HTMLDetailsElement>("[data-language-selector][open]")) { menu.open=false; menu.querySelector("summary")?.focus(); } });
+}
+</script>

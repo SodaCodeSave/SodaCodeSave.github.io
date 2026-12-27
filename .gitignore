@@ -32,3 +32,9 @@ yarn.lock
 
 # workbuddy
 .workbuddy/
+
+# AI translations are generated locally / in Pages build workspace.
+.translation-cache/
+src/content/posts/**/*.en.md
+src/content/posts/**/*.zh-tw.md
+src/content/posts/**/*.ja.md
