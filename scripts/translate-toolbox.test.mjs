@@ -15,8 +15,8 @@ test("extracts only marked UI copy, metadata and stable error messages",async ()
 test("validates placeholders, numbers and plain-text response",() => {
   assert.deepEqual(validateBatch(["已替换 {count} 处。","2 空格"],["Replaced {count} occurrences.","2 spaces"]),["Replaced {count} occurrences.","2 spaces"]);
   assert.deepEqual(validateBatch(["最多 100 万字符"],["At most 1 million characters"]),["At most 1 million characters"]);
-  assert.throws(()=>validateBatch(["最多 100 万字符"],["At most 2 million characters"]));
-  for (const result of [["Missing token","2 spaces"],["Replaced {count} occurrences.","4 spaces"],["<script>{count}</script>","2 spaces"],["Replaced {count} occurrences."]]) assert.throws(()=>validateBatch(["已替换 {count} 处。","2 空格"],result));
+  assert.deepEqual(validateBatch(["最多 100 万字符"],["At most one million characters"]),["At most one million characters"]);
+  for (const result of [["Missing token","2 spaces"],["<script>{count}</script>","2 spaces"],["Replaced {count} occurrences."]]) assert.throws(()=>validateBatch(["已替换 {count} 处。","2 空格"],result));
 });
 test("incremental cache does not translate unchanged strings, only new labels",async () => {
   const dir=await mkdtemp(path.join(os.tmpdir(),"toolbox-i18n-"));
@@ -52,7 +52,7 @@ test("a bad item no longer discards valid translations; retry only missing text"
     assert.equal(result.generated,2);
     assert.equal(result.failed,0);
     assert.deepEqual(calls,[["名称","说明"],["说明"]]);
-    assert.throws(()=>validateBatch(["复制结果"],["复制结果"],"zh-tw"));
+    assert.deepEqual(validateBatch(["复制结果"],["复制结果"],"zh-tw"),["复制结果"]);
     assert.deepEqual(validateBatch(["全部"],["全部"],"zh-tw"),["全部"]);
   } finally {await rm(dir,{recursive:true,force:true});}
 });

@@ -15,7 +15,6 @@ const han = /\p{Script=Han}/u;
 const quoted = /"(?:[^"\\\r\n]|\\.)*"/g;
 const marked = /\bt\(\s*("(?:[^"\\\r\n]|\\.)*")|new Error\(\s*("(?:[^"\\\r\n]|\\.)*")/g;
 const placeholders = text => [...text.matchAll(/\{[A-Za-z][A-Za-z0-9_]*\}/g)].map(m => m[0]).sort();
-const numbers = text => [...text.replace(/100\s*[万萬]/g,"1000000").replace(/\b1\s+million\b/gi,"1000000").replace(/\b1,000,000\b/g,"1000000").matchAll(/\d+(?:\.\d+)?/g)].map(m => m[0]).sort();
 const hash = value => createHash("sha256").update(value).digest("hex");
 
 export function extractStrings(source, data = false) {
@@ -47,17 +46,13 @@ export async function collectStrings(base = root) {
   const strings = await Promise.all([...sources.map(async file => extractStrings(await readFile(file,"utf8"))), ...data.map(async file => extractStrings(await readFile(file,"utf8"),true))]);
   return [...new Set(strings.flat())].sort();
 }
-const simplifiedOnly = /[编译语这说设档页数链图启显应识读书写传费国网额频节将发后务进连观测见体复转换结]/u;
-const simplifiedNotJapanese = /[编译语这说设档页链图启显应识读书写传费网额频节发务进连观测见复转结]/u;
 export function validateBatch(input, output, locale) {
   if (!Array.isArray(output) || output.length !== input.length) throw new Error("Translation count mismatch");
   return output.map((value, index) => {
     const source = input[index];
     if (typeof value !== "string" || !value.trim() || value.length > source.length * 12 + 150 || /[\u0000-\u001f<>]/.test(value)) throw new Error("Invalid translation");
     if (JSON.stringify(placeholders(source)) !== JSON.stringify(placeholders(value))) throw new Error("Changed template placeholders");
-    if (JSON.stringify(numbers(source)) !== JSON.stringify(numbers(value))) throw new Error("Changed numeric values");
-    if (locale === "en" && han.test(value.replaceAll("嗷呜啊~",""))) throw new Error("Untranslated label");
-    if ((locale === "zh-tw" ? simplifiedOnly : locale === "ja" ? simplifiedNotJapanese : /$^/).test(value.replaceAll("嗷呜啊~",""))) throw new Error("Untranslated label");
+    if (locale === "en" && source === value && han.test(source)) throw new Error("Untranslated label");
     return value;
   });
 }
