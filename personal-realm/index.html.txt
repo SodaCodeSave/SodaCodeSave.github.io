@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050505">
+<title>Soda — SodaCodeSave</title>
+<meta name="description" content="苏打的交互个人主页。个人档案、开源项目、博客笔记、Skills 与外部链接。">
+<link rel="icon" href="assets/s.svg">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="mobile.css">
+<script defer src="field.js"></script>
+<script defer src="main.js"></script>
+<link rel="canonical" href="https://sodacodesave.github.io/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Soda / 个人主页">
+<meta property="og:description" content="苏打的个人主页、开源项目、科技博客和 AI Skills。">
+<meta property="og:url" content="https://sodacodesave.github.io/">
+<meta property="og:image" content="https://sodacodesave.github.io/social-card.jpg">
+</head>
+<body>
+<noscript><div style="position:fixed;z-index:100;inset:0;display:grid;place-content:center;text-align:center;background:#080808;color:white"><h1>Soda</h1><p>开启 JavaScript 体验交互主页。</p><p><a href="https://sodacodesave.github.io/blog/" style="text-decoration:underline">进入科技博客</a></p></div></noscript>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+<symbol id="logo" viewBox="0 0 74 48"><path fill="none" stroke="currentColor" stroke-width="5.6" d="M12 35C-3 20 66 -9 59 11C53 27 14 26 12 37C10 55 76 29 61 14M27 44L47 4"/></symbol>
+
+
+
+
+
+<symbol id="g0" viewBox="-20 -20 40 40"><circle r="14"/><ellipse rx="8" ry="18" transform="rotate(48)"/><circle r="2" fill="currentColor"/></symbol>
+<symbol id="g1" viewBox="-20 -20 40 40"><path d="M0 -15 16 -7 0 1 -16 -7ZM-16 0 0 8 16 0M-16 7 0 15 16 7"/></symbol>
+<symbol id="g2" viewBox="-20 -20 40 40"><path d="M-16 13 -5 -11 4 9 9 -2 16 13ZM-15 3 -6 -16M6 -9h10M11 -14v10"/></symbol>
+<symbol id="g3" viewBox="-20 -20 40 40"><rect x="-11" y="-11" width="22" height="22"/><rect x="-11" y="-11" width="22" height="22" transform="rotate(45)"/><circle r="4"/></symbol>
+<symbol id="g4" viewBox="-20 -20 40 40"><ellipse rx="7" ry="17" transform="rotate(55)"/><ellipse rx="7" ry="17" transform="rotate(-55)"/><circle r="2"/></symbol>
+<symbol id="nav0" viewBox="0 0 24 24" fill="none"><path d="M18.4984 19.1511C17.3377 17.4018 15.2947 16.2009 12.9313 16.0569L11.9984 16C11.6652 16.0083 11.3547 16.0194 11.0617 16.0325C8.71722 16.1376 6.66598 17.3796 5.5 19.1511" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M14.9961 10C14.9961 11.6569 13.6529 13 11.9961 13C10.3392 13 8.99609 11.6569 8.99609 10C8.99609 8.34315 10.3392 7 11.9961 7C13.6529 7 14.9961 8.34315 14.9961 10Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M22 12C22 17.5228 17.5228 22 12 22C6.47715 22 2 17.5228 2 12C2 6.47715 6.47715 2 12 2C17.5228 2 22 6.47715 22 12Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></symbol>
+<symbol id="nav1" viewBox="0 0 24 24" fill="none"><path d="M8 7H16.75C18.8567 7 19.91 7 20.6667 7.50559C20.9943 7.72447 21.2755 8.00572 21.4944 8.33329C22 9.08996 22 10.1433 22 12.25C22 15.7612 22 17.5167 21.1573 18.7779C20.7926 19.3238 20.3238 19.7926 19.7779 20.1573C18.5167 21 16.7612 21 13.25 21H12C7.28595 21 4.92893 21 3.46447 19.5355C2 18.0711 2 15.714 2 11V7.94427C2 6.1278 2 5.21956 2.38032 4.53806C2.65142 4.05227 3.05227 3.65142 3.53806 3.38032C4.21956 3 5.1278 3 6.94427 3C8.10802 3 8.6899 3 9.19926 3.19101C10.3622 3.62712 10.8418 4.68358 11.3666 5.73313L12 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M14 17C14 17 17 14.7905 17 14C17 13.2094 14 11 14 11" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M9.99998 17C9.99998 17 7.00001 14.7905 7 14C6.99999 13.2094 10 11 10 11" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></symbol>
+<symbol id="nav2" viewBox="0 0 24 24" fill="none"><path d="M8 17H16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M8 13H12" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M13 2.5V3C13 5.82843 13 7.24264 13.8787 8.12132C14.7574 9 16.1716 9 19 9H19.5M20 10.6569V14C20 17.7712 20 19.6569 18.8284 20.8284C17.6569 22 15.7712 22 12 22C8.22876 22 6.34315 22 5.17157 20.8284C4 19.6569 4 17.7712 4 14V9.45584C4 6.21082 4 4.58831 4.88607 3.48933C5.06508 3.26731 5.26731 3.06508 5.48933 2.88607C6.58831 2 8.21082 2 11.4558 2C12.1614 2 12.5141 2 12.8372 2.11401C12.9044 2.13772 12.9702 2.165 13.0345 2.19575C13.3436 2.34355 13.593 2.593 14.0919 3.09188L18.8284 7.82843C19.4065 8.40649 19.6955 8.69552 19.8478 9.06306C20 9.4306 20 9.83935 20 10.6569Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></symbol>
+<symbol id="nav3" viewBox="0 0 24 24" fill="none"><path d="M10.2222 22C10.5126 22 10.7972 21.9626 11.074 21.897C11.7831 21.729 12.1377 21.6449 12.5688 21.0996C13 20.5543 13 19.9909 13 18.864V4.80464C13 3.71729 13 3.17361 12.4167 2.58825L12.4117 2.58333C11.8264 2 11.4768 2 10.7778 2C8.69873 2 6.9531 3.42754 6.46761 5.35589C4.51798 5.5659 3 7.21679 3 9.22223C3 10.3104 3.44693 11.2942 4.16723 12C3.44693 12.7058 3 13.6896 3 14.7777C3 16.4037 3.99774 17.7964 5.41435 18.3774C6.01243 20.469 7.93854 22 10.2222 22Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M13 9C13 11.2091 11.2091 13 9 13" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M13 12H20.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M18.5 3.25V3.5M19 3.5C19 3.77614 18.7761 4 18.5 4C18.2239 4 18 3.77614 18 3.5C18 3.22386 18.2239 3 18.5 3C18.7761 3 19 3.22386 19 3.5Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M18.5 3.5V4C18.5 5.88562 18.5 6.82843 17.9142 7.41421C17.3284 8 16.3856 8 14.5 8H13" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M18.5 20.5V20C18.5 18.1144 18.5 17.1716 17.9142 16.5858C17.3284 16 16.3856 16 14.5 16H13" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M18.5 20.75V20.5M19 20.5C19 20.2239 18.7761 20 18.5 20C18.2239 20 18 20.2239 18 20.5C18 20.7761 18.2239 21 18.5 21C18.7761 21 19 20.7761 19 20.5Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M20.5 11.75V12M21 12C21 12.2761 20.7761 12.5 20.5 12.5C20.2239 12.5 20 12.2761 20 12C20 11.7239 20.2239 11.5 20.5 11.5C20.7761 11.5 21 11.7239 21 12Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></symbol>
+<symbol id="nav4" viewBox="0 0 24 24" fill="none"><path d="M11.1004 3.00208C7.4515 3.00864 5.54073 3.09822 4.31962 4.31931C3.00183 5.63706 3.00183 7.75796 3.00183 11.9997C3.00183 16.2415 3.00183 18.3624 4.31962 19.6801C5.6374 20.9979 7.75836 20.9979 12.0003 20.9979C16.2421 20.9979 18.3631 20.9979 19.6809 19.6801C20.902 18.4591 20.9916 16.5484 20.9982 12.8996" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M20.4803 3.51751L14.931 9.0515M20.4803 3.51751C19.9863 3.023 16.6587 3.0691 15.9552 3.0791M20.4803 3.51751C20.9742 4.01202 20.9282 7.34329 20.9182 8.04754" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></symbol>
+<symbol id="out" viewBox="0 0 24 24" fill="none"><path d="M11.1004 3.00208C7.4515 3.00864 5.54073 3.09822 4.31962 4.31931C3.00183 5.63706 3.00183 7.75796 3.00183 11.9997C3.00183 16.2415 3.00183 18.3624 4.31962 19.6801C5.6374 20.9979 7.75836 20.9979 12.0003 20.9979C16.2421 20.9979 18.3631 20.9979 19.6809 19.6801C20.902 18.4591 20.9916 16.5484 20.9982 12.8996" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M20.4803 3.51751L14.931 9.0515M20.4803 3.51751C19.9863 3.023 16.6587 3.0691 15.9552 3.0791M20.4803 3.51751C20.9742 4.01202 20.9282 7.34329 20.9182 8.04754" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></symbol>
+<symbol id="arr" viewBox="0 0 24 24" fill="none"><path d="M9.00005 6C9.00005 6 15 10.4189 15 12C15 13.5812 9 18 9 18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></symbol>
+<symbol id="fullscreenIcon" viewBox="0 0 24 24" fill="none"><path d="M15.5 21C16.8956 21 17.5933 21 18.1611 20.8278C19.4395 20.44 20.44 19.4395 20.8278 18.1611C21 17.5933 21 16.8956 21 15.5M21 8.5C21 7.10444 21 6.40666 20.8278 5.83886C20.44 4.56046 19.4395 3.56004 18.1611 3.17224C17.5933 3 16.8956 3 15.5 3M8.5 21C7.10444 21 6.40666 21 5.83886 20.8278C4.56046 20.44 3.56004 19.4395 3.17224 18.1611C3 17.5933 3 16.8956 3 15.5M3 8.5C3 7.10444 3 6.40666 3.17224 5.83886C3.56004 4.56046 4.56046 3.56004 5.83886 3.17224C6.40666 3 7.10444 3 8.5 3" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></symbol>
+<symbol id="eye" viewBox="0 0 24 24" fill="none"><path d="M21.544 11.045C21.848 11.4713 22 11.6845 22 12C22 12.3155 21.848 12.5287 21.544 12.955C20.1779 14.8706 16.6892 19 12 19C7.31078 19 3.8221 14.8706 2.45604 12.955C2.15201 12.5287 2 12.3155 2 12C2 11.6845 2.15201 11.4713 2.45604 11.045C3.8221 9.12944 7.31078 5 12 5C16.6892 5 20.1779 9.12944 21.544 11.045Z" stroke="currentColor" stroke-width="1.5"/><path d="M15 12C15 10.3431 13.6569 9 12 9C10.3431 9 9 10.3431 9 12C9 13.6569 10.3431 15 12 15C13.6569 15 15 13.6569 15 12Z" stroke="currentColor" stroke-width="1.5"/></symbol>
+<symbol id="rotate" viewBox="0 0 24 24" fill="none"><path d="M20.0092 2V5.13219C20.0092 5.42605 19.6418 5.55908 19.4537 5.33333C17.6226 3.2875 14.9617 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22C17.5228 22 22 17.5228 22 12" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></symbol>
+<symbol id="motionIcon" viewBox="0 0 24 24" fill="none"><path d="M12 21C7.75736 21 5.63604 21 4.31802 19.682C3 18.364 3 16.2426 3 12C3 7.75736 3 5.63604 4.31802 4.31802C5.63604 3 7.75736 3 12 3C16.2426 3 18.364 3 19.682 4.31802C21 5.63604 21 7.75736 21 12C21 16.2426 21 18.364 19.682 19.682C18.364 21 16.2426 21 12 21Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M7 14L9 12C9.40894 11.5911 9.61341 11.3866 9.83398 11.2773C10.2536 11.0693 10.7464 11.0693 11.166 11.2773C11.3866 11.3866 11.5911 11.5911 12 12L12 12C12.4089 12.4089 12.6134 12.6134 12.834 12.7227C13.2536 12.9307 13.7464 12.9307 14.166 12.7227C14.3866 12.6134 14.5911 12.4089 15 12L17 10" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></symbol>
+</defs></svg>
+<div id="boot" aria-hidden="true"><svg><use href="#logo"/></svg><span>S O D A</span><i></i></div>
+<div class="shell" data-page="0">
+<canvas id="art" aria-hidden="true"></canvas>
+<div id="fringe" aria-hidden="true">
+<div class="side left"></div><div class="side right"></div>
+<div class="gate tl"></div><div class="gate tr"></div><div class="gate bl"></div><div class="gate br"></div>
+<div class="ladder"></div><div class="ladder second"></div>
+</div>
+<header>
+<button id="home" aria-label="返回个人档案"><svg><use href="#logo"/></svg>Soda<i></i><small>PERSONAL REALM</small></button>
+<div class="compass" aria-hidden="true"><span>− 90</span><i></i><b id="bearing">000°</b><i></i><span>+ 90</span></div>
+<div class="tools">
+<button id="motion" aria-label="切换动效" aria-pressed="true"><svg class="motion-icon" aria-hidden="true"><use href="#motionIcon"/></svg><span>动效开</span></button>
+<button id="focus" aria-label="专注模式" aria-pressed="false"><svg><use href="#eye"/></svg><span>专注</span></button>
+<button id="full" aria-label="全屏" aria-pressed="false"><svg><use href="#fullscreenIcon"/></svg><span>全屏</span></button>
+</div>
+</header>
+<nav aria-label="章节"></nav>
+<main id="content" aria-label="个人主页"></main>
+<button id="touch" aria-label="拖动旋转图形，点按改变场景"></button>
+<div class="legend" aria-hidden="true"></div><span class="bearing-ref" aria-hidden="true"></span><div id="caption" aria-hidden="true"><span></span><b></b><em></em></div>
+<footer>
+<div class="hotkeys"><span>↑ ↓</span> 切换章节 <span>← →</span> 选择条目 <span>空格</span> 变形 <span>F</span> 专注</div>
+<div class="phone">拖动图形旋转 · 轻触变形</div>
+<div class="stepper"><button id="prev" aria-label="上一章"><svg><use href="#arr"/></svg></button><i></i><i></i><i></i><i></i><i></i><button id="next" aria-label="下一章"><svg><use href="#arr"/></svg></button></div>
+<div class="position">X <span id="px">0000</span> Y <span id="py">0000</span><i></i><div class="code"></div></div>
+</footer>
+<div class="cursor"></div>
+<div class="wipe"></div>
+<div class="shutters"></div>
+</div>
+</body></html>

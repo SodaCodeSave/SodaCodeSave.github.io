@@ -37,7 +37,7 @@ const menuLinks: NavBarLink[] = [
     <div class:list={[
         className,
         "card-base shared-header !overflow-visible max-w-[var(--page-width)] h-[4.5rem] !rounded-t-none mx-auto flex items-center justify-between px-2 md:px-4"]}>
-        <a href={localePath("/",locale)} aria-label={t.home} class="shared-brand btn-plain rounded-lg h-10 px-2 shrink-0 font-bold">
+        <a href={locale === "zh-cn" ? "/" : localePath("/",locale)} data-no-swup={locale === "zh-cn" ? "" : undefined} aria-label={locale === "zh-cn" ? "个人主页" : t.home} class="shared-brand btn-plain rounded-lg h-10 px-2 shrink-0 font-bold">
             <div class="flex flex-row text-[var(--primary)] items-center text-md">
                 <Icon name="material-symbols:home-outline-rounded" class="text-[1.55rem] mr-1.5" />
                 {brand}

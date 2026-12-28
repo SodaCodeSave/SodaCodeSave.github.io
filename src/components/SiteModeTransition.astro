@@ -181,11 +181,13 @@
   function getTarget() {
     const here = new URL(location.href);
     const beta = isBeta(here.pathname);
-    const original = beta ? here.pathname.slice(5) || "/" : here.pathname;
+    const candidate = beta ? here.pathname.slice(5) || "/" : here.pathname;
+    const original = normalized(candidate) === "/blog/" ? "/" : candidate;
     const hasMatch = paired(normalized(original));
     const language = original.match(/^\/(en|zh-tw|ja)(?:\/|$)/)?.[1];
-    const home = language ? `/${language}/` : "/";
-    const path = hasMatch ? (beta ? normalized(original) : "/beta"+normalized(original)) : beta ? home : "/beta"+home;
+    const home = language ? `/${language}/` : "/blog/";
+    const ordinary = normalized(original) === "/" ? "/blog/" : normalized(original);
+    const path = hasMatch ? (beta ? ordinary : "/beta"+normalized(original)) : beta ? home : language ? "/beta/"+language+"/" : "/beta/";
     return { url: new URL(path+(hasMatch?here.search+here.hash:""),here), paired:hasMatch };
   }
   function updateReader() {

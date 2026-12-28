@@ -26,10 +26,13 @@ export function originalLocalePath(path: string): string {
 		path
 			.replace(/^\/beta(?=\/|$)/, "")
 			.replace(/^\/(?:en|ja|zh-tw)(?=\/|$)/, "") || "/";
-	return base.endsWith("/") ? base : `${base}/`;
+	const normalized = base.endsWith("/") ? base : `${base}/`;
+	return normalized === "/blog/" ? "/" : normalized;
 }
 export function localePath(path: string, locale: Locale, beta = false): string {
-	return `${beta ? "/beta" : ""}${locale === "zh-cn" ? "" : "/" + locale}${originalLocalePath(path)}`;
+	const original = originalLocalePath(path);
+	if (locale === "zh-cn" && !beta && original === "/") return "/blog/";
+	return `${beta ? "/beta" : ""}${locale === "zh-cn" ? "" : "/" + locale}${original}`;
 }
 export const localizedShell = {
 	"zh-cn": {

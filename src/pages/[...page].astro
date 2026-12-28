@@ -1,42 +1,15 @@
 ---
 import type { GetStaticPaths } from "astro";
-import ContributionHeatmap from "../components/contributions/ContributionHeatmap.astro";
-import Pagination from "../components/control/Pagination.astro";
-import NewYearCountdown from "../components/NewYearCountdown.astro";
-import PostPage from "../components/PostPage.astro";
 import { PAGE_SIZE } from "../constants/constants";
-import MainGridLayout from "../layouts/MainGridLayout.astro";
 import { getSortedPosts } from "../utils/content-utils";
-import { url } from "../utils/url-utils";
 
-export const getStaticPaths = (async ({ paginate }) => {
-	const allBlogPosts = await getSortedPosts();
-	return paginate(allBlogPosts, { pageSize: PAGE_SIZE });
+// Preserve old numbered feed links; the main archive now lives at /blog/.
+export const getStaticPaths = (async () => {
+  const posts = await getSortedPosts();
+  return Array.from({ length: Math.max(0, Math.ceil(posts.length / PAGE_SIZE) - 1) }, (_, i) => ({
+    params: { page: String(i + 2) },
+  }));
 }) satisfies GetStaticPaths;
-// https://github.com/withastro/astro/issues/6507#issuecomment-1489916992
 
-const { page } = Astro.props;
-
-const len = page.data.length;
-const seoTitle =
-	page.currentPage === 1
-		? "苏打苏打水 - 苏打的个人博客｜免费 AI 模型、开发工具与实用脚本"
-		: `第 ${page.currentPage} 页 - 苏打苏打水｜免费 AI 模型、开发工具与实用脚本`;
-const description =
-	page.currentPage === 1
-		? "苏打苏打水（买苏打水送苏打）的个人博客首页，分享国内免费大模型与 Agent 汇总、WorkBuddy 接入 T3Code 教程、CodeBuddy CLI 使用心得以及 Tampermonkey 浏览器美化脚本，持续更新实用折腾记录。"
-		: `苏打苏打水博客文章列表第 ${page.currentPage} 页，按时间顺序收录免费国产大模型汇总、AI 编程工具接入配置、浏览器脚本美化等中文技术教程与折腾笔记。`;
+return Astro.redirect(`/blog/${Astro.params.page}/`, 301);
 ---
-
-<MainGridLayout seoTitle={seoTitle} description={description}>
-    {page.currentPage === 1 && <NewYearCountdown />}
-    {page.currentPage === 1 && <ContributionHeatmap />}
-    {page.currentPage === 1 ? (
-        <div class="recent-heading flex items-center justify-between px-2 my-5">
-            <h2 class="text-lg text-90 font-bold">最近文章</h2>
-            <a href={url("/archive/")} class="text-sm text-[var(--btn-content)] hover:text-[var(--primary)]">查看归档 →</a>
-        </div>
-    ) : <h1 class="text-2xl text-90 font-bold px-2 my-5">文章 · 第 {page.currentPage} 页</h1>}
-    <PostPage page={page}></PostPage>
-    <Pagination class="mx-auto onload-animation" page={page} style={`animation-delay: calc(var(--content-delay) + ${(len)*50}ms)`}></Pagination>
-</MainGridLayout>
