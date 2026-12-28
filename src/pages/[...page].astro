@@ -5,10 +5,13 @@ import { getSortedPosts } from "../utils/content-utils";
 
 // Preserve old numbered feed links; the main archive now lives at /blog/.
 export const getStaticPaths = (async () => {
-  const posts = await getSortedPosts();
-  return Array.from({ length: Math.max(0, Math.ceil(posts.length / PAGE_SIZE) - 1) }, (_, i) => ({
-    params: { page: String(i + 2) },
-  }));
+	const posts = await getSortedPosts();
+	return Array.from(
+		{ length: Math.max(0, Math.ceil(posts.length / PAGE_SIZE) - 1) },
+		(_, i) => ({
+			params: { page: String(i + 2) },
+		}),
+	);
 }) satisfies GetStaticPaths;
 
 return Astro.redirect(`/blog/${Astro.params.page}/`, 301);

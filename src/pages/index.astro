@@ -1,8 +1,12 @@
 ---
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
+
 // Keep the standalone page outside src; the blog's broad image-import glob
 // would otherwise pull its CSS into every page in the main Astro site.
-const homepage = readFileSync(resolve(process.cwd(), "personal-realm/home.html.txt"), "utf8");
+const homepage = readFileSync(
+	resolve(process.cwd(), "personal-realm/home.html.txt"),
+	"utf8",
+);
 ---
 <Fragment set:html={homepage} />
