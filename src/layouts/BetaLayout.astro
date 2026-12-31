@@ -4,6 +4,7 @@ import "katex/dist/katex.css";
 import "../styles/variables.styl";
 import "../styles/markdown-extend.styl";
 import "../styles/beta.css";
+import QuietFooterLink from "@components/QuietFooterLink.astro";
 import BetaArt from "@components/beta/BetaArt.astro";
 import BetaFrame from "@components/beta/BetaFrame.astro";
 import BetaSearch from "@components/beta/BetaSearch.astro";
@@ -151,12 +152,13 @@ const bootGlyphs = renderBetaField(320, 80, 4731);
       <div class:list={["content", path === "/beta/" && "beta-home-content"]}><slot /></div>
     </main>
     <BetaFrame title={t.info} class="bottom">
-      <footer class="status"><span>{statsText}</span><span>© {new Date().getFullYear()} <a href={profilePath}>{localized ? displayBrand : profileConfig.name}</a> · Powered by <a href="https://astro.build/"><strong>Astro</strong></a> &amp; <a href="https://github.com/saicaca/fuwari"><strong>Fuwari</strong></a></span></footer>
+      <footer class="status"><span>{statsText}</span><span>© {new Date().getFullYear()} <QuietFooterLink name={localized ? displayBrand : profileConfig.name} beta /> · Powered by <a href="https://astro.build/"><strong>Astro</strong></a> &amp; <a href="https://github.com/saicaca/fuwari"><strong>Fuwari</strong></a></span></footer>
     </BetaFrame>
   </div>
   <script>
     import "../components/beta/beta-client";
     import "../components/skill-copy";
+    import "../components/quiet-mode";
   </script>
 </body>
 </html>

@@ -4,6 +4,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
+import { isQuietPost } from "@utils/quiet-post.mjs";
 import { getCategoryUrl } from "@utils/url-utils.ts";
 
 type Post = CollectionEntry<"posts">;
@@ -17,6 +18,13 @@ function isOriginal(post: Post): boolean {
 	return (
 		!isTranslation(post) && (import.meta.env.PROD ? !post.data.draft : true)
 	);
+}
+function isListedOriginal(post: Post): boolean {
+	return isOriginal(post) && !isQuietPost(post.data);
+}
+export async function getQuietPosts(): Promise<Post[]> {
+	return (await getCollection("posts", (post) => isOriginal(post) && isQuietPost(post.data)))
+		.sort((a, b) => b.data.published.getTime() - a.data.published.getTime());
 }
 export type TranslationLocale = "en" | "zh-tw" | "ja";
 const translationLanguage: Record<TranslationLocale, string> = {
@@ -39,7 +47,7 @@ export async function getTranslatedPosts(
 ): Promise<TranslatedPost[]> {
 	const all = await getCollection("posts");
 	const originals = new Map(
-		all.filter(isOriginal).map((post) => [post.id, post]),
+		all.filter(isListedOriginal).map((post) => [post.id, post]),
 	);
 	const seen = new Set<string>();
 	const translated: TranslatedPost[] = [];
@@ -78,7 +86,7 @@ export async function getTranslatedPosts(
 
 // Retrieve the Chinese originals and sort them by publication date.
 async function getRawSortedPosts() {
-	const allBlogPosts = await getCollection("posts", isOriginal);
+	const allBlogPosts = await getCollection("posts", isListedOriginal);
 
 	const sorted = allBlogPosts.sort((a, b) => {
 		const dateA = new Date(a.data.published);
@@ -123,7 +131,7 @@ export type Tag = {
 };
 
 export async function getTagList(): Promise<Tag[]> {
-	const allBlogPosts = await getCollection("posts", isOriginal);
+	const allBlogPosts = await getCollection("posts", isListedOriginal);
 
 	const countMap: { [key: string]: number } = {};
 	allBlogPosts.forEach((post: { data: { tags: string[] } }) => {
@@ -148,7 +156,7 @@ export type Category = {
 };
 
 export async function getCategoryList(): Promise<Category[]> {
-	const allBlogPosts = await getCollection("posts", isOriginal);
+	const allBlogPosts = await getCollection("posts", isListedOriginal);
 	const count: { [key: string]: number } = {};
 	allBlogPosts.forEach((post: { data: { category: string | null } }) => {
 		if (!post.data.category) {

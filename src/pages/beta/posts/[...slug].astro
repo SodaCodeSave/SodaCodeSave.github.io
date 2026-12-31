@@ -1,5 +1,6 @@
 ---
 import type { CollectionEntry } from "astro:content";
+import ArticleFreshness from "@components/ArticleFreshness.astro";
 import BetaArt from "@components/beta/BetaArt.astro";
 import BetaFrame from "@components/beta/BetaFrame.astro";
 import BetaLayout from "@layouts/BetaLayout.astro";
@@ -71,24 +72,6 @@ const minDepth = Math.min(...headings.map((heading) => heading.depth));
 const visibleHeadings = headings.filter(
 	(heading) => heading.depth < minDepth + siteConfig.toc.depth,
 );
-const freshnessStates = {
-	current: { label: "当前有效", symbol: "✓" },
-	review: { label: "待复核", symbol: "!" },
-	outdated: { label: "已失效", symbol: "×" },
-};
-const freshness = entry.data.freshness
-	? freshnessStates[entry.data.freshness]
-	: null;
-const history = entry.data.updateHistory
-	.split(/\r?\n/)
-	.map((line) => line.trim())
-	.filter(Boolean);
-const hasFreshness = Boolean(
-	freshness ||
-		entry.data.lastVerified ||
-		entry.data.applicableVersion ||
-		history.length,
-);
 const betaPost = (slug: string) => url(`/beta/posts/${slug}/`);
 const betaArchive = url("/beta/archive/");
 ---
@@ -117,12 +100,7 @@ const betaArchive = url("/beta/archive/");
 				</ul>}
 			</header>
 
-			{hasFreshness && <section class="beta-article-freshness" aria-label="文章时效" data-freshness={entry.data.freshness || "unmarked"}>
-				<h2>── 文章时效 {freshness && <span class:list={["beta-status", entry.data.freshness]}>[{freshness.symbol} {freshness.label}]</span>}</h2>
-				{entry.data.lastVerified && <p>最近核验：<time datetime={entry.data.lastVerified}>{entry.data.lastVerified}</time></p>}
-				{entry.data.applicableVersion && <p>适用范围：{entry.data.applicableVersion}</p>}
-				{history.length > 0 && <details><summary>[展开更新记录 ({history.length})]</summary><ul>{history.map((line) => <li>{line}</li>)}</ul></details>}
-			</section>}
+			<ArticleFreshness status={entry.data.freshness} lastVerified={entry.data.lastVerified} version={entry.data.applicableVersion} history={entry.data.updateHistory} />
 
 			{siteConfig.toc.enable && visibleHeadings.length > 0 && <details class="beta-article-toc">
 				<summary>[文章目录 · {visibleHeadings.length} 节]</summary>
@@ -173,11 +151,10 @@ const betaArchive = url("/beta/archive/");
 	.beta-article-header h1 { font-size: clamp(20px, 3vw, 30px); line-height: 1.45; margin: 0; font-weight: 650; }
 	.beta-article-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .7rem; font-size: 12px; }
 	.beta-article-tags { display: flex; flex-wrap: wrap; gap: .35rem .7rem; list-style: none; margin: 0; padding: 0; font-size: 12px; }
-	.beta-article-freshness, .beta-article-toc, .beta-article-license { margin: 1.1rem 0; line-height: 1.7; }
-	.beta-article-freshness h2, .beta-article-license h2 { font-size: 14px; font-weight: 650; margin: 0 0 .45rem; }
-	.beta-article-freshness p, .beta-article-license p { margin: .25rem 0; font-size: 12px; }
-	.beta-article-freshness summary, .beta-article-toc summary { cursor: pointer; font-size: 13px; }
-	.beta-article-freshness ul { margin: .5rem 0; padding-inline-start: 1.4rem; font-size: 12px; }
+	.beta-article-toc, .beta-article-license { margin: 1.1rem 0; line-height: 1.7; }
+	.beta-article-license h2 { font-size: 14px; font-weight: 650; margin: 0 0 .45rem; }
+	.beta-article-license p { margin: .25rem 0; font-size: 12px; }
+	.beta-article-toc summary { cursor: pointer; font-size: 13px; }
 	.beta-article-toc nav { display: grid; gap: .2rem; margin-top: .5rem; }
 	.beta-article-toc nav a { padding-inline-start: calc(var(--toc-indent, 0) * 1rem); font-size: 12px; }
 	.beta-article-neighbors { display: grid; gap: .65rem; }

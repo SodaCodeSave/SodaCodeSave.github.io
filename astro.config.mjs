@@ -102,7 +102,7 @@ export default defineConfig({
 			}
 		}),
         svelte(),
-		sitemap({ filter: (page) => !new URL(page).pathname.startsWith("/beta/") }),
+		sitemap({ filter: (page) => !/^\/(?:beta|quiet)(?:\/|$)/.test(new URL(page).pathname) }),
 	],
 	markdown: {
 		remarkPlugins: [

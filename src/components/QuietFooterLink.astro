@@ -1,0 +1,20 @@
+---
+interface Props { name: string; beta?: boolean }
+const { name, beta = false } = Astro.props;
+const locale = Astro.url.pathname.match(/^\/(?:beta\/)?(en|ja|zh-tw)(?:\/|$)/)?.[1];
+const labels = {
+  en: { toggle: "Toggle quiet writings", link: "Quiet writings" },
+  "zh-tw": { toggle: "切換隱藏隨筆", link: "靜默隨筆" },
+  ja: { toggle: "非表示の随筆を切り替える", link: "静かな随筆" },
+}[locale as "en" | "zh-tw" | "ja"] ?? { toggle: "切换隐藏随笔", link: "静默随笔" };
+---
+<span class="quiet-footer" data-pagefind-ignore>
+  <button type="button" data-quiet-toggle aria-label={name + " · " + labels.toggle} aria-pressed="false">{name}</button>
+  <span data-quiet-reveal hidden> · <a data-no-swup href={beta ? "/beta/quiet/" : "/quiet/"}>{labels.link}</a></span>
+</span>
+<style>
+  .quiet-footer button { font:inherit; color:inherit; border:0; padding:0; background:transparent; cursor:pointer; }
+  .quiet-footer button:hover, .quiet-footer button:focus-visible { text-decoration:underline; text-underline-offset:.2em; }
+  .quiet-footer a { font:inherit; color:inherit; text-decoration:underline; text-underline-offset:.2em; }
+  [hidden] { display:none !important; }
+</style>

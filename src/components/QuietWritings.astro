@@ -1,0 +1,37 @@
+---
+import { getQuietPosts } from "@utils/content-utils";
+import { formatDateToYYYYMMDD } from "@utils/date-utils";
+interface Props { beta?: boolean }
+const { beta = false } = Astro.props;
+const posts = await getQuietPosts();
+const path = beta ? "/beta/quiet" : "/quiet";
+---
+<section class:list={["quiet-reading", !beta && "card-base"]} data-pagefind-ignore="all">
+  <div data-quiet-disabled>
+    <p class="quiet-muted">此处暂未显示。</p>
+  </div>
+  <div data-quiet-reveal hidden>
+    <header>
+      <p class="quiet-kicker">S I L E N T　/　静默</p>
+      <h1>静默随笔</h1>
+      <p class="quiet-muted">不必每一篇都热闹。</p>
+    </header>
+    <ul>
+      {posts.map(post => <li><time datetime={formatDateToYYYYMMDD(post.data.published)}>{formatDateToYYYYMMDD(post.data.published)}</time><a data-no-swup href={`${path}/${post.slug}/`}>{post.data.title}</a></li>)}
+    </ul>
+    {posts.length === 0 && <p class="quiet-muted">暂时没有随笔。</p>}
+  </div>
+</section>
+<style>
+.quiet-reading { padding:clamp(1.5rem,5vw,3.8rem); min-height:15rem; max-width:100%; overflow-wrap:anywhere; }
+.quiet-kicker { font-size:.68rem; letter-spacing:.14em; color:var(--muted,#888); margin:0 0 1.15rem; }
+.quiet-reading h1 { font-size:clamp(1.45rem,3vw,2rem); font-weight:500; margin:0 0 .6rem; line-height:1.4; }
+.quiet-muted { font-size:.82rem; color:var(--muted,#777); line-height:1.65; }
+:global(.dark:not(.beta-root)) .quiet-muted, :global(.dark:not(.beta-root)) .quiet-kicker { color:#a6a6a6; }
+.quiet-reading ul { list-style:none; margin:2.25rem 0 0; padding:0; }
+.quiet-reading li { display:grid; grid-template-columns:auto minmax(0,1fr); gap:.85rem; align-items:baseline; padding:.8rem 0; border-top:1px solid var(--line-divider,var(--line,#8883)); }
+.quiet-reading li time { color:var(--muted,#888); font-size:.72rem; font-variant-numeric:tabular-nums; }
+.quiet-reading a { color:inherit; text-decoration:none; }
+.quiet-reading a:hover,.quiet-reading a:focus-visible { text-decoration:underline; text-underline-offset:.2em; }
+[hidden] { display:none !important; }
+</style>

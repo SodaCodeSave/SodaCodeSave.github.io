@@ -1,0 +1,31 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { formatDateToYYYYMMDD } from "@utils/date-utils";
+interface Props { entry: CollectionEntry<"posts">; beta?: boolean }
+const { entry, beta = false } = Astro.props;
+const { Content } = await entry.render();
+const archive = beta ? "/beta/quiet/" : "/quiet/";
+---
+<article class:list={["quiet-article", !beta && "card-base"]} data-pagefind-ignore="all">
+  <div data-quiet-disabled>
+    <p class="quiet-muted">此处暂未显示。</p>
+  </div>
+  <div data-quiet-reveal hidden>
+    <a data-no-swup href={archive} class="quiet-muted">← 静默随笔</a>
+    <header>
+      <time class="quiet-muted" datetime={formatDateToYYYYMMDD(entry.data.published)}>{formatDateToYYYYMMDD(entry.data.published)}</time>
+      <h1>{entry.data.title}</h1>
+    </header>
+    <div class:list={["quiet-prose custom-md", beta ? "beta-prose" : "prose dark:prose-invert prose-base !max-w-none"]}><Content /></div>
+  </div>
+</article>
+<style>
+.quiet-article { padding:clamp(1.5rem,5vw,3.8rem); overflow-wrap:anywhere; min-width:0; }
+.quiet-article header { margin:2.25rem 0 2.5rem; }
+.quiet-article h1 { font-size:clamp(1.6rem,3.5vw,2.35rem); font-weight:500; line-height:1.45; margin:1rem 0 0; }
+.quiet-muted { font-size:.8rem; color:var(--muted,#777); line-height:1.6; }
+:global(.dark:not(.beta-root)) .quiet-muted { color:#a6a6a6; }
+.quiet-prose { line-height:1.95; max-width:65ch; min-width:0; }
+.quiet-prose :global(img) { max-width:100%; }
+[hidden] { display:none !important; }
+</style>

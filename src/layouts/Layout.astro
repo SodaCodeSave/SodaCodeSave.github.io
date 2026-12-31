@@ -280,6 +280,7 @@ loadToolboxWidgets();
 import "../components/article-comments";
 import "../components/adaptive-cover";
 import "../components/skill-copy";
+import { syncQuietMode } from "../components/quiet-mode";
 import {
 	OverlayScrollbars,
 	// ScrollbarsHidingPlugin,
@@ -526,7 +527,7 @@ const setup = () => {
 			navbar.classList.add('navbar-hidden')
 		}
 	})
-	window.swup.hooks.on('content:replace', () => { persistIconSymbols(); initCustomScrollbar(); loadToolboxWidgets(); })
+	window.swup.hooks.on('content:replace', () => { persistIconSymbols(); initCustomScrollbar(); loadToolboxWidgets(); syncQuietMode(); })
 	window.swup.hooks.on('visit:start', (visit: {to: {url: string}}) => {
 		// change banner height immediately when a link is clicked
 		const bodyElement = document.querySelector('body')

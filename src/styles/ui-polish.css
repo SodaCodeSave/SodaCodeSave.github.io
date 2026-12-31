@@ -170,11 +170,6 @@
 :where(html:not(.beta-root)) #post-container [data-article-share] {width:auto;margin-left:auto;}
 :where(html:not(.beta-root)) #post-container [data-share-copy] {background:transparent;border:1px solid var(--line-divider);border-radius:.4rem;padding:.28rem .55rem;font-size:.73rem;}
 :where(html:not(.beta-root)) #post-container [data-share-copy]:hover {background:var(--btn-plain-bg-hover);}
-:where(html:not(.beta-root)) #post-container .freshness {padding:.75rem .85rem;border-radius:.55rem;background:var(--btn-card-bg-hover);margin-bottom:.9rem;}
-:where(html:not(.beta-root)) #post-container .freshness-heading {font-size:.88rem;}
-:where(html:not(.beta-root)) #post-container .freshness-description {font-size:.79rem;margin-top:.3rem;}
-:where(html:not(.beta-root)) #post-container .freshness-meta {font-size:.76rem;margin-top:.45rem;}
-:where(html:not(.beta-root)) #post-container .freshness-history {margin-top:.5rem;padding-top:.5rem;}
 :where(html:not(.beta-root)) #post-container .compact-article-toc {border-radius:.55rem;}
 :where(html:not(.beta-root)) #post-container .compact-toc-summary {padding:.6rem .8rem;min-height:2.65rem;}
 :where(html:not(.beta-root)) #post-container .compact-toc-icon {background:transparent;width:1.25rem;height:1.25rem;flex-basis:1.25rem;border-radius:0;}

@@ -98,36 +98,45 @@ const state = status
 	: null;
 ---
 {(state || lastVerified || version || lines.length > 0) && (
-<section class="freshness" aria-label={extra.title} data-freshness={status || "unmarked"}>
-    <div class="freshness-heading">
+<details class="freshness" aria-label={extra.title} data-freshness={status || "unmarked"}>
+    <summary class="freshness-heading">
         <Icon name="material-symbols:update-rounded" aria-hidden="true" />
-        <span class="text-90 font-bold">{extra.title}</span>
+        <span>{extra.title}</span>
         {state && <span class="freshness-badge"><Icon name={state.icon} aria-hidden="true" />{state.label}</span>}
+        {lastVerified && <time class="freshness-date" datetime={lastVerified}>{lastVerified}</time>}
+    </summary>
+    <div class="freshness-info">
+        {state && <p class="freshness-description">{state.description}</p>}
+        <dl class="freshness-meta">
+            {(state || lastVerified) && <div><dt>{extra.verified}</dt><dd>{lastVerified ? <time datetime={lastVerified}>{lastVerified}</time> : extra.unverified}</dd></div>}
+            {version && <div><dt>{extra.scope}</dt><dd>{version}</dd></div>}
+        </dl>
+        {lines.length > 0 && <div class="freshness-history"><strong>{extra.history} ({lines.length})</strong><ul>{lines.map((line) => <li>{line}</li>)}</ul></div>}
     </div>
-    {state && <p class="text-75 freshness-description">{state.description}</p>}
-    <dl class="freshness-meta">
-        {(state || lastVerified) && <div><dt>{extra.verified}</dt><dd>{lastVerified ? <time datetime={lastVerified}>{lastVerified}</time> : extra.unverified}</dd></div>}
-        {version && <div><dt>{extra.scope}</dt><dd>{version}</dd></div>}
-    </dl>
-    {lines.length > 0 && <details class="freshness-history"><summary>{extra.history} ({lines.length})</summary><ul>{lines.map((line) => <li>{line}</li>)}</ul></details>}
-</section>
+</details>
 )}
 <style>
-.freshness { border: 1px solid var(--line-divider); background: var(--btn-card-bg-hover); border-radius: .85rem; padding: .9rem 1rem; margin-bottom: 1.25rem; }
-.freshness-heading { display:flex; align-items:center; gap:.5rem; color:var(--btn-content); flex-wrap:wrap; font-size:.92rem; }
-.freshness-badge { display:inline-flex; align-items:center;gap:.3rem; margin-left:auto; border-radius:.5rem;padding:.25rem .5rem; font-size:.75rem;font-weight:600; background:var(--btn-regular-bg);color:var(--btn-content); }
-.freshness[data-freshness="review"] .freshness-badge { background: #fff0d7; color:#815309; }
-.freshness[data-freshness="outdated"] .freshness-badge { background: #ffe0e3; color:#a22032; }
-.freshness[data-freshness="current"] .freshness-badge { background: #dff3e8; color:#166534; }
-:global(.dark) .freshness[data-freshness="review"] .freshness-badge { background:#392c16;color:#f8d998;}
-:global(.dark) .freshness[data-freshness="outdated"] .freshness-badge {background:#422128;color:#ffc4cc;}
-:global(.dark) .freshness[data-freshness="current"] .freshness-badge {background:#17362a;color:#adf0ca;}
-.freshness-description { font-size:.83rem; line-height:1.65; margin-top:.5rem; }
-.freshness-meta { display:flex; flex-wrap:wrap; column-gap:1.5rem; row-gap:.4rem; margin-top:.65rem; font-size:.8rem;}
-.freshness-meta div { display:flex; gap:.45rem; align-items:baseline; min-width:0;}
-.freshness-meta dt { color:var(--btn-content); font-weight:600; flex-shrink:0; }
-.freshness-meta dd { opacity:.76; color: var(--deep-text); overflow-wrap:anywhere;}
-.freshness-history { margin-top:.7rem; padding-top:.7rem; border-top:1px solid var(--line-divider); font-size:.82rem; }
-.freshness-history summary { cursor:pointer; color:var(--btn-content);font-weight:600;}
-.freshness-history ul { margin:.45rem 0 .2rem; list-style:disc; padding-left:1.3rem; line-height:1.75; }
+.freshness { margin:.2rem 0 .85rem; color:var(--muted,var(--btn-content)); font-size:.79rem; line-height:1.5; }
+.freshness-heading { display:flex; gap:.4rem; align-items:center; flex-wrap:wrap; cursor:pointer; list-style:none; min-height:1.65rem; color:inherit; }
+.freshness-heading::-webkit-details-marker { display:none; }
+.freshness-heading::after { content:"›"; font-size:1rem; margin-inline-start:.1rem; transition:transform .15s; }
+.freshness[open] .freshness-heading::after { transform:rotate(90deg); }
+.freshness-heading:focus-visible { outline:2px solid currentColor; outline-offset:3px; border-radius:.2rem; }
+.freshness-badge { display:inline-flex; align-items:center; gap:.2rem; font-size:.75rem; font-weight:500; color:inherit; }
+.freshness[data-freshness="review"] .freshness-badge { color:#815309; }
+.freshness[data-freshness="outdated"] .freshness-badge { color:#a22032; }
+.freshness[data-freshness="current"] .freshness-badge { color:#166534; }
+:global(.dark) .freshness[data-freshness="review"] .freshness-badge { color:#f8d998;}
+:global(.dark) .freshness[data-freshness="outdated"] .freshness-badge {color:#ffc4cc;}
+:global(.dark) .freshness[data-freshness="current"] .freshness-badge {color:#adf0ca;}
+.freshness-date::before { content:"· "; }
+.freshness-info { border-inline-start:1px solid var(--line-divider,var(--line)); padding-inline-start:.8rem; margin:.4rem 0 .65rem; }
+.freshness-description { font-size:.79rem; margin:0 0 .35rem; }
+.freshness-meta { display:flex; flex-wrap:wrap; gap:.25rem 1rem; margin:0; }
+.freshness-meta div { display:flex; gap:.4rem; align-items:baseline; min-width:0;}
+.freshness-meta dt { font-weight:600; flex-shrink:0; }
+.freshness-meta dd { overflow-wrap:anywhere; margin:0; }
+.freshness-history { margin-top:.45rem; }
+.freshness-history ul { margin:.2rem 0; list-style:disc; padding-inline-start:1.2rem; line-height:1.65; }
+@media(prefers-reduced-motion:reduce) {.freshness-heading::after {transition:none;} }
 </style>

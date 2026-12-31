@@ -1,0 +1,13 @@
+---
+import MainGridLayout from "@layouts/MainGridLayout.astro";
+import QuietArticle from "@components/QuietArticle.astro";
+import { getQuietPosts } from "@utils/content-utils";
+export async function getStaticPaths() {
+  return (await getQuietPosts()).map(entry => ({ params: { slug: entry.slug }, props: { entry } }));
+}
+const { entry } = Astro.props;
+---
+<MainGridLayout title="静默随笔" description="静默随笔">
+  <meta slot="head" name="robots" content="noindex, nofollow" />
+  <QuietArticle entry={entry} />
+</MainGridLayout>

@@ -31,3 +31,10 @@ Pages CMS 的「时效状态」「最近核验日期」「适用版本或环境�
 - [OpenCode 模型列表](https://opencode.ai/docs/console/models/)：部分限免模型仍在文档中，未全部实测。
 - [CodeBuddy ACP](https://www.codebuddy.ai/docs/zh/cli/acp)、[T3 Code ACP](https://t3.codes/docs/providers-acp)：对应的命令和本地配置方式。
 - [Greasy Fork 607255 公开元数据](https://api.greasyfork.org/scripts/607255.json)、文章原脚本 URL、[Tampermonkey](https://tampermonkey.net/)：链接和版本、源码接口字段。未执行下载脚本或真实模型请求。
+
+
+## 静默随笔（负能量）
+
+将一篇 Markdown 文章的 frontmatter 设置为 `category: 负能量`（保留正常的标题、日期、正文与 `draft: false`）。这类文章只通过静默随笔入口浏览，不进入普通文章列表、归档、标签/分类统计、站内搜索、RSS、Sitemap、相关文章或 AI 翻译任务。Fuwari 与 Beta 页脚点击署名可开启或关闭入口，同一浏览器会记住开关。
+
+这是弱化曝光的界面开关，不是隐私或访问控制：仓库与静态页面仍可被直接访问、保存或复制；不要将需要保密的内容提交到公开仓库。已有翻译文件和缓存不会被擅自删除，但静默分类的原文不会再生成或展示译文。

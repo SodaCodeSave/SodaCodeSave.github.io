@@ -289,3 +289,27 @@ test("relaxed publishing accepts localized numeric and formatting expressions",a
   assert.match(result.body,/One million tokens per day/);
   assert.equal(calls.length,1);
 });
+
+
+test("quiet writings never reach the model, even with explicit target or a pre-existing translation", async(t) => {
+  const dir = await mkdtemp(path.join(os.tmpdir(), "soda-quiet-test-"));
+  t.after(() => rm(dir, { recursive:true, force:true }));
+  const postsDir = path.join(dir,"posts"), cacheDir = path.join(dir,"cache");
+  await mkdir(postsDir,{recursive:true});
+  const quiet = raw.replace("category: 技巧", "category: ' 负能量 '");
+  const old = await translate(raw, "quiet.md", {...args, request:mock()});
+  await writeFile(path.join(postsDir,"quiet.md"),quiet);
+  await writeFile(path.join(postsDir,"quiet.en.md"),old);
+  let requests=0;
+  const request=async()=>{requests++;throw new Error("unexpected request")};
+  for(const locale of ["en","zh-tw","ja"]) {
+    assert.deepEqual(await run({postsDir, cacheDir, only:"quiet.md", locale, env, request, log:()=>{}}), {generated:0,cached:0,skipped:1,failed:0});
+  }
+  assert.equal(await readFile(path.join(postsDir,"quiet.en.md"),"utf8"),old);
+  await assert.rejects(readFile(path.join(postsDir,"quiet.ja.md")));
+  assert.equal(eligible(readPost(quiet),"quiet.md"),false);
+  await assert.rejects(translate(quiet,"quiet.md",{...args,request}),/Quiet writings/);
+  await assert.rejects(translateSegmented(quiet,"quiet.md",{...args,request}),/Quiet writings/);
+  assert.equal(requests,0);
+  assert.deepEqual(await readdir(cacheDir),[]);
+});

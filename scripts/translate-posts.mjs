@@ -1,3 +1,4 @@
+import { isQuietPost } from "../src/utils/quiet-post.mjs";
 import { requestTranslationJson, TranslationRequestError } from "./translation-request.mjs";
 import { createHash, randomUUID } from "node:crypto";
 import { mkdir, readFile, readdir, rename, unlink, writeFile } from "node:fs/promises";
@@ -35,7 +36,7 @@ export function readPost(raw) {
 }
 
 export function eligible(post, relative) {
-  if (translatedSuffix.test(relative) || post.metadata.translationOf || post.metadata.draft === true) return false;
+  if (translatedSuffix.test(relative) || post.metadata.translationOf || post.metadata.draft === true || isQuietPost(post.metadata)) return false;
   const lang = String(post.metadata.lang ?? "").toLowerCase().replaceAll("_", "-");
   return lang ? /^zh(?:-|$)/.test(lang) && !/(?:^|-)(?:hant|tw|hk|mo)(?:-|$)/.test(lang) : han.test(post.metadata.title + post.body);
 }
@@ -165,6 +166,7 @@ export function renderTranslation(raw, relative, result, provenance = {}) {
   const locale = provenance.locale ?? "en";
   const { lang } = localeInfo(locale);
   const post = readPost(raw);
+  if (isQuietPost(post.metadata)) throw new Error("Quiet writings are excluded from translation");
   const input = translationInput(post);
   if (!result || typeof result !== "object" || !result.metadata || typeof result.metadata !== "object" || typeof result.body !== "string") throw new Error("Invalid translation");
   const keys = Object.keys(result.metadata).sort();
@@ -224,6 +226,7 @@ function endpointFrom(base) {
 export async function translate(raw, relative, { endpoint, model, key, locale = "en", request = fetch, retryOptions, relaxed = false }) {
   const info = localeInfo(locale);
   const post = readPost(raw);
+  if (isQuietPost(post.metadata)) throw new Error("Quiet writings are excluded from translation");
   if (raw.length > maxText) throw new Error("Source exceeds size limit");
   const mask = maskBody(post.body);
   const payload = await requestTranslationJson(request,endpoint, {
@@ -307,6 +310,7 @@ export function parseFragmentArray(content,count) {
 export async function translateSegmented(raw, relative, {endpoint, model, key, locale = "en", request = fetch, retryOptions, partialCacheFile}) {
   const info = localeInfo(locale);
   const post = readPost(raw);
+  if (isQuietPost(post.metadata)) throw new Error("Quiet writings are excluded from translation");
   if (raw.length > maxText) throw new Error("Source exceeds size limit");
   const sourceMetadata = translationInput(post);
   const metadata = {...sourceMetadata};
