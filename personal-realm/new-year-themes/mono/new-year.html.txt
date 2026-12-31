@@ -1,0 +1,32 @@
+<section id="new-year" aria-label="2027 跨年倒计时">
+  <div class="ny-grid" aria-hidden="true"></div>
+  <div class="ny-orbits" aria-hidden="true">
+    <i></i><i></i><i></i><i></i><i></i>
+    <span class="ny-cross ny-cross-a">+</span><span class="ny-cross ny-cross-b">+</span>
+  </div>
+  <div class="ny-frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <div class="ny-top">
+    <div class="ny-status"><i></i><span id="ny-status-text">EVENT / LIVE</span><small>UTC+08:00</small></div>
+  </div>
+  <div class="ny-center">
+    <div class="ny-eyebrow"><i></i><span>SEASONAL EVENT / 001</span><i></i></div>
+    <div class="ny-years" aria-hidden="true"><span>2026</span><svg viewBox="0 0 24 24"><path d="M3 12h18M15 6l6 6-6 6"/></svg><span>2027</span></div>
+    <h1 id="ny-title">年度跃迁</h1>
+    <p id="ny-subtitle">距离新的一年，还有</p>
+    <div class="ny-clock" role="timer" aria-label="距离 2027 年的时间" aria-live="off">
+      <div><span class="ny-digit" id="ny-hour">00</span><small>HRS <span>时</span></small></div>
+      <b aria-hidden="true">:</b>
+      <div><span class="ny-digit" id="ny-minute">00</span><small>MIN <span>分</span></small></div>
+      <b aria-hidden="true">:</b>
+      <div><span class="ny-digit" id="ny-second">00</span><small>SEC <span>秒</span></small></div>
+    </div>
+    <div class="ny-progress" aria-hidden="true"><span></span><i id="ny-progress-fill"></i></div>
+    <div class="ny-progress-label"><span>2026.12.31</span><span id="ny-percent">00.00%</span><span>2027.01.01</span></div>
+    <a id="ny-blog" class="ny-blog" href="/blog/"><span>进入博客</span><small>ENTER BLOG</small><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18M15 6l6 6-6 6"/></svg></a>
+  </div>
+  <div class="ny-bottom">
+    <span>◇ &nbsp; <span class="ny-long">TEMPORARY REALM / </span>NEW YEAR</span>
+    <span id="ny-local-time">2026.12.31 / 00:00:00</span>
+    <span class="ny-barcode" aria-hidden="true"></span>
+  </div>
+</section>

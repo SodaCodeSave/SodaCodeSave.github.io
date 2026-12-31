@@ -1,0 +1,35 @@
+<section id="new-year" aria-labelledby="ny-title">
+  <div class="ny-screen">
+    <div class="ny-top">
+      <span class="ny-active-label">跨年限定</span>
+      <div class="ny-local"><span>北京时间</span><time id="ny-local-time"></time></div>
+    </div>
+    <div class="ny-stage">
+      <div class="ny-instrument">
+        <div class="ny-heading">
+          <div class="ny-message" aria-live="polite" aria-atomic="true">
+            <h1 id="ny-title">年度交接</h1>
+            <p id="ny-subtitle">距 2027 年 1 月 1 日 00:00</p>
+          </div>
+          <span class="ny-status" id="ny-status-text">等待零点</span>
+        </div>
+        <div class="ny-readout" id="ny-timer" role="timer" aria-live="off" aria-label="跨年倒计时">
+          <div class="ny-unit"><span class="ny-unit-label">小时</span><span class="ny-digit" id="ny-hour">00</span></div>
+          <div class="ny-unit"><span class="ny-unit-label">分钟</span><span class="ny-digit" id="ny-minute">00</span></div>
+          <div class="ny-unit"><span class="ny-unit-label">秒</span><span class="ny-digit" id="ny-second">00</span></div>
+        </div>
+        <div class="ny-rollover" id="ny-rollover" aria-hidden="true" hidden>2027</div>
+        <div class="ny-progress">
+          <div class="ny-progress-heading"><span id="ny-progress-label">跨年进度</span><span id="ny-percent">0.00%</span></div>
+          <div id="ny-progress-track" role="progressbar" aria-labelledby="ny-progress-label" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <span id="ny-progress-fill"></span>
+          </div>
+          <div class="ny-timeline" aria-hidden="true">
+            <time datetime="2026-12-31T00:00:00+08:00">12.31 / 00:00</time><span>06:00</span><span>12:00</span><span>18:00</span><time datetime="2027-01-01T00:00:00+08:00">01.01 / 00:00</time>
+          </div>
+        </div>
+        <div class="ny-actions"><a id="ny-blog" href="/blog/">进入博客</a></div>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,75 @@
+<section id="new-year" aria-labelledby="ny-title" data-phase="countdown">
+  <div class="ny-optics-field" aria-hidden="true">
+    <svg class="ny-optics" viewBox="0 0 1200 750" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+      <defs>
+        <pattern id="ny-grain" width="5" height="5" patternUnits="userSpaceOnUse">
+          <circle cx="1.2" cy="1.2" r=".75" fill="#535042" stroke="none"/>
+        </pattern>
+      </defs>
+      <g class="ny-faint-lines">
+        <path d="M-46 239C250 249 342 155 353-62M-23 252C278 263 355 150 370-72M813 814C831 552 1023 422 1234 420M836 812C855 565 1029 439 1234 437"/>
+        <path d="m-124 120 579 630M-97 90l594 660M-23 93l637 657M232-70l744 820M269-69l740 819M650-48l740 819"/>
+        <path d="M0 404h1200M622 0v750" stroke-dasharray="1 7"/>
+      </g>
+      <g class="ny-aperture">
+        <ellipse cx="615" cy="380" rx="208" ry="200" stroke-dasharray="1 5"/>
+        <ellipse cx="615" cy="380" rx="196" ry="188" opacity=".52"/>
+        <path d="M449 294a188 181 0 0 1 161-93M628 562a188 181 0 0 0 148-83M615 184v24m0 344v24M414 380h21m360 0h22"/>
+        <path d="M615 154v16m0 420v16M380 380h16m438 0h16" opacity=".55"/>
+        <path d="m617 238 151 106-151 107-151-107z" fill="url(#ny-grain)" fill-opacity=".24"/>
+        <path d="m617 262 151 106-151 107-151-107z" fill="#d7d3bf" fill-opacity=".36"/>
+        <path d="m617 286 151 106-151 107-151-107z" fill="url(#ny-grain)" fill-opacity=".26"/>
+        <path d="M466 344v48m302-48v48M617 238v48m0 165v48" opacity=".62"/>
+        <path d="m617 313 79 55-79 55-79-55z" fill="#c9c5ad" fill-opacity=".78"/>
+        <path d="M537 368h160M617 313v110" stroke-dasharray="2 4"/>
+        <path class="ny-signal" d="m617 358 14 10-14 10-14-10z" fill="currentColor" stroke="none"/>
+        <path d="M553 237h9m-4-4v8m129 274h9m-5-4v8" opacity=".8"/>
+      </g>
+    </svg>
+  </div>
+
+  <div class="ny-console">
+    <div class="ny-top-rail">
+      <div class="ny-year-strip" aria-label="2026 年至 2027 年跨年">
+        <span class="ny-strip-date"><time datetime="2026-12-31">2026.12.31</time></span>
+        <span class="ny-strip-active"><i aria-hidden="true"></i><span>跨年</span></span>
+        <span class="ny-strip-date"><time datetime="2027-01-01">2027.01.01</time></span>
+      </div>
+      <div class="ny-trim" aria-hidden="true"></div>
+    </div>
+
+    <div class="ny-menu-caption" role="status">
+      <h1 id="ny-title">年度交接</h1>
+      <p id="ny-greeting" hidden>2027 · 新的旅程，正式开启</p>
+    </div>
+    <div class="ny-menu">
+      <a id="ny-blog" class="ny-blog" href="/blog/">
+        <i aria-hidden="true"></i><span>进入博客</span>
+        <svg viewBox="0 0 16 12" aria-hidden="true"><path d="M3 2h8v8H3zM11 6h4"/></svg>
+      </a>
+    </div>
+
+    <div class="ny-status">
+      <div class="ny-status-title"><i aria-hidden="true"></i><span id="ny-status-text">换年倒计时</span></div>
+      <div class="ny-status-body">
+        <div class="ny-target"><span>目标年份</span><span>2027</span></div>
+        <div class="ny-clock" role="timer" aria-label="距离 2027 年的时间" aria-live="off">
+          <div><span class="ny-digit" id="ny-hour">00</span><small>时</small></div>
+          <div><span class="ny-digit" id="ny-minute">00</span><small>分</small></div>
+          <div><span class="ny-digit" id="ny-second">00</span><small>秒</small></div>
+        </div>
+        <div class="ny-second-ladder" aria-hidden="true">
+          <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+        </div>
+      </div>
+    </div>
+
+    <div class="ny-bottom-rail">
+      <div class="ny-message">
+        <div class="ny-message-copy" id="ny-message">等待北京时间零点</div>
+        <div class="ny-local-time"><span>北京时间</span><time id="ny-local-time" datetime="2026-12-31T00:00:00+08:00">00:00:00</time></div>
+      </div>
+      <div class="ny-trim" aria-hidden="true"></div>
+    </div>
+  </div>
+</section>

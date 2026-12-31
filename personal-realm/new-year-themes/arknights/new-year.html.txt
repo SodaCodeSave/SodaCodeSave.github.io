@@ -1,0 +1,275 @@
+<section id="new-year" aria-labelledby="ny-title">
+  <div class="ny-stage" aria-hidden="true">
+    <svg class="ny-world" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="ny-air" x2=".15" y2="1" gradientUnits="objectBoundingBox">
+          <stop stop-color="#51565a"/><stop offset=".43" stop-color="#a3aaa8"/><stop offset=".68" stop-color="#414647"/><stop offset="1" stop-color="#111517"/>
+        </linearGradient>
+        <radialGradient id="ny-haze" cx="50%" cy="45%" r="51%">
+          <stop stop-color="#f0ead3" stop-opacity=".65"/><stop offset=".48" stop-color="#c7c9bb" stop-opacity=".24"/><stop offset="1" stop-color="#a7aeac" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="ny-steel" x1="0" x2=".85" y1="0" y2="1" gradientUnits="objectBoundingBox">
+          <stop stop-color="#c2c0ad"/><stop offset=".2" stop-color="#7c817b"/><stop offset=".43" stop-color="#42494a"/><stop offset="1" stop-color="#202627"/>
+        </linearGradient>
+        <linearGradient id="ny-beam-face">
+          <stop stop-color="#14191b"/><stop offset=".48" stop-color="#374043"/><stop offset=".51" stop-color="#505454"/><stop offset="1" stop-color="#15191a"/>
+        </linearGradient>
+        <linearGradient id="ny-interior" x1="0" x2=".6" y1="0" y2="1" gradientUnits="objectBoundingBox">
+          <stop stop-color="#8e9586"/><stop offset=".55" stop-color="#ddd7b6"/><stop offset="1" stop-color="#c7b480"/>
+        </linearGradient>
+        <linearGradient id="ny-floor" x2=".25" y2="1" gradientUnits="objectBoundingBox">
+          <stop stop-color="#a1a094"/><stop offset=".26" stop-color="#4c514c"/><stop offset="1" stop-color="#1d2020"/>
+        </linearGradient>
+        <pattern id="ny-perf" width="8" height="8" patternUnits="userSpaceOnUse">
+          <circle cx="2" cy="2" r="1" fill="#cbd0c8"/>
+        </pattern>
+        <pattern id="ny-rib" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(-10)">
+          <path d="M0 0v10" stroke="#b7b6a6" stroke-width="2"/>
+        </pattern>
+        <clipPath id="ny-opening"><path d="M665 259 820 211 853 588 692 664Z"/></clipPath>
+        <filter id="ny-texture" x="0" y="0" width="100%" height="100%">
+          <feTurbulence baseFrequency=".63" numOctaves="3" seed="11" type="fractalNoise" stitchTiles="stitch"/>
+          <feColorMatrix type="saturate" values="0"/>
+        </filter>
+        <filter id="ny-diffuse" x="-70%" y="-70%" width="240%" height="240%">
+          <feGaussianBlur stdDeviation="18"/>
+        </filter>
+        <filter id="ny-soft">
+          <feGaussianBlur stdDeviation="4"/>
+        </filter>
+      </defs>
+
+      <path fill="url(#ny-air)" d="M0 0h1440v900H0z"/>
+      <ellipse cx="744" cy="412" rx="690" ry="440" fill="url(#ny-haze)"/>
+      <g class="ny-distant" fill="none" stroke-linejoin="bevel">
+        <path d="M-30 499 43 480 97 487 151 455 224 466 266 419 301 427 346 399 427 414 507 401 531 414 592 401 677 429 768 394 794 405 850 374 918 380 1004 447 1071 466 1200 453 1260 486 1470 493v212H-30Z" fill="#5c6362" opacity=".44"/>
+        <path d="M-40 561 164 512l120 10 116-66 97 11 49-21 96 5 76-38 144 46 66-15 113 41 98-3 123 44 218 7v144H-40Z" fill="#333b3d" opacity=".62"/>
+        <path d="M-40 551 140 579l82-59 162 29 58-27 60 18 76-40 72 23 88-36 64 38 54-4 64 54 95 9 121 13 83 36 247-22v270H-40Z" fill="#2b3334" opacity=".82"/>
+        <path d="M56 104 312 167l106 159 165 42m-320-285 52 87 168 35 93 140m317-14 91-163 381-103m-360 110 147 21 49 189m-114-205 155 39 81 110" stroke="#e3e5d8" opacity=".38" stroke-width="2"/>
+        <path d="M130 121 499 218l80 116m295-43 50-91 394-98" stroke="#dfe2d6" stroke-width="5" opacity=".51"/>
+        <path d="M309 166 416 330m572-157-92 160m-529-135 62 137m724-136 67 134" stroke="#2b3334" stroke-width="15" opacity=".52"/>
+        <path d="M53 391 235 345l105 36 142 5m484 30 156-62 175 28 87-19M58 404l178-45 103 35 132 3m510 33 141-62 176 27 80-16" stroke="#c7c9bd" stroke-width="1" opacity=".52"/>
+        <path d="M133 437l86-19 86 10 17 46-189 40Zm104 53 74-34 79 10 7 19-147 43Zm700-47 124-26 57 14 41 54-150-5Z" fill="#3f4848" opacity=".77"/>
+        <path d="m88 443 132-33 85 12m-127 73 130-44 92 12m510-24 149-27 68 15m-142 46 75-9 111 28" stroke="#aeb3a5" stroke-width="2" opacity=".5"/>
+        <path d="M214 418 181 557m76-139-26 122m57-112-23 87m59-51-13 44m36-43-9 38m711-85 37 91m-5-89 32 97" stroke="#788079" stroke-width="4" opacity=".63"/>
+        <path d="M216 416 230 389l17-3m-1 28 18-34 13-2m782 42-17-36-23 6m60 38-22-50-16 3" stroke="#cbd0c0" stroke-width="1.5" opacity=".63"/>
+        <path d="m245 386 8-2m19-4 11-3m749 9 10-2m19-5 7-2" stroke="#eedca2" stroke-width="2" opacity=".8"/>
+      </g>
+      <g fill="none" stroke-linecap="round">
+        <path d="M179 93C287 126 317 353 524 391M186 76c171 92 179 296 347 272m716-261c-133 87-114 244-286 306m313-281c-122 100-154 277-312 334"
+          stroke="#252b2b" stroke-width="2.5" opacity=".66"/>
+        <path d="M60 491q121-84 232-43t156 38m535 7q132-85 258-26t198 32" stroke="#e7e6ce" stroke-width="23" opacity=".14" filter="url(#ny-diffuse)"/>
+      </g>
+
+      <path d="M-10 787 551 583 825 536l159 67 478 198v100H-10Z" fill="url(#ny-floor)"/>
+      <g fill="none" stroke="#aeb1a1" stroke-linejoin="bevel" opacity=".39">
+        <path d="M-20 863 539 645 686 603m-313 300 220-226 114-63m133-37L583 900m279-304 67 304m45-247 226 247m-191-225 352 225M18 822l369 2 669-64 321 17M126 902l429-4 488-51 405 10"/>
+        <path d="M317 735 548 750l412-50 118 17M401 690l150 6 357-36 85 9M530 642l25 4 282-22 105 6" stroke-dasharray="8 4 2 4"/>
+      </g>
+      <path d="M444 682 569 616l212-37 140 43-258 106Z" fill="#65706c"/>
+      <path d="M444 682 663 728l258-106-13 24-241 109-223-52Z" fill="#252c2d"/>
+      <path d="M453 680 664 723 905 626m-460 62 219 52 248-104" fill="none" stroke="#b1ae97" opacity=".57"/>
+      <path d="M539 664 601 630l185-41 90 27-210 83Z" fill="#8d8b77" opacity=".38"/>
+      <path d="M632 670 704 685 879 620l-67-17Z" fill="#d3bf84" opacity=".36" filter="url(#ny-soft)"/>
+
+      <g fill="none">
+        <path d="M146 750 497 625 589 606m539 0-118-30-130 4m448 188-317-110-93-11" stroke="#bac2af" stroke-width="3" opacity=".32"/>
+        <path d="M145 750 260 708m88-33 94-32m529-45 54 3m111 39 78 28" stroke="#e2d8ad" stroke-width="3" stroke-dasharray="6 5" opacity=".58"/>
+      </g>
+      <g class="ny-gate">
+        <path d="M558 236 817 141 885 166 938 634 696 729 610 674Z" fill="#232829"/>
+        <path d="M558 236 621 255 676 697 610 674Z" fill="#74796f"/>
+        <path d="M558 236 817 141 885 166 626 263Z" fill="#a8ab97"/>
+        <path d="M616 260 885 166 938 634 696 729Z" fill="url(#ny-steel)"/>
+        <path d="M641 276 856 198 905 614 706 700Z" fill="#232a2b"/>
+        <path d="M654 274 839 211 879 606 705 684Z" fill="#c0b99c"/>
+        <path d="M665 259 820 211 853 588 692 664Z" fill="url(#ny-interior)"/>
+        <g clip-path="url(#ny-opening)">
+          <path d="M638 556 844 494 873 685 683 713Z" fill="#e1d3a3" opacity=".45"/>
+          <path d="M654 616 881 535m-220 46 194-74m-180 57 198-77m-214 40 198-76m-192 30 194-70m-209 36 199-68m-206 21 206-61m-207 23 206-71m-199 17 192-71" fill="none" stroke="#e5dec8" stroke-width="1.5" opacity=".6"/>
+          <path d="M786 211 832 642" stroke="#fff3c4" stroke-width="42" opacity=".7" filter="url(#ny-diffuse)"/>
+          <g class="ny-door ny-door-left">
+            <path d="M640 268 738 236 775 624 685 667Z" fill="#424b48"/>
+            <path d="M672 260 741 236 778 622 714 653Z" fill="url(#ny-steel)"/>
+            <path d="M699 302 727 292 750 544 723 555zm33 279 24-10 3 28-23 11Z" fill="#2b3132"/>
+            <path d="M697 308 719 300 739 514 718 522" fill="none" stroke="#afb09b" opacity=".44"/>
+            <path d="m739 235 36 389" fill="none" stroke="#eee3b0" stroke-width="3" opacity=".67"/>
+            <path d="M706 287 722 281m29 283 17-7" fill="none" stroke="#dae1ce" stroke-width="2"/>
+            <path d="M664 265h36v359h-36z" fill="url(#ny-rib)" opacity=".21"/>
+          </g>
+          <g class="ny-door ny-door-right">
+            <path d="M744 234 825 205 871 588 782 625Z" fill="#303639"/>
+            <path d="M754 239 809 220 850 579 794 604Z" fill="url(#ny-steel)"/>
+            <path d="M777 273 808 262l24 229-30 12zm29 253 25-11 5 32-27 11Z" fill="#252d2e"/>
+            <path d="M747 233 784 623" fill="none" stroke="#d4c18a" stroke-width="2"/>
+            <path d="M777 278 798 270m10 262 22-10" fill="none" stroke="#cad0ba" stroke-width="2" opacity=".61"/>
+          </g>
+        </g>
+        <path d="M642 274 856 198 906 615 707 702 642 274Zm23-15 155-48 33 377-161 76Z" fill="#232929" fill-rule="evenodd" opacity=".38"/>
+        <path d="M630 269 867 186 919 622 701 717M569 241l256-94m-249 90 54 423 53 30m22 8 194-83-45-393" fill="none" stroke="#d2ceaa" stroke-width="2" opacity=".58"/>
+        <path d="M611 282 648 529m13 72 7 50m210-449 21 177m20 166 11 75" fill="none" stroke="#d9ddc9" stroke-width="2.4" opacity=".58"/>
+        <path d="M640 271 865 192l-8 17-212 77Z" fill="#b9bba3"/>
+        <path d="m716 253 64-23 5 16-65 24Z" fill="#c4b572"/>
+        <path d="m732 252 36-13 2 5-35 14Z" fill="#eee1a6"/>
+        <path d="m629 418 15-5 3 25-15 7zM875 410l13-6 3 23-13 7Z" fill="#ead88e"/>
+        <path d="M574 258h25l44 339h-25Z" fill="url(#ny-rib)" opacity=".23"/>
+        <path d="M621 285 647 466m13 87 15 105m199-441 14 133m12 104 13 121" fill="none" stroke="#121719" stroke-width="2" opacity=".77"/>
+        <path d="m649 542 9-3 12 84-11 5Zm242-142 7-3 14 120-8 4Z" fill="#323c3e"/>
+        <path d="m547 644 72-34 36 48 54 22-44 22-128-22Z" fill="#252829"/>
+        <path d="m553 647 60-26 31 40 52 21-32 13Z" fill="#636b62"/>
+        <path d="M863 595 916 578l35 29-18 39-48 19 17-32Z" fill="#323737"/>
+        <path d="m922 585-37 15 32 23 25-15Z" fill="#757a72"/>
+      </g>
+
+      <path class="ny-spill" d="M700 641 854 572 943 740 768 812Z" fill="#e8ce87" opacity="0" filter="url(#ny-diffuse)"/>
+      <path class="ny-bloom" d="M748 238 782 626" fill="none" stroke="#ffebae" stroke-width="18" opacity=".28" filter="url(#ny-diffuse)"/>
+      <g class="ny-near">
+        <path d="M0 0h307L55 619 0 704Z" fill="#262d2d"/>
+        <path d="M47 0h219L99 444l-33 34L0 557V333Z" fill="#171c1e"/>
+        <path d="M175 0h55L42 540 0 588v-49Z" fill="url(#ny-beam-face)"/>
+        <path d="M242 0h9L78 486l-6 7Z" fill="#a8a99a" opacity=".64"/>
+        <path d="M0 270 47 247 228 271l-20 41-164-32L0 299Z" fill="#4f5653"/>
+        <path d="M0 274 40 256 235 279m-229 8 26-13 190 28" stroke="#979b8d" fill="none" opacity=".65"/>
+        <path d="M190 138 230 18h16l-40 122zm-36 130 29-87 11 1-29 89Z" fill="url(#ny-rib)" opacity=".39"/>
+        <path d="M1440 0h-226l-163 464 18 56 371 203Z" fill="#22282a"/>
+        <path d="M1440 12h-156l-127 449 283 124Z" fill="url(#ny-beam-face)"/>
+        <path d="M1278 0h-39l-142 466 26 18Z" fill="#747a71"/>
+        <path d="M1238 0h5l-142 465-4 1Z" fill="#afb2a3"/>
+        <path d="m1133 324 78 41 229-42v60l-249 44-85-53Z" fill="#161c1e"/>
+        <path d="m1133 326 73 46 234-41m-309 6 76 47 232-39" stroke="#8c9388" opacity=".49" fill="none"/>
+        <path d="M0 639 92 593l129 34 75 48 78 39-374 118Zm1440-32-126-26-55 44-51 33-69 43 301 93Z" fill="#1a2122"/>
+        <path d="M0 709 232 647l97 56m1111-44-204-21-119 58" stroke="#8c9384" fill="none" opacity=".46"/>
+      </g>
+      <path d="M0 0h1440v900H0z" filter="url(#ny-texture)" opacity=".14" style="mix-blend-mode:soft-light"/>
+      <g class="ny-dust" fill="#f0ecd1">
+        <circle cx="386.7" cy="430.3" r="0.6" opacity="0.54"/>
+        <circle cx="949.1" cy="543.6" r="0.8" opacity="0.39"/>
+        <circle cx="621.6" cy="230.5" r="0.8" opacity="0.56"/>
+        <circle cx="339.5" cy="567.8" r="0.8" opacity="0.20"/>
+        <circle cx="1152.3" cy="684.8" r="1.8" opacity="0.66"/>
+        <circle cx="677.9" cy="265.2" r="1.8" opacity="0.67"/>
+        <circle cx="1000.6" cy="765.5" r="1.1" opacity="0.42"/>
+        <circle cx="455.1" cy="659.7" r="0.8" opacity="0.69"/>
+        <circle cx="944.8" cy="535.3" r="0.6" opacity="0.61"/>
+        <circle cx="1047.6" cy="708.1" r="0.6" opacity="0.35"/>
+        <circle cx="548.1" cy="173.8" r="1.1" opacity="0.38"/>
+        <circle cx="360.0" cy="229.3" r="1.3" opacity="0.20"/>
+        <circle cx="959.3" cy="534.2" r="1.8" opacity="0.61"/>
+        <circle cx="673.4" cy="449.1" r="0.8" opacity="0.18"/>
+        <circle cx="586.2" cy="546.8" r="1.3" opacity="0.55"/>
+        <circle cx="751.6" cy="515.3" r="0.6" opacity="0.51"/>
+        <circle cx="613.3" cy="114.7" r="0.6" opacity="0.16"/>
+        <circle cx="611.8" cy="365.5" r="0.8" opacity="0.45"/>
+        <circle cx="978.4" cy="429.2" r="1.1" opacity="0.43"/>
+        <circle cx="1073.5" cy="293.5" r="1.3" opacity="0.17"/>
+        <circle cx="868.0" cy="287.2" r="1.8" opacity="0.55"/>
+        <circle cx="764.6" cy="255.0" r="1.8" opacity="0.54"/>
+        <circle cx="523.2" cy="654.7" r="0.8" opacity="0.45"/>
+        <circle cx="426.7" cy="283.9" r="1.8" opacity="0.72"/>
+        <circle cx="1249.2" cy="603.1" r="1.1" opacity="0.32"/>
+        <circle cx="627.9" cy="758.3" r="1.3" opacity="0.40"/>
+        <circle cx="831.8" cy="712.9" r="1.8" opacity="0.27"/>
+        <circle cx="425.8" cy="677.0" r="0.8" opacity="0.66"/>
+        <circle cx="439.9" cy="519.1" r="0.8" opacity="0.31"/>
+        <circle cx="1020.9" cy="241.0" r="1.1" opacity="0.31"/>
+        <circle cx="577.6" cy="294.5" r="0.6" opacity="0.22"/>
+        <circle cx="542.7" cy="165.6" r="1.1" opacity="0.18"/>
+        <circle cx="906.6" cy="113.8" r="1.8" opacity="0.50"/>
+        <circle cx="592.2" cy="716.5" r="1.3" opacity="0.39"/>
+        <circle cx="833.3" cy="488.3" r="1.1" opacity="0.31"/>
+        <circle cx="325.4" cy="244.0" r="1.1" opacity="0.47"/>
+        <circle cx="594.2" cy="241.4" r="0.6" opacity="0.52"/>
+        <circle cx="833.7" cy="786.2" r="1.1" opacity="0.38"/>
+        <circle cx="1024.5" cy="595.8" r="0.8" opacity="0.17"/>
+        <circle cx="688.4" cy="603.9" r="0.8" opacity="0.28"/>
+        <circle cx="922.6" cy="170.9" r="1.1" opacity="0.27"/>
+        <circle cx="530.9" cy="339.3" r="0.6" opacity="0.27"/>
+        <circle cx="771.4" cy="654.0" r="1.3" opacity="0.23"/>
+        <circle cx="341.2" cy="276.1" r="1.3" opacity="0.53"/>
+        <circle cx="1143.8" cy="708.8" r="1.1" opacity="0.70"/>
+        <circle cx="462.3" cy="443.4" r="1.8" opacity="0.72"/>
+        <circle cx="504.9" cy="761.7" r="1.8" opacity="0.33"/>
+        <circle cx="738.7" cy="152.4" r="0.8" opacity="0.49"/>
+        <circle cx="702.2" cy="117.0" r="0.8" opacity="0.38"/>
+        <circle cx="780.2" cy="309.6" r="0.6" opacity="0.57"/>
+        <circle cx="1052.3" cy="554.9" r="1.3" opacity="0.50"/>
+        <circle cx="553.4" cy="283.8" r="1.1" opacity="0.24"/>
+        <circle cx="1035.1" cy="293.0" r="1.1" opacity="0.54"/>
+        <circle cx="579.3" cy="219.5" r="1.8" opacity="0.53"/>
+        <circle cx="1066.6" cy="145.4" r="0.8" opacity="0.57"/>
+        <circle cx="767.0" cy="661.1" r="1.8" opacity="0.22"/>
+        <circle cx="954.0" cy="214.5" r="1.1" opacity="0.27"/>
+        <circle cx="713.2" cy="606.3" r="0.8" opacity="0.35"/>
+        <circle cx="1186.4" cy="233.5" r="0.8" opacity="0.61"/>
+        <circle cx="882.7" cy="362.6" r="0.6" opacity="0.36"/>
+        <circle cx="700.7" cy="770.5" r="0.6" opacity="0.35"/>
+        <circle cx="892.6" cy="392.1" r="1.3" opacity="0.28"/>
+        <circle cx="792.4" cy="549.2" r="0.8" opacity="0.44"/>
+        <circle cx="562.5" cy="357.8" r="1.3" opacity="0.23"/>
+        <circle cx="356.4" cy="164.4" r="0.6" opacity="0.42"/>
+        <circle cx="691.7" cy="566.3" r="0.8" opacity="0.44"/>
+        <circle cx="716.3" cy="577.8" r="0.6" opacity="0.46"/>
+        <circle cx="478.7" cy="521.8" r="0.8" opacity="0.39"/>
+        <circle cx="956.4" cy="736.2" r="0.8" opacity="0.68"/>
+        <circle cx="328.5" cy="482.4" r="1.1" opacity="0.36"/>
+        <circle cx="1047.6" cy="778.2" r="1.1" opacity="0.57"/>
+        <circle cx="283.2" cy="196.8" r="1.1" opacity="0.37"/>
+        <circle cx="775.9" cy="791.3" r="1.3" opacity="0.51"/>
+        <circle cx="1066.7" cy="668.7" r="1.3" opacity="0.55"/>
+        <circle cx="423.4" cy="121.4" r="1.8" opacity="0.22"/>
+        <circle cx="766.2" cy="228.5" r="0.8" opacity="0.45"/>
+        <circle cx="811.8" cy="450.9" r="0.6" opacity="0.37"/>
+        <circle cx="234.3" cy="456.8" r="1.8" opacity="0.16"/>
+        <circle cx="718.2" cy="691.7" r="1.8" opacity="0.56"/>
+        <circle cx="971.0" cy="676.8" r="0.8" opacity="0.73"/>
+        <circle cx="1058.7" cy="753.7" r="1.3" opacity="0.27"/>
+        <circle cx="464.8" cy="491.2" r="1.1" opacity="0.53"/>
+        <circle cx="393.0" cy="126.9" r="1.8" opacity="0.46"/>
+        <circle cx="888.9" cy="584.2" r="1.3" opacity="0.64"/>
+        <circle cx="1098.4" cy="664.0" r="1.8" opacity="0.27"/>
+        <circle cx="774.8" cy="676.7" r="1.1" opacity="0.39"/>
+        <circle cx="952.5" cy="370.0" r="0.8" opacity="0.72"/>
+        <circle cx="759.2" cy="215.2" r="1.8" opacity="0.61"/>
+        <circle cx="659.2" cy="691.4" r="1.8" opacity="0.28"/>
+        <circle cx="807.3" cy="789.9" r="1.8" opacity="0.71"/>
+        <circle cx="711.6" cy="624.2" r="1.1" opacity="0.22"/>
+        <circle cx="858.3" cy="509.9" r="1.1" opacity="0.63"/>
+        <circle cx="789.8" cy="488.8" r="1.3" opacity="0.16"/>
+        <circle cx="650.6" cy="511.1" r="1.3" opacity="0.66"/>
+        <circle cx="386.8" cy="305.6" r="0.8" opacity="0.71"/>
+        <circle cx="440.7" cy="661.5" r="0.8" opacity="0.25"/>
+        <circle cx="695.1" cy="498.6" r="0.8" opacity="0.65"/>
+        <circle cx="489.6" cy="333.4" r="0.6" opacity="0.68"/>
+        <circle cx="664.3" cy="366.9" r="1.3" opacity="0.33"/>
+        <circle cx="1333.7" cy="405.7" r="0.8" opacity="0.54"/>
+        <circle cx="892.4" cy="781.4" r="1.8" opacity="0.36"/>
+        <circle cx="645.4" cy="316.3" r="1.1" opacity="0.58"/>
+        <circle cx="815.6" cy="580.1" r="0.8" opacity="0.39"/>
+        <circle cx="468.3" cy="303.6" r="0.8" opacity="0.24"/>
+        <circle cx="622.7" cy="575.6" r="0.8" opacity="0.51"/>
+      </g>
+      <g fill="none" stroke="#d5d9c8" opacity=".37" stroke-width="1" vector-effect="non-scaling-stroke">
+        <path d="M325 192H211v53m904-53h114v53M211 636v48h114m904-48v48h-114"/>
+        <path d="M245 203h86m782 0h88m-966 466h76m823 0h74" stroke-dasharray="3 5"/>
+      </g>
+      <path d="M264 610h74v40h-74zm850 4h68v40h-68Z" fill="url(#ny-perf)" opacity=".31"/>
+    </svg>
+  </div>
+
+  <div class="ny-hud">
+    <p class="ny-ribbon">跨年限定</p>
+    <div class="ny-clock" role="timer" aria-label="距离 2027 年的时间" aria-live="off">
+      <span id="ny-clock-label">距零点 <span class="ny-zone">UTC+08</span></span>
+      <span class="ny-digits"><span id="ny-hour">--</span><b aria-hidden="true">:</b><span id="ny-minute">--</span><b aria-hidden="true">:</b><span id="ny-second">--</span></span>
+    </div>
+    <div class="ny-caption">
+      <p class="ny-dates" id="ny-subtitle">2026.12.31 <span aria-hidden="true">/</span> 2027.01.01</p>
+      <h1 id="ny-title">零点回廊</h1>
+      <p id="ny-announcement" class="ny-sr" role="status"></p>
+    </div>
+    <a id="ny-blog" href="/blog/">
+      <span>进入博客</span>
+      <svg aria-hidden="true" focusable="false" viewBox="0 0 18 18"><path d="M5 3.5 11 9l-6 5.5m5-11 6 5.5-6 5.5"/></svg>
+    </a>
+  </div>
+</section>

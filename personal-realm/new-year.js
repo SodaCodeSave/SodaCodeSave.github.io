@@ -1,69 +1,92 @@
-// Use a fixed UTC+08:00 event window, independent of the visitor's time zone.
 ;(() => {
-  const startsAt = Date.parse('2026-12-31T00:00:00+08:00')
-  const midnight = Date.parse('2027-01-01T00:00:00+08:00')
-  const endsAt = midnight + 10000
-  const root = document.documentElement
-  const scene = document.getElementById('new-year')
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)')
-  const byId = id => document.getElementById(id)
-  const digits = ['hour','minute','second'].map(part => byId('ny-' + part))
-  const format = value => String(value).padStart(2, '0')
-  let timer = 0, restored = false
-  function restore() {
-    if (restored) return
-    restored = true
-    clearTimeout(timer)
-    document.removeEventListener('visibilitychange', update)
-    window.removeEventListener('pageshow', update)
-    root.classList.remove('new-year-active')
-    scene.remove()
+  const page = document.documentElement
+  const event = document.getElementById('new-year-event')
+
+  if (!page.classList.contains('new-year-active')) {
+    event.remove()
     startPersonalRealm()
+    return
   }
-  function update() {
+
+  const themes = [
+    { id: 'mono', label: '黑白', create: createMonoScene },
+    { id: 'endfield', label: '终末地', create: createEndfieldScene },
+    { id: 'arknights', label: '明日方舟', create: createArknightsScene },
+    { id: 'delta', label: '三角洲', create: createDeltaScene },
+    { id: 'nier', label: '尼尔', create: createNierScene },
+  ]
+  const { startsAt, midnight, endsAt } = newYearWindow
+  const shadow = document.getElementById('new-year-scene').attachShadow({ mode: 'open' })
+  const button = document.getElementById('new-year-shuffle')
+  const themeLabel = document.getElementById('new-year-theme-label')
+  const eventLifetime = new AbortController()
+  const originalTitle = document.title
+  const icon = document.querySelector('link[rel="icon"]')
+  const originalIcon = icon.getAttribute('href')
+  let sceneLifetime
+  let currentTheme
+  let render
+  let timer
+
+  function unmountScene() {
+    sceneLifetime?.abort()
+    shadow.getElementById('new-year')?.getAnimations({ subtree: true })
+      .forEach(animation => animation.cancel())
+    shadow.replaceChildren()
+  }
+
+  function restore() {
+    const moveFocus = event.contains(document.activeElement)
+    eventLifetime.abort()
+    unmountScene()
+    event.remove()
+    page.classList.remove('new-year-active')
+    document.title = originalTitle
+    icon.setAttribute('href', originalIcon)
+    startPersonalRealm()
+    if (moveFocus) document.getElementById('home').focus({ preventScroll: true })
+  }
+
+  function update(nextTheme) {
     clearTimeout(timer)
     const now = Date.now()
-    if (now < startsAt || now >= endsAt) { restore(); return }
-    const seconds = Math.max(0, Math.ceil((midnight - now) / 1000))
-    const values = [Math.floor(seconds / 3600), Math.floor(seconds % 3600 / 60), seconds % 60]
-    digits.forEach((el, i) => {
-      const text = format(values[i])
-      if (el.textContent !== text) {
-        el.textContent = text
-        if (!reduced.matches) el.animate([{opacity:.35,transform:'translateY(-5px)'},{opacity:1,transform:'none'}],{duration:250,easing:'cubic-bezier(.2,.8,.2,1)'})
-      }
-    })
-    const percentage = Math.min(100, Math.max(0, (now - startsAt) / (midnight - startsAt) * 100))
-    byId('ny-progress-fill').style.width = percentage + '%'
-    byId('ny-percent').textContent = percentage.toFixed(2) + '%'
-    const beijing = new Date(now + 8 * 3600000).toISOString()
-    byId('ny-local-time').textContent = beijing.slice(0,10).replaceAll('-','.') + ' / ' + beijing.slice(11,19)
-    if (now >= midnight) {
-      scene.dataset.phase = 'celebrate'
-      byId('ny-title').textContent = '新年快乐'
-      byId('ny-subtitle').textContent = '2027 · 新的旅程，正式开启'
-      byId('ny-status-text').textContent = 'EVENT / COMPLETE'
-    } else {
-      scene.dataset.phase = seconds <= 10 ? 'final' : 'countdown'
+    if (now < startsAt || now >= endsAt) {
+      restore()
+      return
     }
-    // Recalculate from the clock, never decrement a stale counter.
-    timer = setTimeout(update, Math.min(1000 - (now % 1000), endsAt - now))
-  }
-  if (!root.classList.contains('new-year-active')) { restore(); return }
-  const button = byId('ny-blog')
-  if (matchMedia('(hover:hover) and (pointer:fine)').matches) {
-    button.addEventListener('pointermove', e => {
-      if (reduced.matches || e.pointerType !== 'mouse') return
-      const box = button.getBoundingClientRect()
-      button.style.setProperty('--ny-x', 5 * (e.clientX - box.left - box.width / 2) / (box.width / 2) + 'px')
-      button.style.setProperty('--ny-y', 4 * (e.clientY - box.top - box.height / 2) / (box.height / 2) + 'px')
-    }, {passive:true})
-    button.addEventListener('pointerleave', () => {
-      button.style.setProperty('--ny-x','0px')
-      button.style.setProperty('--ny-y','0px')
+    if (Number.isInteger(nextTheme)) {
+      unmountScene()
+      currentTheme = nextTheme
+      const theme = themes[currentTheme]
+      const template = document.getElementById('new-year-theme-' + theme.id)
+      event.dataset.theme = theme.id
+      shadow.append(template.content.cloneNode(true))
+      sceneLifetime = new AbortController()
+      render = theme.create(shadow, sceneLifetime.signal)
+      themeLabel.textContent = '当前样式：' + theme.label
+    }
+
+    const remaining = Math.max(0, Math.ceil((midnight - now) / 1000))
+    const phase = now >= midnight ? 'celebrate' : remaining <= 10 ? 'final' : 'countdown'
+    render({
+      phase,
+      values: [Math.floor(remaining / 3600), Math.floor(remaining % 3600 / 60), remaining % 60],
+      percentage: Math.min(100, (now - startsAt) * 100 / (midnight - startsAt)),
+      beijing: new Date(now + 8 * 3600000).toISOString(),
     })
+    document.title = phase === 'celebrate' ? '新年快乐 / 2027' : '跨年限定 / 2027'
+    timer = setTimeout(update, Math.min(1000 - now % 1000, endsAt - now))
   }
-  document.addEventListener('visibilitychange', update)
-  window.addEventListener('pageshow', update)
-  update()
+
+  const options = { signal: eventLifetime.signal }
+  icon.setAttribute('href', 'data:,')
+  event.hidden = false
+  button.addEventListener('click', () => {
+    const offset = 1 + Math.floor(Math.random() * (themes.length - 1))
+    update((currentTheme + offset) % themes.length)
+  }, options)
+  document.addEventListener('visibilitychange', () => update(), options)
+  window.addEventListener('pageshow', () => update(), options)
+  window.addEventListener('focus', () => update(), options)
+  update(Math.floor(Math.random() * themes.length))
 })()
