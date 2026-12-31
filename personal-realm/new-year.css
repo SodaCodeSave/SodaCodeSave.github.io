@@ -35,10 +35,9 @@ html.new-year-active #new-year { display:grid }
 .ny-frame>i:nth-child(3){bottom:0;left:0;border-bottom-width:1px;border-left-width:1px}
 .ny-frame>i:nth-child(4){bottom:0;right:0;border-bottom-width:1px;border-right-width:1px}
 .ny-top,.ny-bottom {position:absolute;left:calc(var(--ny-edge) + 12px);right:calc(var(--ny-edge) + 12px);display:flex;justify-content:space-between;align-items:center;gap:10px}
-.ny-top {top:clamp(28px,5.8vh,68px)}.ny-bottom{bottom:clamp(28px,5.8vh,68px);font:10px var(--mono,monospace);letter-spacing:1px;color:#b0b0b0}
-.ny-brand,.ny-status {display:flex;align-items:center;gap:10px;white-space:nowrap}
-.ny-brand svg{width:37px;height:24px;stroke-width:0}.ny-brand>span{font-size:20px;letter-spacing:-.6px}
-.ny-brand small,.ny-status small,.ny-status span{font:10px var(--mono,monospace);color:#aaa;letter-spacing:1.25px}
+.ny-top {top:clamp(28px,5.8vh,68px);justify-content:flex-end}.ny-bottom{bottom:clamp(28px,5.8vh,68px);font:10px var(--mono,monospace);letter-spacing:1px;color:#b0b0b0}
+.ny-status {display:flex;align-items:center;gap:10px;white-space:nowrap}
+.ny-status small,.ny-status span{font:10px var(--mono,monospace);color:#aaa;letter-spacing:1.25px}
 .ny-status i {width:6px;height:6px;background:white;transform:rotate(45deg);animation:ny-pulse 1.8s ease-in-out infinite}
 @keyframes ny-pulse{50%{opacity:.28}}
 .ny-status small{padding:5px 7px;border:1px solid #ffffff40}
@@ -62,14 +61,14 @@ html.new-year-active #new-year { display:grid }
 .ny-progress i{display:block;height:100%;width:0;background:#e7e7e7;mask-image:repeating-linear-gradient(90deg,#000 0 4px,transparent 4px 6px);transition:width .35s linear}
 .ny-progress-label{width:min(100%,510px);display:flex;justify-content:space-between;gap:10px;font:9px var(--mono,monospace);letter-spacing:.06em;color:#a0a0a0;margin-top:8px}
 .ny-blog{
- position:relative;display:grid;grid-template-columns:auto 24px;column-gap:28px;row-gap:2px;align-items:center;text-align:left;
- margin-top:clamp(24px,6vh,60px);padding:13px 21px;min-height:53px;min-width:170px;border:1px solid #d7d7d7;
+ position:relative;display:grid;grid-template-columns:1fr 17px;column-gap:8px;row-gap:2px;place-content:center;align-items:center;text-align:left;
+ margin-top:clamp(24px,6vh,60px);padding:6px 10px;min-height:44px;width:114px;border:1px solid #d7d7d7;
  background:#101010;color:#fff;transition:background .35s,color .35s,transform .35s var(--ease);
  transform:translate(var(--ny-x,0),var(--ny-y,0));touch-action:manipulation;
 }
-.ny-blog span{font-size:16px;letter-spacing:.12em;grid-column:1;grid-row:1}
-.ny-blog small{font:8px var(--mono,monospace);letter-spacing:1.2px;grid-column:1;grid-row:2;color:inherit;opacity:.65}
-.ny-blog svg{grid-column:2;grid-row:1/3;width:23px;height:23px;stroke-width:1;transition:transform .35s var(--ease)}
+.ny-blog span{font-size:13px;letter-spacing:.08em;grid-column:1;grid-row:1}
+.ny-blog small{font:7px var(--mono,monospace);letter-spacing:1px;grid-column:1;grid-row:2;color:inherit;opacity:.65}
+.ny-blog svg{grid-column:2;grid-row:1/3;width:17px;height:17px;stroke-width:1;transition:transform .35s var(--ease)}
 .ny-blog:before,.ny-blog:after{position:absolute;content:"";width:9px;height:9px;border-color:currentColor;border-style:solid;transition:inset .35s var(--ease);pointer-events:none}
 .ny-blog:before{top:-5px;left:-5px;border-width:1px 0 0 1px}
 .ny-blog:after{bottom:-5px;right:-5px;border-width:0 1px 1px 0}
@@ -81,7 +80,7 @@ html.new-year-active #new-year { display:grid }
 #new-year[data-phase="celebrate"] .ny-years span:last-child{color:white;text-shadow:0 0 22px #fff7}
 @keyframes ny-burst{0%{opacity:.25;transform:scale(.78)}45%{opacity:1;transform:scale(1.24)}100%{opacity:.68;transform:scale(1)}}
 @media(max-width:620px){
- .ny-brand small,.ny-status span,.ny-long,.ny-barcode{display:none}
+ .ny-status span,.ny-long,.ny-barcode{display:none}
  .ny-status small{font-size:9px;padding:4px 6px}
  .ny-top,.ny-bottom{left:calc(var(--ny-edge) + 8px);right:calc(var(--ny-edge) + 8px)}
  .ny-center{width:min(85vw,420px)}
@@ -94,7 +93,7 @@ html.new-year-active #new-year { display:grid }
 @media(max-height:560px) and (orientation:landscape){
  .ny-center{gap:0;max-width:76vw}.ny-years{margin-top:7px;font-size:25px}#ny-title{font-size:28px}#ny-subtitle{margin-top:3px}
  .ny-clock{margin-top:12px}.ny-digit{font-size:55px}.ny-clock>div{padding:3px 4px 5px}.ny-clock small{margin-top:2px}
- .ny-progress{margin-top:8px}.ny-blog{margin-top:14px;padding:7px 15px;min-height:39px}.ny-progress-label{margin-top:4px}
+ .ny-progress{margin-top:8px}.ny-blog{margin-top:14px}.ny-progress-label{margin-top:4px}
  .ny-top{top:17px}.ny-bottom{bottom:17px}
 }
 @media(max-height:640px) and (orientation:portrait){

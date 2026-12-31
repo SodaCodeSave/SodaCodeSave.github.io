@@ -6,7 +6,6 @@
   </div>
   <div class="ny-frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
   <div class="ny-top">
-    <div class="ny-brand"><svg viewBox="0 0 74 48" aria-hidden="true"><use href="#logo"/></svg><span>Soda</span><small> / PERSONAL REALM</small></div>
     <div class="ny-status"><i></i><span id="ny-status-text">EVENT / LIVE</span><small>UTC+08:00</small></div>
   </div>
   <div class="ny-center">
