@@ -1,7 +1,11 @@
 ---
 import type { CollectionEntry } from "astro:content";
 import { formatDateToYYYYMMDD } from "@utils/date-utils";
-interface Props { entry: CollectionEntry<"posts">; beta?: boolean }
+
+interface Props {
+	entry: CollectionEntry<"posts">;
+	beta?: boolean;
+}
 const { entry, beta = false } = Astro.props;
 const { Content } = await entry.render();
 const archive = beta ? "/beta/quiet/" : "/quiet/";

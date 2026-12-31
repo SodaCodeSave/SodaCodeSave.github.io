@@ -23,8 +23,12 @@ function isListedOriginal(post: Post): boolean {
 	return isOriginal(post) && !isQuietPost(post.data);
 }
 export async function getQuietPosts(): Promise<Post[]> {
-	return (await getCollection("posts", (post) => isOriginal(post) && isQuietPost(post.data)))
-		.sort((a, b) => b.data.published.getTime() - a.data.published.getTime());
+	return (
+		await getCollection(
+			"posts",
+			(post) => isOriginal(post) && isQuietPost(post.data),
+		)
+	).sort((a, b) => b.data.published.getTime() - a.data.published.getTime());
 }
 export type TranslationLocale = "en" | "zh-tw" | "ja";
 const translationLanguage: Record<TranslationLocale, string> = {

@@ -1,9 +1,12 @@
 ---
-import BetaLayout from "@layouts/BetaLayout.astro";
 import QuietArticle from "@components/QuietArticle.astro";
+import BetaLayout from "@layouts/BetaLayout.astro";
 import { getQuietPosts } from "@utils/content-utils";
 export async function getStaticPaths() {
-  return (await getQuietPosts()).map(entry => ({ params: { slug: entry.slug }, props: { entry } }));
+	return (await getQuietPosts()).map((entry) => ({
+		params: { slug: entry.slug },
+		props: { entry },
+	}));
 }
 const { entry } = Astro.props;
 ---

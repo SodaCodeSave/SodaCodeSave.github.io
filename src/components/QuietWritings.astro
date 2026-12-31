@@ -1,7 +1,10 @@
 ---
 import { getQuietPosts } from "@utils/content-utils";
 import { formatDateToYYYYMMDD } from "@utils/date-utils";
-interface Props { beta?: boolean }
+
+interface Props {
+	beta?: boolean;
+}
 const { beta = false } = Astro.props;
 const posts = await getQuietPosts();
 const path = beta ? "/beta/quiet" : "/quiet";
